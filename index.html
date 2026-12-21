@@ -2599,10 +2599,10 @@ const parentModalHtml = `
       <button class="btn" id="closeParentModal" style="min-height:34px;padding:0 10px;background:#F3EDE2;">닫기</button>
     </div>
     <div id="parentLockStep">
-      <p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">어른 확인 문제를 풀면 별을 직접 주실 수 있어요.</p>
-      <div style="font-size:18px;font-weight:700;margin-bottom:8px;" id="parentLockQ"></div>
+      <p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">부모님 비밀번호 4자리를 입력해 주세요.</p>
+      <div style="font-size:18px;font-weight:700;margin-bottom:8px;" id="parentLockQ">비밀번호 입력</div>
       <div style="display:flex;gap:8px;">
-        <input type="number" class="dict-input" id="parentLockA" placeholder="정답 입력" style="font-size:16px;padding:8px 12px;">
+        <input type="password" inputmode="numeric" maxlength="4" class="dict-input" id="parentLockA" placeholder="4자리 숫자" style="font-size:18px;padding:8px 12px;letter-spacing:4px;">
         <button class="btn btn-primary" id="parentUnlockBtn" style="white-space:nowrap;">확인</button>
       </div>
       <div id="parentLockErr" style="color:#DC2626;font-size:12.5px;margin-top:6px;"></div>
@@ -2624,11 +2624,7 @@ const parentModalHtml = `
   </div>
 </div>`;
 document.body.insertAdjacentHTML("beforeend", parentModalHtml);
-let pA = 0, pB = 0;
 document.getElementById("parentStarBtn").addEventListener("click", () => {
-  pA = 12 + Math.floor(Math.random() * 15);
-  pB = 14 + Math.floor(Math.random() * 15);
-  document.getElementById("parentLockQ").textContent = `${pA} + ${pB} = ?`;
   document.getElementById("parentLockA").value = "";
   document.getElementById("parentLockErr").textContent = "";
   document.getElementById("parentGiftMsg").textContent = "";
@@ -2640,12 +2636,12 @@ document.getElementById("closeParentModal").addEventListener("click", () => {
   document.getElementById("parentModal").classList.remove("open");
 });
 document.getElementById("parentUnlockBtn").addEventListener("click", () => {
-  if (Number(document.getElementById("parentLockA").value) === pA + pB) {
+  if (document.getElementById("parentLockA").value.trim() === "0908") {
     document.getElementById("parentLockStep").style.display = "none";
     document.getElementById("parentGiftStep").style.display = "block";
     document.getElementById("parentCurStars").textContent = stars;
   } else {
-    document.getElementById("parentLockErr").textContent = "정답이 맞지 않아요!";
+    document.getElementById("parentLockErr").textContent = "비밀번호가 맞지 않아요!";
   }
 });
 window.giftStars = (delta) => {
