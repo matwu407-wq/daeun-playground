@@ -512,7 +512,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
       <div class="brand-badge" id="brandBadge">🐣</div>
       <div>
         <h1 class="brand-title">다은이 배움·잘자요 놀이터</h1>
-        <p class="brand-sub">한글 · 숫자·구구단 · 초급 주판 · 초1 한자 · 영어 · 방 꾸미기 · ASMR</p>
+        <p class="brand-sub">한글 · 받아쓰기 · 숫자·구구단 · 주판 · 8급 한자 · 시계 · 동화 · 영어 · 방 꾸미기 · ASMR</p>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -664,7 +664,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
       </div>
 
       <div class="card">
-        <h2 class="section-label">🀄 눌러서 익히는 초등 1학년 한자 24자</h2>
+        <h2 class="section-label">🀄 눌러서 익히는 8급·기초 한자 63자</h2>
         <div class="hanja-detail-box" id="hanjaDetail">
           <div style="font-family:'Hahmlet',serif;font-size:40px;font-weight:800;color:var(--hanja);" id="hdChar">一</div>
           <div>
@@ -2704,7 +2704,8 @@ document.getElementById("dictCheckBtn").addEventListener("click", () => {
   if (!ans) { fb.textContent = "글자를 먼저 입력해 주세요!"; fb.className = "feedback err"; return; }
   if (ans === target) {
     dictDone[dictIdx] = true;
-    addStars(1);
+    addStar(1);
+    playChime(true);
     fb.textContent = "와! 한 글자도 안 틀리고 완벽해요! ⭐+1";
     fb.className = "feedback ok";
     renderDictation();
