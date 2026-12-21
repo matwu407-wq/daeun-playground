@@ -124,6 +124,7 @@ body.sleep-mode .star-count { color: #F5C451; }
 .nav-btn[data-tab="story"].active { border-color: var(--story); background: #FFF6E0; color: #92400E; }
 .nav-btn[data-tab="english"].active { border-color: var(--english); background: #ECF8F0; color: #2B6D46; }
 .nav-btn[data-tab="room"].active { border-color: var(--room); background: #FFEBF3; color: #A6265B; }
+.nav-btn[data-tab="dictation"].active { border-color: #E76F51; background: #FFF1EC; color: #B44123; }
 .nav-btn[data-tab="sleep"].active { border-color: #8892FF; background: #1E2852; color: #FFFFFF; }
 
 .panel { display: none; }
@@ -351,6 +352,36 @@ body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
 .room-stage.bg-ocean {
   background: linear-gradient(180deg, #B8F2FF 0%, #80D8FF 62%, #FCE8B2 62%, #F3D18A 100%);
 }
+.room-stage.bg-space {
+  background: linear-gradient(180deg, #0D102B 0%, #242B64 62%, #3A2E5C 62%, #261D42 100%);
+}
+.room-stage.bg-sakura {
+  background: linear-gradient(180deg, #FFE4F0 0%, #FFC2DE 62%, #E5F9DC 62%, #C7EBB8 100%);
+}
+.dict-canvas-wrap {
+  position: relative; background: #FFFDF8; border: 2px dashed #E5D7BD; border-radius: 18px;
+  overflow: hidden; touch-action: none; margin: 10px 0;
+}
+.dict-canvas-wrap canvas { display: block; width: 100%; height: 190px; cursor: crosshair; }
+.dict-hint-overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 32px; color: rgba(45, 36, 30, 0.13);
+  pointer-events: none; user-select: none; letter-spacing: 2px;
+}
+.dict-input {
+  width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid #E5D7BD;
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 20px; background: #FFFDF8; color: var(--ink);
+}
+.dict-input:focus { outline: none; border-color: #E76F51; }
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(20, 16, 12, 0.52); z-index: 120;
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  width: 100%; max-width: 390px; background: #FFFDF8; border: 2px solid #E5D7BD;
+  border-radius: 22px; padding: 20px; box-shadow: 0 18px 42px rgba(0,0,0,0.2);
+}
 .room-window {
   position: absolute; top: 22px; left: 26px; width: 92px; height: 92px;
   border-radius: 16px; background: rgba(255,255,255,0.65);
@@ -484,14 +515,18 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
         <p class="brand-sub">한글 · 숫자·구구단 · 초급 주판 · 초1 한자 · 영어 · 방 꾸미기 · ASMR</p>
       </div>
     </div>
-    <div class="star-pill">
-      <span>⭐ 모은 별</span>
-      <span class="star-count" id="starCount">0</span>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div class="star-pill">
+        <span>⭐ 모은 별</span>
+        <span class="star-count" id="starCount">0</span>
+      </div>
+      <button class="btn" id="parentStarBtn" style="min-height:38px;padding:0 12px;font-size:13px;background:#FFF3CD;color:#7C4D00;border:2px solid #FDE68A;">🔑 부모님 별</button>
     </div>
   </header>
 
   <nav class="nav-grid" aria-label="놀이 메뉴">
     <button class="nav-btn active" data-tab="hangul">🔤 한글</button>
+    <button class="nav-btn" data-tab="dictation">✏️ 받아쓰기</button>
     <button class="nav-btn" data-tab="math">🔢 숫자·곱셈</button>
     <button class="nav-btn" data-tab="abacus">🧮 주판</button>
     <button class="nav-btn" data-tab="hanja">🀄 한자</button>
@@ -742,6 +777,44 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
       <div class="card">
         <h2 class="section-label">🔤 눌러서 발음 듣는 영어 카드</h2>
         <div class="mini-deck" id="eDeck"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5-B. DICTATION -->
+  <section class="panel" id="panel-dictation">
+    <div class="split-grid">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2 class="section-label" style="margin:0;">✏️ 초1 입학 대비 받아쓰기</h2>
+          <span class="badge" id="dictBadge">1 / 16번</span>
+        </div>
+        <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">소리를 듣고 손으로 먼저 써본 뒤, 아래 칸에 글자를 입력해 채점해 보세요!</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <button class="btn btn-primary" id="dictPlayBtn">🔊 문제 듣기</button>
+          <button class="btn" id="dictSlowBtn" style="background:#FFF0EB;color:#B44123;">🐢 천천히 듣기</button>
+          <button class="btn" id="dictPrevBtn" style="background:#F3EDE2;">◀ 이전</button>
+          <button class="btn" id="dictNextBtn" style="background:#F3EDE2;">다음 ▶</button>
+        </div>
+        <div class="dict-canvas-wrap">
+          <canvas id="dictCanvas"></canvas>
+          <div class="dict-hint-overlay" id="dictHintOverlay" style="display:none;"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn" id="dictClearCanvas" style="background:#F3EDE2;">🧽 연습장 지우기</button>
+          <button class="btn" id="dictToggleHint" style="background:#EEF5FF;color:#1D4ED8;">👀 연한 글씨 힌트</button>
+        </div>
+        <input type="text" class="dict-input" id="dictInput" placeholder="여기에 들린 문장을 써 보세요 (예: 학교에 갑니다)">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-primary" id="dictCheckBtn">✅ 채점하기 (+별 1개)</button>
+          <button class="btn" id="dictRevealBtn" style="background:#FFF6E0;color:#92400E;">💡 정답 보기</button>
+        </div>
+        <div class="feedback" id="dictFeedback" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-label">📋 16개 받아쓰기 급수표</h2>
+        <div class="mini-deck" id="dictList"></div>
       </div>
     </div>
   </section>
@@ -1927,6 +2000,78 @@ const SHOP_ITEMS = [
   {
     id: "furn_rug", name: "무지개 러그", price: 3, size: 120, isChar: false,
     svg: `<svg viewBox="0 0 140 70"><ellipse cx="70" cy="35" rx="64" ry="26" fill="#FFADAD"/><ellipse cx="70" cy="35" rx="50" ry="20" fill="#FFD6A5"/><ellipse cx="70" cy="35" rx="36" ry="14" fill="#CAFFBF"/><ellipse cx="70" cy="35" rx="20" ry="8" fill="#9BF6FF"/></svg>`
+  },
+  {
+    id: "char_unicorn", name: "유니콘 핑", price: 6, size: 80, isChar: true,
+    lines: ["다은아 안녕🦄", "무지개 타고 날아보자!", "받아쓰기 멋져!", "반짝반짝 행운~"],
+    svg: `<svg viewBox="0 0 100 100"><polygon points="50,6 44,28 56,28" fill="#FFD166"/><ellipse cx="50" cy="56" rx="28" ry="26" fill="#FFFFFF" stroke="#F4C2D7" stroke-width="3"/><path d="M24 38 Q36 18 50 28 Q64 18 76 38" fill="#FF99C8" opacity="0.85"/><circle cx="39" cy="54" r="4" fill="#3D2C4D"/><circle cx="61" cy="54" r="4" fill="#3D2C4D"/><path d="M45 63 Q50 67 55 63" stroke="#3D2C4D" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "char_penguin", name: "아기 펭귄", price: 4, size: 78, isChar: true,
+    lines: ["뒤뚱뒤뚱 안녕🐧", "시원한 하루야!", "오늘 별 몇 개?", "다은이 최고!"],
+    svg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="28" ry="28" fill="#3A5A78"/><ellipse cx="50" cy="60" rx="20" ry="21" fill="#FFFFFF"/><circle cx="40" cy="48" r="4" fill="#111"/><circle cx="60" cy="48" r="4" fill="#111"/><polygon points="44,54 56,54 50,61" fill="#FFB703"/></svg>`
+  },
+  {
+    id: "char_dino", name: "초록 공룡", price: 5, size: 82, isChar: true,
+    lines: ["크앙! 다은아🦕", "공룡처럼 씩씩하게!", "한글 잘 쓴다!", "같이 놀자~"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M36 22 L44 12 L52 22 L60 12 L66 24" fill="#52B788"/><ellipse cx="50" cy="56" rx="29" ry="27" fill="#74C69D"/><ellipse cx="50" cy="66" rx="18" ry="14" fill="#D8F3DC"/><circle cx="39" cy="49" r="4.5" fill="#1B4332"/><circle cx="61" cy="49" r="4.5" fill="#1B4332"/><path d="M44 58 Q50 63 56 58" stroke="#1B4332" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "char_cat", name: "별빛 고양이", price: 5, size: 78, isChar: true,
+    lines: ["야옹~ 다은아🐱", "오늘 기분 어때?", "예쁜 꿈 꿔!", "쓰담쓰담 해줘~"],
+    svg: `<svg viewBox="0 0 100 100"><polygon points="24,42 30,16 46,32" fill="#CDB4DB"/><polygon points="76,42 70,16 54,32" fill="#CDB4DB"/><ellipse cx="50" cy="58" rx="28" ry="25" fill="#E0C3FC"/><circle cx="39" cy="54" r="4" fill="#2B1B3D"/><circle cx="61" cy="54" r="4" fill="#2B1B3D"/><polygon points="47,60 53,60 50,64" fill="#FF758F"/><path d="M44 66 Q50 70 56 66" stroke="#2B1B3D" stroke-width="2" fill="none"/></svg>`
+  },
+  {
+    id: "char_chick", name: "노랑 병아리", price: 3, size: 74, isChar: true,
+    lines: ["삐약삐약🐥", "아침 일찍 일어났네!", "다은이 화이팅!", "노란색 좋아해?"],
+    svg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="27" ry="25" fill="#FFE066"/><circle cx="40" cy="50" r="4" fill="#222"/><circle cx="60" cy="50" r="4" fill="#222"/><polygon points="45,56 55,56 50,63" fill="#FB8500"/><circle cx="32" cy="56" r="4.5" fill="#FF99AC"/></svg>`
+  },
+  {
+    id: "char_robot", name: "우주 로봇", price: 6, size: 80, isChar: true,
+    lines: ["삐리릭 안녕🤖", "계산 척척 박사!", "주판 실력 100점!", "우주로 출발~"],
+    svg: `<svg viewBox="0 0 100 100"><line x1="50" y1="12" x2="50" y2="26" stroke="#64748B" stroke-width="4"/><circle cx="50" cy="10" r="5" fill="#EF4444"/><rect x="22" y="26" width="56" height="52" rx="14" fill="#93C5FD" stroke="#3B82F6" stroke-width="3"/><rect x="30" y="38" width="40" height="20" rx="8" fill="#1E293B"/><circle cx="40" cy="48" r="4" fill="#38BDF8"/><circle cx="60" cy="48" r="4" fill="#38BDF8"/><rect x="38" y="65" width="24" height="5" rx="2.5" fill="#1E293B"/></svg>`
+  },
+  {
+    id: "char_squirrel", name: "다람쥐 포포", price: 4, size: 78, isChar: true,
+    lines: ["도토리 먹자🌰", "방이 포근해!", "동화 읽어줄까?", "안녕 다은아!"],
+    svg: `<svg viewBox="0 0 100 100"><ellipse cx="26" cy="36" rx="10" ry="12" fill="#BC6C25"/><ellipse cx="74" cy="36" rx="10" ry="12" fill="#BC6C25"/><ellipse cx="50" cy="58" rx="28" ry="25" fill="#DDA15E"/><ellipse cx="50" cy="64" rx="18" ry="15" fill="#FEFAE0"/><circle cx="40" cy="52" r="4" fill="#283618"/><circle cx="60" cy="52" r="4" fill="#283618"/><circle cx="50" cy="58" r="3.5" fill="#606C38"/></svg>`
+  },
+  {
+    id: "char_macaron", name: "딸기 마카롱", price: 3, size: 72, isChar: true,
+    lines: ["달콤해🍓", "간식 먹고 싶당!", "수고했어 다은아~", "방긋 웃자!"],
+    svg: `<svg viewBox="0 0 100 100"><rect x="20" y="32" width="60" height="20" rx="10" fill="#FF8FAB"/><rect x="18" y="50" width="64" height="10" rx="5" fill="#FFF0F5"/><rect x="20" y="58" width="60" height="20" rx="10" fill="#FF8FAB"/><circle cx="40" cy="42" r="3.5" fill="#3A1C28"/><circle cx="60" cy="42" r="3.5" fill="#3A1C28"/><path d="M46 46 Q50 50 54 46" stroke="#3A1C28" stroke-width="2" fill="none"/></svg>`
+  },
+  {
+    id: "furn_tent", name: "인디언 텐트", price: 7, size: 112, isChar: false,
+    svg: `<svg viewBox="0 0 120 110"><polygon points="60,14 14,96 106,96" fill="#FDE68A" stroke="#D97706" stroke-width="3"/><polygon points="60,42 40,96 80,96" fill="#F59E0B"/><polygon points="60,14 48,36 72,36" fill="#FF8AB8"/></svg>`
+  },
+  {
+    id: "furn_slide", name: "무지개 미끄럼틀", price: 8, size: 118, isChar: false,
+    svg: `<svg viewBox="0 0 130 100"><rect x="20" y="26" width="12" height="62" rx="4" fill="#FF758F"/><path d="M32 30 Q72 32 108 82 L94 86 Q62 46 32 44 Z" fill="#FFD166"/><rect x="14" y="84" width="102" height="8" rx="4" fill="#8ECAE6"/></svg>`
+  },
+  {
+    id: "furn_aquarium", name: "파랑 어항", price: 5, size: 84, isChar: false,
+    svg: `<svg viewBox="0 0 100 90"><rect x="16" y="20" width="68" height="54" rx="12" fill="#BAE6FD" stroke="#38BDF8" stroke-width="4"/><ellipse cx="44" cy="46" rx="10" ry="6" fill="#FB923C"/><polygon points="34,46 26,40 26,52" fill="#FB923C"/><circle cx="62" cy="36" r="3" fill="#FFF"/><circle cx="68" cy="28" r="2" fill="#FFF"/></svg>`
+  },
+  {
+    id: "furn_tree", name: "반짝 크리스마스 트리", price: 6, size: 98, isChar: false,
+    svg: `<svg viewBox="0 0 100 110"><polygon points="50,14 26,46 74,46" fill="#40916C"/><polygon points="50,32 20,68 80,68" fill="#2D6A4F"/><polygon points="50,52 14,88 86,88" fill="#1B4332"/><rect x="43" y="88" width="14" height="14" fill="#7F5539"/><circle cx="50" cy="12" r="6" fill="#FFE066"/><circle cx="42" cy="54" r="4" fill="#FF595E"/><circle cx="60" cy="70" r="4" fill="#FFCA3A"/></svg>`
+  },
+  {
+    id: "furn_balloons", name: "풍선 다발", price: 3, size: 78, isChar: false,
+    svg: `<svg viewBox="0 0 90 110"><line x1="32" y1="48" x2="45" y2="96" stroke="#94A3B8" stroke-width="2"/><line x1="58" y1="44" x2="45" y2="96" stroke="#94A3B8" stroke-width="2"/><line x1="45" y1="36" x2="45" y2="96" stroke="#94A3B8" stroke-width="2"/><ellipse cx="30" cy="34" rx="16" ry="20" fill="#FF8FAB"/><ellipse cx="60" cy="30" rx="16" ry="20" fill="#8ECAE6"/><ellipse cx="45" cy="24" rx="16" ry="20" fill="#FFE066"/></svg>`
+  },
+  {
+    id: "furn_globe", name: "둥근 지구본", price: 4, size: 76, isChar: false,
+    svg: `<svg viewBox="0 0 90 100"><circle cx="45" cy="42" r="24" fill="#60A5FA"/><path d="M34 32 Q46 28 52 40 Q42 50 32 42 Z" fill="#4ADE80"/><path d="M54 44 Q62 42 62 52 Q54 56 50 50 Z" fill="#4ADE80"/><path d="M45 68 L45 84 M30 84 L60 84" stroke="#9C6644" stroke-width="5" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "furn_mirror", name: "하트 거울", price: 4, size: 78, isChar: false,
+    svg: `<svg viewBox="0 0 90 100"><rect x="22" y="16" width="46" height="62" rx="23" fill="#F472B6"/><rect x="28" y="22" width="34" height="50" rx="17" fill="#E0F2FE"/><line x1="34" y1="34" x2="48" y2="28" stroke="#FFF" stroke-width="3" stroke-linecap="round"/><rect x="41" y="78" width="8" height="12" fill="#DB2777"/><ellipse cx="45" cy="90" rx="16" ry="5" fill="#F472B6"/></svg>`
+  },
+  {
+    id: "furn_broom", name: "마법 빗자루", price: 4, size: 88, isChar: false,
+    svg: `<svg viewBox="0 0 110 90"><line x1="20" y1="22" x2="76" y2="62" stroke="#9C6644" stroke-width="7" stroke-linecap="round"/><polygon points="68,54 96,60 86,84 62,68" fill="#FBBF24"/><circle cx="38" cy="34" r="5" fill="#A855F7"/></svg>`
   }
 ];
 
@@ -1934,7 +2079,9 @@ const ROOM_BGS = [
   { id: "sunny", name: "햇살 방", price: 0, cls: "bg-sunny" },
   { id: "cloud", name: "구름 성", price: 6, cls: "bg-cloud" },
   { id: "star", name: "별빛 숲", price: 10, cls: "bg-star" },
-  { id: "ocean", name: "바다 왕국", price: 10, cls: "bg-ocean" }
+  { id: "ocean", name: "바다 왕국", price: 10, cls: "bg-ocean" },
+  { id: "space", name: "우주 탐험", price: 12, cls: "bg-space" },
+  { id: "sakura", name: "벚꽃 소풍", price: 12, cls: "bg-sakura" }
 ];
 
 let ownedIds = ["fairy_heart", "furn_lamp"];
@@ -2331,6 +2478,186 @@ nextEnglish();
 renderRoomBgs();
 renderShop();
 renderRoomStage();
+
+// ======================== DICTATION (초1 받아쓰기) ========================
+const DICTATION_LIST = [
+  { text: "학교에 갑니다", audio: "audio/dict_0.mp3" },
+  { text: "친구와 놀아요", audio: "audio/dict_1.mp3" },
+  { text: "우유를 마셔요", audio: "audio/dict_2.mp3" },
+  { text: "가방에 책을 넣어요", audio: "audio/dict_3.mp3" },
+  { text: "예쁜 꽃이 피어요", audio: "audio/dict_4.mp3" },
+  { text: "아침에 일찍 일어나요", audio: "audio/dict_5.mp3" },
+  { text: "손을 깨끗이 씻어요", audio: "audio/dict_6.mp3" },
+  { text: "선생님 안녕하세요", audio: "audio/dict_7.mp3" },
+  { text: "맑은 하늘에 구름이 떠요", audio: "audio/dict_8.mp3" },
+  { text: "맛있는 사과를 먹어요", audio: "audio/dict_9.mp3" },
+  { text: "동생과 사이좋게 지내요", audio: "audio/dict_10.mp3" },
+  { text: "공원에서 신나게 뛰어요", audio: "audio/dict_11.mp3" },
+  { text: "글씨를 반듯하게 써요", audio: "audio/dict_12.mp3" },
+  { text: "엄마 아빠 사랑해요", audio: "audio/dict_13.mp3" },
+  { text: "오늘도 즐거운 하루예요", audio: "audio/dict_14.mp3" },
+  { text: "내일은 더 잘할 거예요", audio: "audio/dict_15.mp3" }
+];
+let dictIdx = 0;
+let dictHintOn = false;
+let dictDone = {};
+const dictAudio = new Audio();
+const dictCanvas = document.getElementById("dictCanvas");
+const dCtx = dictCanvas.getContext("2d");
+let dictDrawing = false;
+
+function resizeDictCanvas() {
+  const rect = dictCanvas.getBoundingClientRect();
+  if (!rect.width) return;
+  dictCanvas.width = rect.width;
+  dictCanvas.height = 190;
+  dCtx.lineCap = "round";
+  dCtx.lineJoin = "round";
+  dCtx.lineWidth = 4.5;
+  dCtx.strokeStyle = "#2D241E";
+}
+window.addEventListener("resize", resizeDictCanvas);
+setTimeout(resizeDictCanvas, 200);
+
+function getCanvasPos(e) {
+  const rect = dictCanvas.getBoundingClientRect();
+  const pt = e.touches ? e.touches[0] : e;
+  return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+}
+dictCanvas.addEventListener("mousedown", (e) => { dictDrawing = true; const p = getCanvasPos(e); dCtx.beginPath(); dCtx.moveTo(p.x, p.y); });
+dictCanvas.addEventListener("mousemove", (e) => { if (!dictDrawing) return; const p = getCanvasPos(e); dCtx.lineTo(p.x, p.y); dCtx.stroke(); });
+window.addEventListener("mouseup", () => { dictDrawing = false; });
+dictCanvas.addEventListener("touchstart", (e) => { e.preventDefault(); dictDrawing = true; const p = getCanvasPos(e); dCtx.beginPath(); dCtx.moveTo(p.x, p.y); }, { passive: false });
+dictCanvas.addEventListener("touchmove", (e) => { e.preventDefault(); if (!dictDrawing) return; const p = getCanvasPos(e); dCtx.lineTo(p.x, p.y); dCtx.stroke(); }, { passive: false });
+window.addEventListener("touchend", () => { dictDrawing = false; });
+
+function renderDictation() {
+  const item = DICTATION_LIST[dictIdx];
+  document.getElementById("dictBadge").textContent = `${dictIdx + 1} / ${DICTATION_LIST.length}번`;
+  document.getElementById("dictHintOverlay").textContent = item.text;
+  document.getElementById("dictHintOverlay").style.display = dictHintOn ? "flex" : "none";
+  document.getElementById("dictInput").value = "";
+  document.getElementById("dictFeedback").textContent = "";
+  document.getElementById("dictFeedback").className = "feedback";
+  dCtx.clearRect(0, 0, dictCanvas.width, dictCanvas.height);
+  const listEl = document.getElementById("dictList");
+  listEl.innerHTML = DICTATION_LIST.map((d, i) => `
+    <button class="mini-card" style="${i===dictIdx?'border-color:#E76F51;background:#FFF1EC;':''}" onclick="selectDict(${i})">
+      <div style="font-size:16px;font-weight:700;">${dictDone[i] ? "✅ " : ""}${i+1}번</div>
+      <div style="font-size:12px;color:var(--muted);">${dictDone[i] ? d.text : "눌러서 도전"}</div>
+    </button>
+  `).join("");
+}
+window.selectDict = (i) => { dictIdx = i; renderDictation(); resizeDictCanvas(); playDictAudio(1); };
+function playDictAudio(rate) {
+  dictAudio.src = DICTATION_LIST[dictIdx].audio;
+  dictAudio.playbackRate = rate;
+  dictAudio.play().catch(() => {});
+}
+document.getElementById("dictPlayBtn").addEventListener("click", () => playDictAudio(1));
+document.getElementById("dictSlowBtn").addEventListener("click", () => playDictAudio(0.75));
+document.getElementById("dictPrevBtn").addEventListener("click", () => { dictIdx = (dictIdx - 1 + DICTATION_LIST.length) % DICTATION_LIST.length; renderDictation(); });
+document.getElementById("dictNextBtn").addEventListener("click", () => { dictIdx = (dictIdx + 1) % DICTATION_LIST.length; renderDictation(); });
+document.getElementById("dictClearCanvas").addEventListener("click", () => dCtx.clearRect(0, 0, dictCanvas.width, dictCanvas.height));
+document.getElementById("dictToggleHint").addEventListener("click", () => { dictHintOn = !dictHintOn; document.getElementById("dictHintOverlay").style.display = dictHintOn ? "flex" : "none"; });
+document.getElementById("dictRevealBtn").addEventListener("click", () => {
+  const fb = document.getElementById("dictFeedback");
+  fb.textContent = `정답: "${DICTATION_LIST[dictIdx].text}"`;
+  fb.className = "feedback";
+});
+document.getElementById("dictCheckBtn").addEventListener("click", () => {
+  const ans = document.getElementById("dictInput").value.trim().replace(/\s+/g, " ");
+  const target = DICTATION_LIST[dictIdx].text;
+  const fb = document.getElementById("dictFeedback");
+  if (!ans) { fb.textContent = "글자를 먼저 입력해 주세요!"; fb.className = "feedback err"; return; }
+  if (ans === target) {
+    dictDone[dictIdx] = true;
+    addStars(1);
+    fb.textContent = "와! 한 글자도 안 틀리고 완벽해요! ⭐+1";
+    fb.className = "feedback ok";
+    renderDictation();
+    document.getElementById("dictInput").value = ans;
+    document.getElementById("dictFeedback").textContent = "와! 한 글자도 안 틀리고 완벽해요! ⭐+1";
+    document.getElementById("dictFeedback").className = "feedback ok";
+  } else if (ans.replace(/\s/g, "") === target.replace(/\s/g, "")) {
+    fb.textContent = "글자는 다 맞았는데 띄어쓰기만 한 번 더 확인해 볼까요?";
+    fb.className = "feedback err";
+  } else {
+    fb.textContent = "아쉬워요! 다시 한 번 천천히 듣고 써 보세요.";
+    fb.className = "feedback err";
+  }
+});
+document.querySelector('[data-tab="dictation"]').addEventListener("click", () => setTimeout(resizeDictCanvas, 60));
+renderDictation();
+
+// ======================== PARENT STAR GIFT MODAL ========================
+const parentModalHtml = `
+<div class="modal-backdrop" id="parentModal">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <h3 style="margin:0;font-family:'Jua','Pretendard',sans-serif;font-size:20px;">🔑 부모님 별 선물</h3>
+      <button class="btn" id="closeParentModal" style="min-height:34px;padding:0 10px;background:#F3EDE2;">닫기</button>
+    </div>
+    <div id="parentLockStep">
+      <p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">어른 확인 문제를 풀면 별을 직접 주실 수 있어요.</p>
+      <div style="font-size:18px;font-weight:700;margin-bottom:8px;" id="parentLockQ"></div>
+      <div style="display:flex;gap:8px;">
+        <input type="number" class="dict-input" id="parentLockA" placeholder="정답 입력" style="font-size:16px;padding:8px 12px;">
+        <button class="btn btn-primary" id="parentUnlockBtn" style="white-space:nowrap;">확인</button>
+      </div>
+      <div id="parentLockErr" style="color:#DC2626;font-size:12.5px;margin-top:6px;"></div>
+    </div>
+    <div id="parentGiftStep" style="display:none;">
+      <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">다은이에게 줄 별 개수를 눌러 주세요! (현재 ⭐ <b id="parentCurStars">0</b>)</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn btn-primary" onclick="giftStars(5)">⭐ +5개</button>
+        <button class="btn btn-primary" onclick="giftStars(10)">⭐ +10개</button>
+        <button class="btn btn-primary" onclick="giftStars(30)">⭐ +30개</button>
+        <button class="btn" style="background:#FEE2E2;color:#991B1B;" onclick="giftStars(-5)">-5개</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input type="number" class="dict-input" id="customStarInput" placeholder="직접 입력 (예: 20)" style="font-size:15px;padding:8px 12px;">
+        <button class="btn" style="background:#EEF5FF;color:#1D4ED8;white-space:nowrap;" onclick="giftCustomStars()">적용</button>
+      </div>
+      <div id="parentGiftMsg" style="color:#15803D;font-size:13px;font-weight:700;margin-top:8px;"></div>
+    </div>
+  </div>
+</div>`;
+document.body.insertAdjacentHTML("beforeend", parentModalHtml);
+let pA = 0, pB = 0;
+document.getElementById("parentStarBtn").addEventListener("click", () => {
+  pA = 12 + Math.floor(Math.random() * 15);
+  pB = 14 + Math.floor(Math.random() * 15);
+  document.getElementById("parentLockQ").textContent = `${pA} + ${pB} = ?`;
+  document.getElementById("parentLockA").value = "";
+  document.getElementById("parentLockErr").textContent = "";
+  document.getElementById("parentGiftMsg").textContent = "";
+  document.getElementById("parentLockStep").style.display = "block";
+  document.getElementById("parentGiftStep").style.display = "none";
+  document.getElementById("parentModal").classList.add("open");
+});
+document.getElementById("closeParentModal").addEventListener("click", () => {
+  document.getElementById("parentModal").classList.remove("open");
+});
+document.getElementById("parentUnlockBtn").addEventListener("click", () => {
+  if (Number(document.getElementById("parentLockA").value) === pA + pB) {
+    document.getElementById("parentLockStep").style.display = "none";
+    document.getElementById("parentGiftStep").style.display = "block";
+    document.getElementById("parentCurStars").textContent = stars;
+  } else {
+    document.getElementById("parentLockErr").textContent = "정답이 맞지 않아요!";
+  }
+});
+window.giftStars = (delta) => {
+  stars = Math.max(0, stars + delta);
+  saveStars();
+  document.getElementById("parentCurStars").textContent = stars;
+  document.getElementById("parentGiftMsg").textContent = `적용 완료! 현재 ⭐ ${stars}개 (DB에 저장됩니다)`;
+};
+window.giftCustomStars = () => {
+  const v = parseInt(document.getElementById("customStarInput").value, 10);
+  if (!isNaN(v)) giftStars(v);
+};
 
 if (fsDb) {
   fsDb.collection("daeun_playground").doc("main").get().then((doc) => {
