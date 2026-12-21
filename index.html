@@ -2186,6 +2186,70 @@ const SHOP_ITEMS = [
   {
     id: "furn_broom", name: "마법 빗자루", price: 4, size: 88, isChar: false,
     svg: `<svg viewBox="0 0 110 90"><line x1="20" y1="22" x2="76" y2="62" stroke="#9C6644" stroke-width="7" stroke-linecap="round"/><polygon points="68,54 96,60 86,84 62,68" fill="#FBBF24"/><circle cx="38" cy="34" r="5" fill="#A855F7"/></svg>`
+  },
+  {
+    id: "char_moon_rabbit", name: "달빛 토끼", price: 4, size: 80, isChar: true,
+    lines: ["깡충깡충 안녕🐰", "달빛 아래서 놀자!", "받아쓰기 잘했어!", "당근 하나 줄래?"],
+    svg: `<svg viewBox="0 0 100 100"><ellipse cx="35" cy="24" rx="9" ry="20" fill="#FFF7ED" transform="rotate(-12 35 24)"/><ellipse cx="65" cy="24" rx="9" ry="20" fill="#FFF7ED" transform="rotate(12 65 24)"/><ellipse cx="35" cy="25" rx="4" ry="13" fill="#F9A8D4" transform="rotate(-12 35 25)"/><ellipse cx="65" cy="25" rx="4" ry="13" fill="#F9A8D4" transform="rotate(12 65 25)"/><ellipse cx="50" cy="62" rx="29" ry="26" fill="#FFF7ED"/><circle cx="40" cy="58" r="4" fill="#3F2D20"/><circle cx="60" cy="58" r="4" fill="#3F2D20"/><ellipse cx="50" cy="64" rx="4" ry="3" fill="#F472B6"/><path d="M44 70 Q50 75 56 70" stroke="#3F2D20" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M76 18 a10 10 0 1 0 8 16 a13 13 0 1 1 -8 -16Z" fill="#FDE68A"/></svg>`
+  },
+  {
+    id: "char_panda_momo", name: "판다 모모", price: 4, size: 80, isChar: true,
+    lines: ["안녕 다은아🐼", "대나무처럼 쑥쑥!", "오늘도 잘했어!", "포근하게 안아줄게~"],
+    svg: `<svg viewBox="0 0 100 100"><circle cx="28" cy="34" r="13" fill="#334155"/><circle cx="72" cy="34" r="13" fill="#334155"/><ellipse cx="50" cy="58" rx="31" ry="28" fill="#FFFFFF"/><ellipse cx="38" cy="54" rx="8" ry="11" fill="#334155" transform="rotate(-18 38 54)"/><ellipse cx="62" cy="54" rx="8" ry="11" fill="#334155" transform="rotate(18 62 54)"/><circle cx="39" cy="53" r="3.5" fill="#FFF"/><circle cx="61" cy="53" r="3.5" fill="#FFF"/><ellipse cx="50" cy="63" rx="5" ry="3.5" fill="#334155"/><path d="M44 69 Q50 74 56 69" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M78 72 q12-8 8-22 q-10 4-12 14 q-1 6 4 8Z" fill="#86EFAC"/></svg>`
+  },
+  {
+    id: "char_fox_ruru", name: "여우 루루", price: 5, size: 80, isChar: true,
+    lines: ["살랑살랑 안녕🦊", "숲속 친구 왔어!", "생각하는 모습 멋져!", "꼬리 흔들며 놀자~"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M24 42 L28 14 L46 32 Z" fill="#F97316"/><path d="M76 42 L72 14 L54 32 Z" fill="#F97316"/><path d="M29 34 L31 22 L40 30 Z" fill="#7C2D12"/><path d="M71 34 L69 22 L60 30 Z" fill="#7C2D12"/><ellipse cx="50" cy="58" rx="30" ry="27" fill="#FB923C"/><path d="M28 58 Q50 88 72 58 Q66 82 50 84 Q34 82 28 58Z" fill="#FFF7ED"/><circle cx="39" cy="54" r="4" fill="#431407"/><circle cx="61" cy="54" r="4" fill="#431407"/><ellipse cx="50" cy="64" rx="5" ry="3.5" fill="#431407"/><path d="M44 70 Q50 75 56 70" stroke="#431407" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "char_owl_hoho", name: "부엉이 호호", price: 4, size: 78, isChar: true,
+    lines: ["호호 안녕🦉", "책 읽는 거 좋아해!", "궁금한 거 물어봐~", "밤에도 반짝반짝!"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M26 34 L34 16 L44 30 Z" fill="#8B5E34"/><path d="M74 34 L66 16 L56 30 Z" fill="#8B5E34"/><ellipse cx="50" cy="58" rx="30" ry="29" fill="#B08968"/><ellipse cx="50" cy="68" rx="19" ry="16" fill="#FDE68A"/><circle cx="38" cy="50" r="11" fill="#FFF7ED"/><circle cx="62" cy="50" r="11" fill="#FFF7ED"/><circle cx="38" cy="50" r="5" fill="#3F2D20"/><circle cx="62" cy="50" r="5" fill="#3F2D20"/><polygon points="45,58 55,58 50,65" fill="#F59E0B"/><path d="M34 76 q5 4 10 0 M56 76 q5 4 10 0" stroke="#8B5E34" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "fairy_mint", name: "민트 요정", price: 5, size: 78, isChar: true,
+    lines: ["상큼하게 안녕🌿", "새싹처럼 자라자!", "다은이 웃음 최고!", "민트향 폴폴~"],
+    svg: `<svg viewBox="0 0 100 100"><ellipse cx="18" cy="58" rx="12" ry="7" fill="#CCFBF1" opacity="0.9" transform="rotate(-25 18 58)"/><ellipse cx="82" cy="58" rx="12" ry="7" fill="#CCFBF1" opacity="0.9" transform="rotate(25 82 58)"/><circle cx="50" cy="56" r="27" fill="#ECFDF5"/><path d="M24 40 Q30 14 50 24 Q70 14 76 40 Q64 48 50 44 Q36 48 24 40Z" fill="#2DD4BF"/><path d="M50 18 q12-12 18-2 q-8 10-18 2Z" fill="#34D399"/><circle cx="40" cy="56" r="4" fill="#134E4A"/><circle cx="60" cy="56" r="4" fill="#134E4A"/><circle cx="33" cy="62" r="4" fill="#99F6E4"/><circle cx="67" cy="62" r="4" fill="#99F6E4"/><path d="M45 64 Q50 69 55 64" stroke="#134E4A" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "fairy_peach", name: "복숭아 요정", price: 5, size: 78, isChar: true,
+    lines: ["달콤하게 안녕🍑", "볼이 복숭아 같아!", "오늘도 방긋 웃자!", "다은이랑 놀래~"],
+    svg: `<svg viewBox="0 0 100 100"><ellipse cx="18" cy="58" rx="12" ry="7" fill="#FFE4E6" opacity="0.9" transform="rotate(-25 18 58)"/><ellipse cx="82" cy="58" rx="12" ry="7" fill="#FFE4E6" opacity="0.9" transform="rotate(25 82 58)"/><circle cx="50" cy="56" r="27" fill="#FFF1F2"/><path d="M23 42 Q28 12 50 22 Q72 12 77 42 Q65 50 50 45 Q35 50 23 42Z" fill="#FB7185"/><path d="M50 20 q10-13 19-6 q-6 11-19 6Z" fill="#86EFAC"/><circle cx="40" cy="56" r="4" fill="#4C0519"/><circle cx="60" cy="56" r="4" fill="#4C0519"/><circle cx="32" cy="62" r="5" fill="#FDA4AF"/><circle cx="68" cy="62" r="5" fill="#FDA4AF"/><path d="M45 64 Q50 69 55 64" stroke="#4C0519" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "char_robot_pipi", name: "꼬마 로봇 삐삐", price: 6, size: 80, isChar: true,
+    lines: ["삐삐 안녕🤖", "별 모으기 완료!", "계산이 척척!", "다은이랑 충전 중~"],
+    svg: `<svg viewBox="0 0 100 100"><line x1="50" y1="10" x2="50" y2="24" stroke="#64748B" stroke-width="4"/><path d="M50 4 l3 6 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1Z" fill="#FDE047"/><rect x="20" y="24" width="60" height="54" rx="16" fill="#FBCFE8" stroke="#EC4899" stroke-width="3"/><rect x="29" y="36" width="42" height="22" rx="10" fill="#312E81"/><circle cx="41" cy="47" r="4.5" fill="#67E8F9"/><circle cx="59" cy="47" r="4.5" fill="#67E8F9"/><path d="M43 66 q7 6 14 0" stroke="#9D174D" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20" cy="52" r="6" fill="#F9A8D4"/><circle cx="80" cy="52" r="6" fill="#F9A8D4"/></svg>`
+  },
+  {
+    id: "char_dino_dodo", name: "아기 공룡 도도", price: 5, size: 82, isChar: true,
+    lines: ["도도 왔어🦕", "쿵쿵 씩씩하게!", "어려운 문제도 척척!", "같이 점프하자~"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M34 24 l7-11 7 11 7-11 7 11 7-9 4 13" fill="#F59E0B"/><ellipse cx="50" cy="58" rx="30" ry="27" fill="#A7F3D0"/><ellipse cx="50" cy="68" rx="18" ry="14" fill="#ECFDF5"/><circle cx="39" cy="51" r="4.5" fill="#064E3B"/><circle cx="61" cy="51" r="4.5" fill="#064E3B"/><circle cx="31" cy="60" r="4.5" fill="#F9A8D4"/><circle cx="69" cy="60" r="4.5" fill="#F9A8D4"/><path d="M44 60 Q50 66 56 60" stroke="#064E3B" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="28" cy="42" r="4" fill="#34D399"/><circle cx="72" cy="42" r="4" fill="#34D399"/></svg>`
+  },
+  {
+    id: "furn_strawberry_chair", name: "딸기 의자", price: 3, size: 84, isChar: false,
+    svg: `<svg viewBox="0 0 100 100"><path d="M50 18 q28 0 28 30 q0 30-28 38 q-28-8-28-38 q0-30 28-30Z" fill="#FB7185"/><path d="M50 18 q-8-12-20-8 q6 10 16 12 q-2-10 4-14 q6 4 4 14 q10-2 16-12 q-12-4-20 8Z" fill="#22C55E"/><circle cx="38" cy="42" r="3" fill="#FFE4E6"/><circle cx="58" cy="38" r="3" fill="#FFE4E6"/><circle cx="48" cy="58" r="3" fill="#FFE4E6"/><rect x="28" y="76" width="44" height="10" rx="5" fill="#9F1239"/><rect x="34" y="84" width="7" height="10" fill="#7F1D1D"/><rect x="59" y="84" width="7" height="10" fill="#7F1D1D"/></svg>`
+  },
+  {
+    id: "furn_cloud_desk", name: "구름 책상", price: 5, size: 112, isChar: false,
+    svg: `<svg viewBox="0 0 120 90"><ellipse cx="34" cy="38" rx="24" ry="16" fill="#E0F2FE"/><ellipse cx="62" cy="30" rx="28" ry="20" fill="#F0F9FF"/><ellipse cx="88" cy="40" rx="22" ry="15" fill="#E0F2FE"/><rect x="24" y="48" width="72" height="12" rx="6" fill="#7DD3FC"/><rect x="32" y="60" width="8" height="20" rx="4" fill="#0369A1"/><rect x="80" y="60" width="8" height="20" rx="4" fill="#0369A1"/><rect x="50" y="38" width="22" height="8" rx="3" fill="#FDE68A"/><path d="M54 38 l7-8 7 8" fill="#F59E0B"/></svg>`
+  },
+  {
+    id: "furn_rainbow_wardrobe", name: "무지개 옷장", price: 6, size: 96, isChar: false,
+    svg: `<svg viewBox="0 0 100 110"><rect x="20" y="14" width="60" height="84" rx="12" fill="#C4B5FD"/><path d="M20 30 a30 22 0 0 1 60 0" fill="#FCA5A5"/><path d="M28 30 a22 16 0 0 1 44 0" fill="#FDE68A"/><path d="M36 30 a14 10 0 0 1 28 0" fill="#86EFAC"/><line x1="50" y1="34" x2="50" y2="92" stroke="#7C3AED" stroke-width="3"/><circle cx="43" cy="62" r="4" fill="#FDE047"/><circle cx="57" cy="62" r="4" fill="#FDE047"/><rect x="28" y="96" width="8" height="8" fill="#6D28D9"/><rect x="64" y="96" width="8" height="8" fill="#6D28D9"/></svg>`
+  },
+  {
+    id: "furn_moon_lamp", name: "달 조명", price: 3, size: 78, isChar: false,
+    svg: `<svg viewBox="0 0 90 100"><path d="M58 12 a30 30 0 1 0 20 42 a24 24 0 1 1-20-42Z" fill="#FDE68A"/><circle cx="38" cy="42" r="4" fill="#F59E0B"/><path d="M30 54 q6 5 12 0" stroke="#92400E" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M68 18 l2 5 5 1 -4 4 1 5 -4-3 -4 3 1-5 -4-4 5-1Z" fill="#FBBF24"/><rect x="38" y="72" width="6" height="14" fill="#92400E"/><ellipse cx="41" cy="88" rx="18" ry="5" fill="#B45309"/></svg>`
+  },
+  {
+    id: "furn_flower_swing", name: "꽃 그네", price: 7, size: 112, isChar: false,
+    svg: `<svg viewBox="0 0 120 100"><line x1="24" y1="8" x2="38" y2="66" stroke="#65A30D" stroke-width="4"/><line x1="96" y1="8" x2="82" y2="66" stroke="#65A30D" stroke-width="4"/><rect x="30" y="66" width="60" height="12" rx="6" fill="#F9A8D4"/><circle cx="24" cy="10" r="9" fill="#FB7185"/><circle cx="96" cy="10" r="9" fill="#FBBF24"/><circle cx="24" cy="10" r="3.5" fill="#FFF7ED"/><circle cx="96" cy="10" r="3.5" fill="#FFF7ED"/><ellipse cx="42" cy="88" rx="10" ry="5" fill="#86EFAC"/><ellipse cx="78" cy="88" rx="10" ry="5" fill="#86EFAC"/><path d="M48 66 q12-14 24 0" fill="#FDE68A"/></svg>`
+  },
+  {
+    id: "furn_jelly_sofa", name: "젤리 소파", price: 6, size: 112, isChar: false,
+    svg: `<svg viewBox="0 0 120 90"><path d="M22 48 q-8-28 20-30 q8-12 18-4 q10-8 18 4 q28 2 20 30 q10 4 6 18 q-3 12-18 12 H34 q-15 0-18-12 q-4-14 6-18Z" fill="#67E8F9" opacity="0.9"/><ellipse cx="42" cy="34" rx="12" ry="7" fill="#ECFEFF" opacity="0.8" transform="rotate(-18 42 34)"/><circle cx="48" cy="52" r="4" fill="#155E75"/><circle cx="72" cy="52" r="4" fill="#155E75"/><path d="M54 60 q6 5 12 0" stroke="#155E75" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="36" cy="82" r="5" fill="#0E7490"/><circle cx="84" cy="82" r="5" fill="#0E7490"/></svg>`
   }
 ];
 
