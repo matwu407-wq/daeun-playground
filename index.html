@@ -2423,6 +2423,82 @@ document.querySelectorAll("#shopTabs .shop-tab").forEach(btn => {
   });
 });
 
+const CHAR_BODIES = {
+  fairy_heart:  { type:"fairy", body:"#FF5FA2", belly:"#FFD1E6", accent:"#FFE066" },
+  fairy_star:   { type:"fairy", body:"#FFB703", belly:"#FFF2B2", accent:"#8ECAE6" },
+  fairy_ribbon: { type:"fairy", body:"#9D4EDD", belly:"#E8DAFF", accent:"#FF6B9E" },
+  fairy_cloud:  { type:"fairy", body:"#38BDF8", belly:"#E0F7FF", accent:"#72EFDD" },
+  fairy_mint:   { type:"fairy", body:"#2DD4BF", belly:"#ECFDF5", accent:"#34D399" },
+  fairy_peach:  { type:"fairy", body:"#FB7185", belly:"#FFF1F2", accent:"#FDA4AF" },
+  cat_cheese:   { type:"cat",   body:"#FBBF24", belly:"#FFFBEB", tail:"#F59E0B" },
+  cat_calico:   { type:"cat",   body:"#FFFDF9", belly:"#FFF7ED", tail:"#F97316", stroke:"#CBD5E1" },
+  cat_russian:  { type:"cat",   body:"#CBD5E1", belly:"#F1F5F9", tail:"#94A3B8" },
+  cat_tuxedo:   { type:"cat",   body:"#1E293B", belly:"#FFFFFF", tail:"#1E293B" },
+  cat_white:    { type:"cat",   body:"#FFFFFF", belly:"#FFF1F2", tail:"#F1F5F9", stroke:"#CBD5E1" },
+  char_cat:     { type:"cat",   body:"#E0C3FC", belly:"#FAF5FF", tail:"#CDB4DB" },
+  char_robot:   { type:"robot", body:"#93C5FD", stroke:"#3B82F6", screen:"#1E293B", accent:"#38BDF8" },
+  char_robot_pipi: { type:"robot", body:"#FBCFE8", stroke:"#EC4899", screen:"#312E81", accent:"#67E8F9" },
+  mon_flame:    { type:"dino",  body:"#FF7B3D", belly:"#FFE5B4", tail:"#FF7B3D" },
+  char_dino:    { type:"dino",  body:"#74C69D", belly:"#D8F3DC", tail:"#52B788" },
+  char_dino_dodo:{ type:"dino", body:"#A7F3D0", belly:"#ECFDF5", tail:"#34D399" },
+  mon_spark:    { type:"animal",body:"#FFD60A", belly:"#FFFBEB", tail:"#D97706" },
+  mon_leaf:     { type:"animal",body:"#74C69D", belly:"#D8F3DC" },
+  mon_water:    { type:"animal",body:"#48CAE4", belly:"#CAF0F8" },
+  char_unicorn: { type:"animal",body:"#FFFFFF", belly:"#FFE4F1", tail:"#FF99C8", stroke:"#F4C2D7" },
+  char_penguin: { type:"animal",body:"#3A5A78", belly:"#FFFFFF" },
+  char_chick:   { type:"animal",body:"#FFE066", belly:"#FFFBEB" },
+  char_squirrel:{ type:"animal",body:"#DDA15E", belly:"#FEFAE0", tail:"#BC6C25" },
+  char_macaron: { type:"animal",body:"#FF8FAB", belly:"#FFF0F5" },
+  char_moon_rabbit:{ type:"animal",body:"#FFF7ED", belly:"#FFE4E6", tail:"#FFFFFF", stroke:"#FDBA74" },
+  char_panda_momo: { type:"animal",body:"#334155", belly:"#FFFFFF" },
+  char_fox_ruru:{ type:"animal",body:"#FB923C", belly:"#FFF7ED", tail:"#F97316" },
+  char_owl_hoho:{ type:"animal",body:"#B08968", belly:"#FDE68A" }
+};
+
+function buildFullBodyCharSvg(item) {
+  const inner = item.svg.replace(/^<svg[^>]*>/i, "").replace(/<\/svg>\s*$/i, "");
+  const c = CHAR_BODIES[item.id] || { type: "animal", body: "#FDE68A", belly: "#FFFBEB" };
+  const st = c.stroke ? ` stroke="${c.stroke}" stroke-width="2.2"` : "";
+  let bodySvg = "";
+  if (c.type === "fairy") {
+    bodySvg = `
+      <ellipse cx="22" cy="92" rx="11" ry="7" fill="#FFF" opacity="0.75" transform="rotate(-18 22 92)"/>
+      <ellipse cx="78" cy="92" rx="11" ry="7" fill="#FFF" opacity="0.75" transform="rotate(18 78 92)"/>
+      <ellipse cx="38" cy="124" rx="6" ry="9" fill="${c.belly}"/>
+      <ellipse cx="62" cy="124" rx="6" ry="9" fill="${c.belly}"/>
+      <path d="M36 78 Q50 72 64 78 L72 118 Q50 126 28 118 Z" fill="${c.body}"/>
+      <ellipse cx="30" cy="94" rx="6" ry="11" fill="${c.belly}" transform="rotate(24 30 94)"/>
+      <ellipse cx="70" cy="94" rx="6" ry="11" fill="${c.belly}" transform="rotate(-24 70 94)"/>
+      <circle cx="50" cy="93" r="5" fill="${c.accent}"/>
+    `;
+  } else if (c.type === "robot") {
+    bodySvg = `
+      <rect x="35" y="114" width="10" height="16" rx="5" fill="${c.stroke}"/>
+      <rect x="55" y="114" width="10" height="16" rx="5" fill="${c.stroke}"/>
+      <rect x="21" y="84" width="10" height="24" rx="5" fill="${c.body}" stroke="${c.stroke}" stroke-width="2"/>
+      <rect x="69" y="84" width="10" height="24" rx="5" fill="${c.body}" stroke="${c.stroke}" stroke-width="2"/>
+      <rect x="30" y="76" width="40" height="40" rx="12" fill="${c.body}" stroke="${c.stroke}" stroke-width="2.5"/>
+      <rect x="38" y="85" width="24" height="18" rx="6" fill="${c.screen}"/>
+      <circle cx="45" cy="94" r="3" fill="${c.accent}"/>
+      <circle cx="55" cy="94" r="3" fill="${c.accent}"/>
+    `;
+  } else {
+    const tailSvg = c.tail
+      ? `<path d="M70 106 Q92 98 86 76" stroke="${c.tail}" stroke-width="9" fill="none" stroke-linecap="round"/>`
+      : "";
+    bodySvg = `
+      ${tailSvg}
+      <ellipse cx="38" cy="122" rx="8" ry="10" fill="${c.body}"${st}/>
+      <ellipse cx="62" cy="122" rx="8" ry="10" fill="${c.body}"${st}/>
+      <ellipse cx="29" cy="96" rx="7" ry="12" fill="${c.body}"${st} transform="rotate(26 29 96)"/>
+      <ellipse cx="71" cy="96" rx="7" ry="12" fill="${c.body}"${st} transform="rotate(-26 71 96)"/>
+      <ellipse cx="50" cy="98" rx="23" ry="24" fill="${c.body}"${st}/>
+      <ellipse cx="50" cy="101" rx="14" ry="15" fill="${c.belly}"/>
+    `;
+  }
+  return `<svg viewBox="0 0 100 136">${bodySvg}<g>${inner}</g></svg>`;
+}
+
 function renderShop() {
   const grid = document.getElementById("shopGrid");
   const filtered = SHOP_ITEMS.filter(item => {
@@ -2434,9 +2510,10 @@ function renderShop() {
   grid.innerHTML = filtered.map(item => {
     const owned = ownedIds.includes(item.id);
     const picked = activeShopPick === item.id;
+    const art = item.isChar ? buildFullBodyCharSvg(item) : item.svg;
     return `
       <button class="shop-card ${owned ? "owned" : ""} ${picked ? "picked" : ""}" data-id="${item.id}" type="button">
-        <div class="shop-thumb">${item.svg}</div>
+        <div class="shop-thumb">${art}</div>
         <div class="shop-name">${item.name}</div>
         <div class="shop-price">${owned ? (picked ? "놓기 선택됨" : "보유 중") : `⭐ ${item.price}`}</div>
       </button>
@@ -2483,11 +2560,11 @@ function renderRoomStage() {
     el.dataset.idx = String(idx);
     const w = (item.size || 78) * (p.scale || 1);
     el.style.width = w + "px";
-    el.style.height = w + "px";
+    el.style.height = (item.isChar ? Math.round(w * 1.36) : w) + "px";
     el.style.left = p.x + "%";
     el.style.top = p.y + "%";
     el.style.zIndex = String(10 + idx);
-    el.innerHTML = `<div class="item-art">${item.svg}</div>`;
+    el.innerHTML = `<div class="item-art">${item.isChar ? buildFullBodyCharSvg(item) : item.svg}</div>`;
 
     let dragging = false, moved = false;
     el.addEventListener("pointerdown", (ev) => {
