@@ -890,8 +890,36 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
           </button>
           <button class="track-btn" data-track="pink">
             <div>
-              <div class="track-title">🌊 보드라운 백색소음·파도 ASMR</div>
+              <div class="track-title">🤍 보드라운 백색소음 ASMR</div>
               <div class="track-sub">끊김 없는 실시간 핑크노이즈 수면 사운드</div>
+            </div>
+            <span class="track-badge"></span>
+          </button>
+          <button class="track-btn" data-track="jelly">
+            <div>
+              <div class="track-title">🍓 젤리·캔디 바스락 ASMR</div>
+              <div class="track-sub">부드러운 포장지 바스락·쫀득한 톡톡 이팅 사운드 (2분 반복)</div>
+            </div>
+            <span class="track-badge"></span>
+          </button>
+          <button class="track-btn" data-track="dentist">
+            <div>
+              <div class="track-title">🦷 다정한 치과 놀이 ASMR</div>
+              <div class="track-sub">나긋나긋한 치과 선생님의 쓱싹쓱싹 역할놀이 (반복 재생)</div>
+            </div>
+            <span class="track-badge"></span>
+          </button>
+          <button class="track-btn" data-track="fire">
+            <div>
+              <div class="track-title">🔥 모닥불 타닥타닥 ASMR</div>
+              <div class="track-sub">따뜻한 캠프파이어 장작 타는 소리 (2분 반복)</div>
+            </div>
+            <span class="track-badge"></span>
+          </button>
+          <button class="track-btn" data-track="ocean">
+            <div>
+              <div class="track-title">🌊 밤바다 파도 소리 ASMR</div>
+              <div class="track-sub">조용한 모래사장에 밀려오는 잔잔한 파도 (2분 반복)</div>
             </div>
             <span class="track-badge"></span>
           </button>
@@ -2488,7 +2516,15 @@ function startSleepPlayback() {
     audioEl.pause(); startPinkNoise();
   } else {
     stopPinkNoise();
-    audioEl.src = currentTrack === "lullaby" ? "lullaby.mp3" : "asmr-rain.mp3";
+    const TRACK_FILES = {
+      lullaby: "lullaby.mp3",
+      rain: "asmr-rain.mp3",
+      jelly: "asmr-jelly.mp3",
+      dentist: "asmr-dentist.mp3",
+      fire: "asmr-fire.mp3",
+      ocean: "asmr-ocean.mp3"
+    };
+    audioEl.src = TRACK_FILES[currentTrack] || "lullaby.mp3";
     audioEl.play().catch(() => {});
   }
   isPlaying = true;
