@@ -455,6 +455,24 @@ body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
   display: flex; align-items: center; justify-content: space-between;
   gap: 8px; flex-wrap: wrap; margin-top: 12px;
 }
+.shop-tabs {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.shop-tab {
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--ink);
+}
+.shop-tab.active {
+  background: #FF6FA5;
+  color: #FFF;
+  border-color: #E05A8E;
+}
 .shop-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
@@ -848,8 +866,14 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
       <div class="card">
         <h2 class="section-label">🛍️ 별 상점 · 내 친구들</h2>
         <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
-          공부해서 모은 ⭐로 귀여운 몬스터·요정 친구들과 가구를 사서 방을 예쁘게 꾸며 보세요!
+          공부해서 모은 ⭐로 고양이·요정 친구들과 가구를 사서 방을 예쁘게 꾸며 보세요!
         </p>
+        <div class="shop-tabs" id="shopTabs">
+          <button class="shop-tab active" data-cat="all" type="button">✨ 전체</button>
+          <button class="shop-tab" data-cat="cat" type="button">🐾 고양이·냥템</button>
+          <button class="shop-tab" data-cat="friend" type="button">🧚 친구들</button>
+          <button class="shop-tab" data-cat="furn" type="button">🛋️ 가구·소품</button>
+        </div>
         <div class="shop-grid" id="shopGrid"></div>
       </div>
     </div>
@@ -2250,6 +2274,51 @@ const SHOP_ITEMS = [
   {
     id: "furn_jelly_sofa", name: "젤리 소파", price: 6, size: 112, isChar: false,
     svg: `<svg viewBox="0 0 120 90"><path d="M22 48 q-8-28 20-30 q8-12 18-4 q10-8 18 4 q28 2 20 30 q10 4 6 18 q-3 12-18 12 H34 q-15 0-18-12 q-4-14 6-18Z" fill="#67E8F9" opacity="0.9"/><ellipse cx="42" cy="34" rx="12" ry="7" fill="#ECFEFF" opacity="0.8" transform="rotate(-18 42 34)"/><circle cx="48" cy="52" r="4" fill="#155E75"/><circle cx="72" cy="52" r="4" fill="#155E75"/><path d="M54 60 q6 5 12 0" stroke="#155E75" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="36" cy="82" r="5" fill="#0E7490"/><circle cx="84" cy="82" r="5" fill="#0E7490"/></svg>`
+  },
+  {
+    id: "cat_cheese", name: "치즈 태비 냥이", price: 4, size: 80, isChar: true, catGroup: "cat",
+    lines: ["야옹~ 안녕 다은아🐱", "골골송 들려줄까?", "간식 줄 시간~", "오늘도 최고야!"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M22 42 L24 14 L44 30 Z" fill="#F59E0B"/><path d="M78 42 L76 14 L56 30 Z" fill="#F59E0B"/><path d="M27 36 L28 21 L39 30 Z" fill="#FDE68A"/><path d="M73 36 L72 21 L61 30 Z" fill="#FDE68A"/><ellipse cx="50" cy="58" rx="30" ry="27" fill="#FBBF24"/><path d="M44 32 V42 M50 31 V43 M56 32 V42" stroke="#D97706" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="66" rx="16" ry="12" fill="#FFFBEB"/><circle cx="39" cy="55" r="4" fill="#451A03"/><circle cx="61" cy="55" r="4" fill="#451A03"/><polygon points="47,62 53,62 50,66" fill="#FB7185"/><path d="M44 69 Q50 74 56 69" stroke="#451A03" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M16 58 L28 60 M16 64 L28 64 M72 60 L84 58 M72 64 L84 64" stroke="#92400E" stroke-width="2" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "cat_calico", name: "삼색이 냥이", price: 5, size: 80, isChar: true, catGroup: "cat",
+    lines: ["냐옹! 삼색이 왔어🐾", "꾹꾹이 해줄게~", "햇볕이 따뜻하다!", "같이 낮잠 잘래?"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M22 42 L24 14 L44 30 Z" fill="#F97316"/><path d="M78 42 L76 14 L56 30 Z" fill="#334155"/><ellipse cx="50" cy="58" rx="30" ry="27" fill="#FFFDF9" stroke="#E2E8F0" stroke-width="2"/><path d="M23 48 Q38 30 48 44 Q38 56 23 48Z" fill="#FB923C"/><path d="M54 34 Q72 32 76 52 Q62 54 54 34Z" fill="#334155"/><circle cx="39" cy="56" r="4" fill="#1E293B"/><circle cx="61" cy="56" r="4" fill="#1E293B"/><polygon points="47,63 53,63 50,67" fill="#F472B6"/><path d="M44 70 Q50 75 56 70" stroke="#1E293B" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="31" cy="64" r="4" fill="#FECDD3"/><circle cx="69" cy="64" r="4" fill="#FECDD3"/></svg>`
+  },
+  {
+    id: "cat_russian", name: "회색 아기냥이", price: 5, size: 78, isChar: true, catGroup: "cat",
+    lines: ["냐아~ 반가워🩶", "에메랄드 눈 반짝!", "숨바꼭질 하자!", "다은이 칭찬해~"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M22 42 L25 14 L44 30 Z" fill="#94A3B8"/><path d="M78 42 L75 14 L56 30 Z" fill="#94A3B8"/><path d="M27 36 L29 22 L39 31 Z" fill="#FBCFE8"/><path d="M73 36 L71 22 L61 31 Z" fill="#FBCFE8"/><ellipse cx="50" cy="58" rx="29" ry="26" fill="#CBD5E1"/><circle cx="39" cy="55" r="5" fill="#10B981"/><circle cx="61" cy="55" r="5" fill="#10B981"/><circle cx="39" cy="55" r="2.5" fill="#064E3B"/><circle cx="61" cy="55" r="2.5" fill="#064E3B"/><polygon points="47,63 53,63 50,66" fill="#F472B6"/><path d="M44 70 Q50 74 56 70" stroke="#334155" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M16 58 L28 60 M16 64 L28 64 M72 60 L84 58 M72 64 L84 64" stroke="#64748B" stroke-width="2" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "cat_tuxedo", name: "턱시도 냥이", price: 5, size: 80, isChar: true, catGroup: "cat",
+    lines: ["멋쟁이 턱시도냥🎩", "야옹~ 인사해요!", "공부 잘하네~", "생선 쿠키 먹고파!"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M22 42 L24 14 L44 30 Z" fill="#1E293B"/><path d="M78 42 L76 14 L56 30 Z" fill="#1E293B"/><ellipse cx="50" cy="58" rx="30" ry="27" fill="#1E293B"/><path d="M32 62 Q50 48 68 62 Q68 85 50 85 Q32 85 32 62Z" fill="#FFFFFF"/><circle cx="39" cy="53" r="4.5" fill="#FDE047"/><circle cx="61" cy="53" r="4.5" fill="#FDE047"/><circle cx="39" cy="53" r="2" fill="#0F172A"/><circle cx="61" cy="53" r="2" fill="#0F172A"/><polygon points="47,61 53,61 50,65" fill="#FB7185"/><path d="M45 68 Q50 72 55 68" stroke="#0F172A" stroke-width="2.2" fill="none" stroke-linecap="round"/><polygon points="40,76 50,81 40,86" fill="#EF4444"/><polygon points="60,76 50,81 60,86" fill="#EF4444"/></svg>`
+  },
+  {
+    id: "cat_white", name: "솜사탕 하얀냥이", price: 6, size: 80, isChar: true, catGroup: "cat",
+    lines: ["포실포실 안녕🤍", "솜사탕처럼 달콤해!", "리본 예쁘지?", "쓰담쓰담 해줘~"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M22 42 L25 14 L44 30 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/><path d="M78 42 L75 14 L56 30 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/><path d="M27 36 L29 22 L39 31 Z" fill="#FBCFE8"/><path d="M73 36 L71 22 L61 31 Z" fill="#FBCFE8"/><ellipse cx="50" cy="58" rx="30" ry="27" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/><circle cx="39" cy="55" r="4.5" fill="#38BDF8"/><circle cx="61" cy="55" r="4.5" fill="#38BDF8"/><circle cx="39" cy="54" r="2" fill="#0C4A6E"/><circle cx="61" cy="54" r="2" fill="#0C4A6E"/><circle cx="31" cy="63" r="4.5" fill="#FBCFE8"/><circle cx="69" cy="63" r="4.5" fill="#FBCFE8"/><polygon points="47,62 53,62 50,65" fill="#F472B6"/><path d="M44 69 Q50 74 56 69" stroke="#475569" stroke-width="2.2" fill="none" stroke-linecap="round"/><polygon points="42,80 50,84 42,88" fill="#F472B6"/><polygon points="58,80 50,84 58,88" fill="#F472B6"/></svg>`
+  },
+  {
+    id: "cat_tower", name: "3단 캣타워", price: 8, size: 118, isChar: false, catGroup: "cat",
+    svg: `<svg viewBox="0 0 120 120"><rect x="18" y="102" width="84" height="10" rx="5" fill="#FDE68A"/><rect x="28" y="64" width="12" height="38" fill="#D97706"/><rect x="78" y="42" width="12" height="60" fill="#D97706"/><rect x="44" y="24" width="10" height="40" fill="#D97706"/><rect x="16" y="60" width="44" height="10" rx="5" fill="#FBBF24"/><rect x="64" y="38" width="42" height="10" rx="5" fill="#FBBF24"/><rect x="30" y="18" width="38" height="10" rx="5" fill="#F472B6"/><rect x="54" y="76" width="36" height="26" rx="6" fill="#FDBA74"/><circle cx="72" cy="89" r="9" fill="#7C2D12"/><line x1="94" y1="48" x2="94" y2="64" stroke="#F472B6" stroke-width="2.5"/><circle cx="94" cy="67" r="5" fill="#FB7185"/></svg>`
+  },
+  {
+    id: "cat_rod", name: "깃털 낚싯대", price: 3, size: 86, isChar: false, catGroup: "cat",
+    svg: `<svg viewBox="0 0 100 100"><line x1="16" y1="84" x2="66" y2="20" stroke="#A855F7" stroke-width="5" stroke-linecap="round"/><path d="M66 20 Q78 28 74 44" stroke="#94A3B8" stroke-width="2" fill="none"/><circle cx="74" cy="46" r="5" fill="#FBBF24"/><ellipse cx="70" cy="62" rx="7" ry="15" fill="#FB7185" transform="rotate(-20 70 62)"/><ellipse cx="80" cy="60" rx="6" ry="14" fill="#38BDF8" transform="rotate(18 80 60)"/><ellipse cx="75" cy="66" rx="5" ry="12" fill="#FDE047"/></svg>`
+  },
+  {
+    id: "cat_wheel", name: "냥이 캣휠", price: 7, size: 106, isChar: false, catGroup: "cat",
+    svg: `<svg viewBox="0 0 110 110"><circle cx="55" cy="50" r="38" fill="none" stroke="#FDBA74" stroke-width="11"/><circle cx="55" cy="50" r="32" fill="#FFFBEB" opacity="0.65"/><circle cx="55" cy="50" r="24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="6 5"/><rect x="24" y="88" width="62" height="10" rx="5" fill="#92400E"/><circle cx="34" cy="88" r="5" fill="#64748B"/><circle cx="76" cy="88" r="5" fill="#64748B"/></svg>`
+  },
+  {
+    id: "cat_bowl", name: "생선 냥이 밥그릇", price: 2, size: 78, isChar: false, catGroup: "cat",
+    svg: `<svg viewBox="0 0 110 70"><path d="M12 30 H48 L44 54 H16 Z" fill="#FB7185"/><ellipse cx="30" cy="30" rx="18" ry="6" fill="#78350F"/><circle cx="24" cy="29" r="3" fill="#D97706"/><circle cx="34" cy="30" r="3" fill="#B45309"/><path d="M60 30 H96 L92 54 H64 Z" fill="#38BDF8"/><ellipse cx="78" cy="30" rx="18" ry="6" fill="#BAE6FD"/><ellipse cx="30" cy="43" rx="6" ry="3.5" fill="#FFF"/><polygon points="36,43 41,40 41,46" fill="#FFF"/></svg>`
+  },
+  {
+    id: "cat_cushion", name: "발바닥 냥이 방석", price: 4, size: 92, isChar: false, catGroup: "cat",
+    svg: `<svg viewBox="0 0 110 90"><ellipse cx="55" cy="54" rx="38" ry="26" fill="#FCE7F3" stroke="#F472B6" stroke-width="3"/><ellipse cx="55" cy="60" rx="16" ry="12" fill="#F472B6"/><circle cx="35" cy="44" r="7" fill="#F472B6"/><circle cx="48" cy="36" r="7" fill="#F472B6"/><circle cx="62" cy="36" r="7" fill="#F472B6"/><circle cx="75" cy="44" r="7" fill="#F472B6"/></svg>`
   }
 ];
 
@@ -2345,9 +2414,24 @@ function renderRoomBgs() {
   });
 }
 
+let shopFilter = "all";
+document.querySelectorAll("#shopTabs .shop-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    shopFilter = btn.dataset.cat;
+    document.querySelectorAll("#shopTabs .shop-tab").forEach(b => b.classList.toggle("active", b === btn));
+    renderShop();
+  });
+});
+
 function renderShop() {
   const grid = document.getElementById("shopGrid");
-  grid.innerHTML = SHOP_ITEMS.map(item => {
+  const filtered = SHOP_ITEMS.filter(item => {
+    if (shopFilter === "cat") return item.catGroup === "cat";
+    if (shopFilter === "friend") return item.isChar && item.catGroup !== "cat";
+    if (shopFilter === "furn") return !item.isChar && item.catGroup !== "cat";
+    return true;
+  });
+  grid.innerHTML = filtered.map(item => {
     const owned = ownedIds.includes(item.id);
     const picked = activeShopPick === item.id;
     return `
