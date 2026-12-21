@@ -102,7 +102,8 @@ body.sleep-mode .star-count { color: #F5C451; }
   margin-bottom: 18px;
 }
 @media (max-width: 560px) {
-  .nav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .nav-btn { font-size: 12.5px; padding: 0 3px; gap: 2px; }
 }
 .nav-btn {
   min-height: 48px; padding: 0 6px;
@@ -609,6 +610,171 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
 .mole-hole.has-cat { background: #FFF0F6; border-color: #FF8AB8; }
 .mole-hole.has-gold { background: #FEF9C3; border-color: #F59E0B; }
 .mole-hole.has-sleep { background: #F1F5F9; border-color: #94A3B8; }
+
+/* ================= NEW TAB COLORS ================= */
+.nav-btn[data-tab="brain"].active { border-color: #7C3AED; background: #F3E8FF; color: #4C1D95; }
+.nav-btn[data-tab="court"].active { border-color: #B45309; background: #FEF3C7; color: #92400E; }
+.nav-btn[data-tab="science"].active { border-color: #0EA5E9; background: #E0F2FE; color: #075985; }
+.nav-btn[data-tab="mission"].active { border-color: #16A34A; background: #DCFCE7; color: #166534; }
+
+/* ================= SHARED UI (buttons / badges / feedback) ================= */
+.btn {
+  min-height: 44px; padding: 0 16px; border-radius: 14px;
+  border: 1.5px solid var(--border); background: var(--surface-soft); color: var(--ink);
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 14.5px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform 0.1s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: #E76F51; color: #FFFFFF; border-color: #E76F51; }
+.badge {
+  display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px;
+  background: var(--surface-soft); border: 1px solid var(--border);
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 14px; color: var(--muted);
+}
+.feedback { font-weight: 700; font-size: 15px; line-height: 1.5; min-height: 24px; }
+.feedback.ok { color: #15803D; }
+.feedback.err { color: #B91C1C; }
+.feedback.warn { color: #92400E; }
+.mini-card {
+  border: 1.5px solid var(--border); border-radius: 14px; background: var(--surface-soft);
+  padding: 9px 8px; text-align: center; cursor: pointer; min-height: 58px;
+  color: var(--ink); font-family: inherit;
+}
+.mini-card:active { transform: scale(0.97); }
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(20px);
+  background: #24211E; color: #FFFFFF; padding: 12px 18px; border-radius: 999px;
+  font-weight: 700; font-size: 14.5px; z-index: 200; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease; max-width: 92vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ================= DICTATION (full-width practice canvas) ================= */
+.dict-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.dict-layout .dict-main { grid-column: 1 / -1; }
+.dict-canvas-wrap {
+  position: relative; background: #FFFDF8; border: 2px dashed #E5D7BD; border-radius: 18px;
+  overflow: hidden; touch-action: none; margin: 12px 0;
+}
+.dict-canvas-wrap canvas {
+  display: block; width: 100%; height: 300px; cursor: crosshair; background-color: #FFFDF8;
+  background-image:
+    linear-gradient(to right, rgba(231, 111, 81, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(231, 111, 81, 0.16) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+@media (max-width: 560px) {
+  .dict-canvas-wrap canvas { height: 280px; background-size: 36px 36px; }
+}
+.dict-hint-overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: clamp(19px, 3.6vw, 32px);
+  color: rgba(45, 36, 30, 0.14); pointer-events: none; user-select: none;
+  letter-spacing: 1px; padding: 0 20px; text-align: center; line-height: 1.4;
+}
+.dict-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.dict-tool-btn {
+  min-height: 42px; padding: 0 13px; border-radius: 999px; border: 1.5px solid #E5D7BD;
+  background: #FFFDF8; color: var(--ink); font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+.dict-tool-btn.active { background: #E76F51; color: #FFFFFF; border-color: #E76F51; }
+.dict-help {
+  margin: 0 0 10px; padding: 10px 13px; border-radius: 14px; background: var(--surface-soft);
+  border: 1px solid var(--border); font-size: 13.5px; line-height: 1.6; color: var(--muted);
+}
+.dict-answer-box {
+  display: none; margin: 10px 0; padding: 14px 16px; border-radius: 16px;
+  background: #FFF6E0; border: 1.5px solid #F5C56B; text-align: center;
+}
+.dict-answer-box.show { display: block; }
+.dict-answer-label { font-size: 12.5px; font-weight: 700; color: #92400E; margin-bottom: 4px; }
+.dict-answer-text { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 26px; color: #7A3D06; letter-spacing: 1px; }
+.dict-selfgrade-row { display: none; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.dict-selfgrade-row.show { display: flex; }
+.dict-selfgrade-row .btn { min-height: 50px; font-size: 15.5px; }
+.dict-selfgrade-row .btn-ok { background: #DCFCE7; border-color: #22C55E; color: #14532D; }
+.dict-selfgrade-row .btn-no { background: #FEE2E2; border-color: #EF4444; color: #7F1D1D; }
+.dict-keyboard-box {
+  margin-top: 16px; padding: 14px; border-radius: 16px; background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+.dict-keyboard-box .dict-section-label { margin-top: 0; }
+.dict-section-label { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16.5px; margin: 16px 0 8px; }
+
+/* ================= QUIZ PANELS (brain / science / court) ================= */
+.quiz-tag {
+  display: inline-block; padding: 3px 11px; border-radius: 999px; background: var(--surface);
+  border: 1px solid var(--border); font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px;
+}
+.court-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.court-choice-btn {
+  min-height: 64px; padding: 10px 14px; border-radius: 18px; border: 2px solid var(--border);
+  background: var(--surface); color: var(--ink); font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 18px; cursor: pointer; line-height: 1.35;
+}
+.court-choice-btn.picked { border-color: #7C3AED; background: #F3E8FF; color: #4C1D95; }
+.court-reason-grid { display: grid; gap: 8px; }
+.court-reason-btn {
+  text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--border);
+  background: var(--surface-soft); font-size: 15px; font-weight: 600; cursor: pointer;
+  color: var(--ink); min-height: 48px; font-family: inherit; line-height: 1.45;
+}
+.court-reason-btn.picked { border-color: #7C3AED; background: #F3E8FF; }
+.court-reason-btn.correct { border-color: #22C55E; background: #DCFCE7; color: #14532D; }
+.court-reason-btn.wrong { border-color: #EF4444; background: #FEE2E2; color: #7F1D1D; }
+.court-textarea {
+  width: 100%; min-height: 74px; margin-top: 10px; padding: 12px 14px; border-radius: 14px;
+  border: 2px solid #E5D7BD; font-family: 'Pretendard', sans-serif; font-size: 16px;
+  resize: vertical; background: #FFFDF8; color: var(--ink); box-sizing: border-box;
+}
+.court-verdict {
+  display: none; margin-top: 14px; padding: 16px; border-radius: 18px;
+  background: linear-gradient(135deg, #EEF2FF, #FAF5FF); border: 1.5px solid #C4B5FD;
+  line-height: 1.65; font-size: 15.5px; color: var(--ink);
+}
+.court-verdict.show { display: block; }
+.court-verdict-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 20px; color: #4C1D95; margin-bottom: 6px; }
+.court-verdict.wrong-box { background: #FFF7ED; border-color: #FDBA74; }
+.court-verdict.wrong-box .court-verdict-title { color: #9A3412; }
+
+/* ================= DAILY MISSION / WRONG NOTES ================= */
+.mission-bar {
+  height: 16px; border-radius: 999px; background: var(--surface-soft);
+  border: 1px solid var(--border); overflow: hidden; margin: 10px 0 8px;
+}
+.mission-bar-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #FBBF24, #F59E0B, #EA580C);
+  transition: width 0.4s ease;
+}
+.mission-list { display: grid; gap: 10px; }
+.mission-item {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px;
+  background: var(--surface-soft); border: 1.5px solid var(--border);
+}
+.mission-item.done { background: #ECFDF3; border-color: #86EFAC; }
+.mission-emoji { font-size: 26px; }
+.mission-label { flex: 1; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.mission-count { font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #B45309; font-size: 14px; }
+.mission-item.done .mission-count { color: #15803D; }
+.wrong-list { display: grid; gap: 8px; }
+.wrong-card {
+  display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px;
+  border: 1.5px solid var(--border); background: var(--surface-soft); cursor: pointer;
+  text-align: left; color: var(--ink); width: 100%; font-family: inherit;
+}
+.wrong-card.active { border-color: #E76F51; background: #FFF1EC; }
+.wrong-card .wc-emoji { font-size: 24px; }
+.wrong-card .wc-prompt { flex: 1; font-size: 14px; font-weight: 700; line-height: 1.35; }
+.wrong-card .wc-tag { font-size: 11.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.wrong-review {
+  display: none; margin-top: 14px; padding: 16px; border-radius: 18px;
+  background: var(--surface-soft); border: 1.5px solid var(--border);
+}
+.wrong-review.show { display: block; }
+.wrong-empty { text-align: center; padding: 22px 10px; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -618,7 +784,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
       <div class="brand-badge" id="brandBadge">🐣</div>
       <div>
         <h1 class="brand-title">다은이 배움·잘자요 놀이터</h1>
-        <p class="brand-sub">한글 · 받아쓰기 · 숫자·구구단 · 주판 · 8급 한자 · 시계 · 동화 · 영어 · 게임 · 방 꾸미기 · ASMR</p>
+        <p class="brand-sub">한글 · 받아쓰기 · 숫자·구구단 · 주판 · 8급 한자 · 시계 · 동화 · 영어 · 두뇌퍼즐 · 생각법정 · 과학상식 · 오늘의 미션 · 게임 · 방 꾸미기 · ASMR</p>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -639,6 +805,10 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
     <button class="nav-btn" data-tab="clock">⏰ 시계</button>
     <button class="nav-btn" data-tab="story">📖 동화</button>
     <button class="nav-btn" data-tab="english">🍎 영어</button>
+    <button class="nav-btn" data-tab="brain">🧩 두뇌퍼즐</button>
+    <button class="nav-btn" data-tab="court">⚖️ 생각법정</button>
+    <button class="nav-btn" data-tab="science">🔬 과학상식</button>
+    <button class="nav-btn" data-tab="mission">📅 오늘의 미션</button>
     <button class="nav-btn" data-tab="game">🎮 게임</button>
     <button class="nav-btn" data-tab="room">🎀 방 꾸미기</button>
     <button class="nav-btn" data-tab="sleep">🌙 ASMR</button>
@@ -890,38 +1060,63 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
 
   <!-- 5-B. DICTATION -->
   <section class="panel" id="panel-dictation">
-    <div class="split-grid">
-      <div class="card">
+    <div class="dict-layout">
+      <div class="card dict-main">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <h2 class="section-label" style="margin:0;">✏️ 초1 입학 대비 받아쓰기</h2>
-          <span class="badge" id="dictBadge">1 / 16번</span>
+          <span class="badge" id="dictBadge">1 / 40번</span>
         </div>
-        <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">소리를 듣고 손으로 먼저 써본 뒤, 아래 칸에 글자를 입력해 채점해 보세요!</p>
+        <p class="dict-help">
+          소리를 듣고 <b>아래 넓은 연습장에 손가락으로</b> 먼저 써 보세요. 연습장에 쓴 손글씨는 스스로 채점해요 — 다 쓴 뒤 <b>[👀 정답 확인하고 채점하기]</b>를 누르면 정답이 바로 위에 나타나서 내가 쓴 글씨와 눈으로 비교할 수 있어요.<br>
+          <b>키보드로 입력해서 자동 채점</b>도 돼요! 아래 입력칸에 쓴 뒤 [✅ 글자 입력 자동 채점]을 누르면 저절로 채점해 줘요.
+        </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <button class="btn btn-primary" id="dictPlayBtn">🔊 문제 듣기</button>
-          <button class="btn" id="dictSlowBtn" style="background:#FFF0EB;color:#B44123;">🐢 천천히 듣기</button>
-          <button class="btn" id="dictPrevBtn" style="background:#F3EDE2;">◀ 이전</button>
-          <button class="btn" id="dictNextBtn" style="background:#F3EDE2;">다음 ▶</button>
+          <button class="btn btn-primary" id="dictPlayBtn" type="button">🔊 문제 듣기</button>
+          <button class="btn" id="dictSlowBtn" type="button" style="background:#FFF0EB;color:#B44123;">🐢 천천히 듣기</button>
+          <button class="btn" id="dictPrevBtn" type="button" style="background:#F3EDE2;">◀ 이전</button>
+          <button class="btn" id="dictNextBtn" type="button" style="background:#F3EDE2;">다음 ▶</button>
         </div>
         <div class="dict-canvas-wrap">
           <canvas id="dictCanvas"></canvas>
           <div class="dict-hint-overlay" id="dictHintOverlay" style="display:none;"></div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button class="btn" id="dictClearCanvas" style="background:#F3EDE2;">🧽 연습장 지우기</button>
-          <button class="btn" id="dictToggleHint" style="background:#EEF5FF;color:#1D4ED8;">👀 연한 글씨 힌트</button>
+        <div class="dict-tools">
+          <button class="dict-tool-btn active" data-pen="pen" type="button">✍️ 가는 펜</button>
+          <button class="dict-tool-btn" data-pen="thick" type="button">🖍️ 굵은 펜</button>
+          <button class="dict-tool-btn" data-pen="eraser" type="button">🧼 지우개</button>
+          <button class="btn" id="dictClearCanvas" type="button" style="background:#F3EDE2;min-height:42px;">🧽 전체 지우기</button>
+          <button class="btn" id="dictToggleHint" type="button" style="background:#EEF5FF;color:#1D4ED8;min-height:42px;">👀 연한 글씨 힌트</button>
         </div>
-        <input type="text" class="dict-input" id="dictInput" placeholder="여기에 들린 문장을 써 보세요 (예: 학교에 갑니다)">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <button class="btn btn-primary" id="dictCheckBtn">✅ 채점하기 (+별 1개)</button>
-          <button class="btn" id="dictRevealBtn" style="background:#FFF6E0;color:#92400E;">💡 정답 보기</button>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+          <button class="btn btn-primary" id="dictSelfGradeBtn" type="button">👀 정답 확인하고 채점하기</button>
+        </div>
+        <div class="dict-answer-box" id="dictAnswerBox">
+          <div class="dict-answer-label">정답은 바로 이거예요!</div>
+          <div class="dict-answer-text" id="dictAnswerText"></div>
+        </div>
+        <div class="dict-selfgrade-row" id="dictSelfGradeRow">
+          <button class="btn btn-ok" id="dictSelfOkBtn" type="button">⭕ 똑같이 썼어요! (+별 1개)</button>
+          <button class="btn btn-no" id="dictSelfNoBtn" type="button">❌ 다시 써 볼래요 (오답노트 저장)</button>
+        </div>
+
+        <div class="dict-keyboard-box">
+          <h3 class="dict-section-label">⌨️ 키보드로 입력해서 자동 채점</h3>
+          <input type="text" class="dict-input" id="dictInput" placeholder="여기에 들린 문장을 써 보세요 (예: 학교에 갑니다)">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn btn-primary" id="dictCheckBtn" type="button">✅ 글자 입력 자동 채점</button>
+            <button class="btn" id="dictRevealBtn" type="button" style="background:#FFF6E0;color:#92400E;">💡 정답 보기</button>
+          </div>
         </div>
         <div class="feedback" id="dictFeedback" style="margin-top:10px;"></div>
       </div>
 
       <div class="card">
-        <h2 class="section-label">📋 16개 받아쓰기 급수표</h2>
-        <div class="mini-deck" id="dictList"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2 class="section-label" style="margin:0;">📋 40개 받아쓰기 급수표</h2>
+          <span class="badge" id="dictDoneCount">0 / 40 완료</span>
+        </div>
+        <div class="mini-deck" id="dictList" style="grid-template-columns:repeat(auto-fill,minmax(118px,1fr));"></div>
       </div>
     </div>
   </section>
@@ -1067,13 +1262,195 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
     </div>
   </section>
 
-  <!-- 11. GAME (100% 공부용 게임 3종) -->
+  <!-- 12. BRAIN PUZZLE -->
+  <section class="panel" id="panel-brain">
+    <div class="split-grid">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2 class="section-label" style="margin:0;">🧩 두뇌퍼즐 · 사고력 퀴즈</h2>
+          <span class="badge" id="brainBadge">두뇌퍼즐</span>
+        </div>
+        <div class="mode-pills">
+          <button class="pill-btn active" data-bmode="all">🌟 섞어서</button>
+          <button class="pill-btn" data-bmode="pattern">🔁 규칙·패턴</button>
+          <button class="pill-btn" data-bmode="odd">👀 다른 하나</button>
+          <button class="pill-btn" data-bmode="word">📝 문장제</button>
+          <button class="pill-btn" data-bmode="logic">🧠 순서·추리</button>
+        </div>
+        <div class="prompt-stage">
+          <span class="quiz-tag" id="brainTag">규칙·패턴 찾기</span>
+          <span class="big-emoji" id="brainEmoji">🍎</span>
+          <p class="question-text" id="brainQuestion">🍎 🍌 🍎 🍌 다음에 오는 것은?</p>
+          <p class="question-hint" id="brainHint">규칙을 찾아보세요!</p>
+          <button class="speak-btn" id="brainSpeakBtn" type="button">🔊 읽어주기</button>
+        </div>
+        <div class="choices-grid" id="brainChoices"></div>
+        <div class="feedback-bar">
+          <span class="feedback-msg" id="brainFeedback"></span>
+          <button class="next-btn" id="brainNextBtn" type="button">다음 문제 ➜</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="section-label">💡 두뇌퍼즐 혼자 하는 법</h2>
+        <p style="margin:0 0 12px;font-size:14px;color:var(--muted);line-height:1.65;">
+          규칙을 찾고, 다른 하나를 가려내고, 이야기 속 셈을 풀어 보는 사고력 놀이예요.<br>
+          • 맞히면 ⭐ 별을 받고, 틀리면 <b>「오답 복습 노트」</b>에 차곡차곡 모여요.<br>
+          • 문제는 들어올 때마다 새로 나와요!
+        </p>
+        <div style="background:var(--surface-soft);border-radius:16px;padding:16px;text-align:center;">
+          <div style="font-size:13px;color:var(--muted);">오늘 맞힌 두뇌퍼즐</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:800;color:#7C3AED;margin-top:4px;" id="brainToday">0문제</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. THOUGHT COURT -->
+  <section class="panel" id="panel-court">
+    <div class="split-grid">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2 class="section-label" style="margin:0;">⚖️ 생각법정 · 혼자 논술</h2>
+          <span class="badge" id="courtBadge">생각법정</span>
+        </div>
+        <div class="mode-pills">
+          <button class="pill-btn active" data-ctmode="court">⚖️ 생각법정</button>
+          <button class="pill-btn" data-ctmode="trick">🃏 삐꾸 판사 이기기</button>
+        </div>
+
+        <div id="courtMain">
+          <div class="prompt-stage">
+            <span class="quiz-tag" id="courtTag">오늘의 생각 주제</span>
+            <span class="big-emoji" id="courtEmoji">🦖</span>
+            <p class="question-text" id="courtQuestion">잠옷을 입고 학교에 가도 될까?</p>
+            <button class="speak-btn" id="courtSpeakBtn" type="button">🔊 읽어주기</button>
+          </div>
+          <div class="court-step" id="courtStep1">
+            <h3 class="section-label">① 내 생각을 골라요</h3>
+            <div class="court-choices" id="courtChoices"></div>
+          </div>
+          <div class="court-step" id="courtStep2" style="display:none;">
+            <h3 class="section-label">② 왜 그렇게 생각하는지 골라요</h3>
+            <div class="court-reason-grid" id="courtReasons"></div>
+            <textarea class="court-textarea" id="courtReasonText" placeholder="내 생각을 한 줄로 더 적어 볼까요? (예: 잠옷은 집에서 입는 거니까)"></textarea>
+            <div style="margin-top:10px;">
+              <button class="next-btn" id="courtSubmitBtn" type="button" style="background:#7C3AED;">⚖️ 판사님께 말하기 (+별 1개)</button>
+            </div>
+          </div>
+          <div class="court-verdict" id="courtVerdict"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+            <button class="btn" id="courtNextBtn" type="button" style="background:#F3E8FF;color:#5B21B6;">다음 주제 ➜</button>
+          </div>
+        </div>
+
+        <div id="courtTrick" style="display:none;">
+          <div class="prompt-stage">
+            <span class="quiz-tag">삐꾸 판사 이기기</span>
+            <span class="big-emoji" id="trickEmoji">🃏</span>
+            <p class="question-text" id="trickQuestion" style="font-size:22px;line-height:1.45;">삐꾸 판사: …</p>
+            <p class="question-hint">어떻게 대답하면 삐꾸 판사를 이길 수 있을까요?</p>
+            <button class="speak-btn" id="trickSpeakBtn" type="button">🔊 읽어주기</button>
+          </div>
+          <h3 class="section-label">🃏 똑똑한 대답을 골라 보세요!</h3>
+          <div class="court-reason-grid" id="trickChoices"></div>
+          <div class="court-verdict" id="trickVerdict"></div>
+          <div style="margin-top:12px;">
+            <button class="btn" id="trickNextBtn" type="button" style="background:#F3E8FF;color:#5B21B6;">다음 이야기 ➜</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-label">📜 내 생각 일지</h2>
+        <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.6;">
+          생각법정에서 말한 내 생각이 여기에 차곡차곡 쌓여요.<br>
+          정답은 없어요! <b>왜 그렇게 생각했는지</b> 말해 보는 것이 제일 중요해요.
+        </p>
+        <div id="courtLogList" style="font-size:14px;line-height:1.8;color:var(--muted);">아직 기록이 없어요. 첫 생각을 말해 볼까요?</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. SCIENCE & LIFE QUIZ -->
+  <section class="panel" id="panel-science">
+    <div class="split-grid">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2 class="section-label" style="margin:0;">🔬 기초 과학 · 생활 상식 퀴즈</h2>
+          <span class="badge" id="sciBadge">과학상식</span>
+        </div>
+        <div class="mode-pills">
+          <button class="pill-btn active" data-scmode="all">🌟 섞어서</button>
+          <button class="pill-btn" data-scmode="seasons">🍂 계절·날씨</button>
+          <button class="pill-btn" data-scmode="nature">🐾 동물·식물</button>
+          <button class="pill-btn" data-scmode="water">💧 물·자연</button>
+          <button class="pill-btn" data-scmode="safety">🛟 안전·생활</button>
+        </div>
+        <div class="prompt-stage">
+          <span class="quiz-tag" id="sciTag">계절·날씨</span>
+          <span class="big-emoji" id="sciEmoji">🌸</span>
+          <p class="question-text" id="sciQuestion">봄에 피는 대표적인 꽃은?</p>
+          <p class="question-hint" id="sciHint">생각해 보고 골라 보세요!</p>
+          <button class="speak-btn" id="sciSpeakBtn" type="button">🔊 읽어주기</button>
+        </div>
+        <div class="choices-grid" id="sciChoices"></div>
+        <div class="feedback-bar">
+          <span class="feedback-msg" id="sciFeedback"></span>
+          <button class="next-btn" id="sciNextBtn" type="button">다음 문제 ➜</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="section-label">🌱 예비 초1 통합교과 맛보기</h2>
+        <p style="margin:0 0 12px;font-size:14px;color:var(--muted);line-height:1.65;">
+          봄·여름·가을·겨울, 동물과 식물, 물·얼음·수증기, 교통안전과 생활 습관을 퀴즈로 배워요.<br>
+          • 맞히면 ⭐ 별을 받고, 틀린 문제는 <b>「오답 복습 노트」</b>로 가요.
+        </p>
+        <div style="background:var(--surface-soft);border-radius:16px;padding:16px;text-align:center;">
+          <div style="font-size:13px;color:var(--muted);">오늘 맞힌 과학상식</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:800;color:#0EA5E9;margin-top:4px;" id="sciToday">0문제</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. DAILY MISSION & WRONG NOTE REVIEW -->
+  <section class="panel" id="panel-mission">
+    <div class="split-grid">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <h2 class="section-label" style="margin:0;">📅 오늘의 학습 미션</h2>
+          <span class="badge" id="missionDate">2026-12-22</span>
+        </div>
+        <p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">오늘의 미션을 모두 끝내면 ⭐ 별 +3개를 보너스로 받아요!</p>
+        <div class="mission-bar"><div class="mission-bar-fill" id="missionBarFill"></div></div>
+        <div style="font-size:13px;font-weight:700;color:#B45309;margin-bottom:10px;" id="missionProgressText">0 / 5 미션 완료</div>
+        <div class="mission-list" id="missionList"></div>
+        <div class="feedback" id="missionFeedback" style="margin-top:10px;"></div>
+      </div>
+      <div class="card">
+        <h2 class="section-label">📊 오늘의 공부 기록</h2>
+        <div id="missionStats" style="font-size:14.5px;line-height:1.9;color:var(--muted);"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <h2 class="section-label" style="margin:0;">🔁 오답 복습 노트</h2>
+        <span class="badge" id="wrongBadge">0문제</span>
+      </div>
+      <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">틀린 문제가 여기에 모여요. 다시 풀어서 맞히면 오답노트에서 지워지고 ⭐ 별 +1개를 받아요!</p>
+      <div class="wrong-list" id="wrongList"></div>
+      <div class="wrong-review" id="wrongReview"></div>
+    </div>
+  </section>
+
+  <!-- 11. GAME (100% 공부용 게임 3종 + 오늘 복습) -->
   <section class="panel" id="panel-game">
     <div class="card">
       <div class="game-subtabs">
         <button class="pill-btn active" data-gmode="memory">📚 한자·영어 짝꿍 찾기</button>
         <button class="pill-btn" data-gmode="balloon">🎈 정답 풍선 팡팡</button>
         <button class="pill-btn" data-gmode="catpop">⚡ 스피드 정답 쏙쏙</button>
+        <button class="pill-btn" data-gmode="review">🔁 오늘 복습 퀴즈</button>
       </div>
 
       <div id="game-memory">
@@ -1112,6 +1489,18 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
         <div class="mole-grid" id="catGrid"></div>
         <div id="catMsg" style="text-align:center;font-family:'Jua','Pretendard',sans-serif;font-size:18px;color:#15803D;min-height:26px;"></div>
       </div>
+
+      <div id="game-review" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div style="font-family:'Jua','Pretendard',sans-serif;font-size:20px;color:#4C1D95;" id="revQuestion">오늘 공부한 내용으로 복습 퀴즈를 시작해요!</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="revProgress" style="font-weight:700;color:#6D28D9;">0 / 5 문제</span>
+            <button class="btn btn-primary" id="revStartBtn" type="button">▶ 시작 / 새 문제</button>
+          </div>
+        </div>
+        <div class="choices-grid" id="revChoices" style="margin-top:12px;"></div>
+        <div id="revMsg" style="text-align:center;font-family:'Jua','Pretendard',sans-serif;font-size:17px;color:#15803D;min-height:26px;margin-top:8px;"></div>
+      </div>
     </div>
   </section>
 </div>
@@ -1124,6 +1513,12 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
 let stars = 0;
 let dbSaveTimer = null;
 let fsDb = null;
+
+// Learning progress state (synced together with stars & room in the same doc)
+let dailyMission = null;   // { date, counts, bonusGiven, pool }
+let wrongNotes = [];       // [{ id, type, emoji, prompt, answer, options, hint, audio, svg, count, ts }]
+let thoughtLog = [];       // [{ date, topicId, emoji, title, choice, reason, ts }]
+let dictDone = {};         // { [dictIdx]: true } — completed dictation sentences
 
 try {
   if (typeof firebase !== "undefined" && firebase.initializeApp) {
@@ -1150,6 +1545,10 @@ function queueDbSave() {
       currentBg,
       placedItems,
       roamOn,
+      dailyMission,
+      wrongNotes,
+      thoughtLog,
+      dictDone,
       updatedAt: new Date().toISOString()
     }).catch(() => {});
   }, 250);
@@ -1164,6 +1563,8 @@ function saveStars(skipDb = false) {
 }
 function addStar(n = 1) { stars += n; saveStars(); }
 starEl.textContent = stars;
+// Hydrate learning progress from localStorage first (server data overrides later)
+try { loadLearningLocal(); } catch (e) {}
 
 // ======================== AUDIO HELPERS ========================
 const wordAudio = document.getElementById("wordAudio");
@@ -1260,9 +1661,14 @@ document.querySelectorAll(".nav-btn").forEach(btn => {
     else if (tab === "math" && typeof nextMath === "function") nextMath();
     else if (tab === "hanja" && typeof nextHanja === "function") nextHanja();
     else if (tab === "english" && typeof nextEnglish === "function") nextEnglish();
+    else if (tab === "brain" && typeof nextBrain === "function") nextBrain();
+    else if (tab === "science" && typeof nextScience === "function") nextScience();
+    else if (tab === "court" && typeof enterCourtTab === "function") enterCourtTab();
+    else if (tab === "mission" && typeof refreshLearningUI === "function") refreshLearningUI();
     else if (tab === "game" && typeof initMemoryGame === "function") {
       initMemoryGame();
       makeBalloonRound();
+      if (typeof resetReviewGame === "function") resetReviewGame();
     }
   });
 });
@@ -1401,9 +1807,18 @@ function nextHangul() {
     document.getElementById("hEmoji").textContent = item.emoji;
     document.getElementById("hQuestion").textContent = "이 그림의 이름은?";
     document.getElementById("hHint").textContent = "소리 듣기를 누르면 낱말을 읽어줘요!";
+    let hWrongThis = false;
     renderChoices(grid, opts, item.word, (ok) => {
-      if (ok && !hSolved) { hSolved = true; addStar(1); document.getElementById("hFeedback").textContent = "정답! ⭐ +1"; playWordFile(item.audio, item.word, "ko-KR"); }
-      else if (!ok) document.getElementById("hFeedback").textContent = "다시 한 번 살펴볼까요?";
+      if (ok && !hSolved) {
+        hSolved = true; addStar(1);
+        document.getElementById("hFeedback").textContent = "정답! ⭐ +1";
+        playWordFile(item.audio, item.word, "ko-KR");
+        quizCorrect("hangul", item.emoji, "이 그림의 이름은?", item.word, opts, hWrongThis);
+      } else if (!ok && !hSolved) {
+        hWrongThis = true;
+        document.getElementById("hFeedback").textContent = "다시 한 번 살펴볼까요?";
+        quizWrong("hangul", item.emoji, "이 그림의 이름은?", item.word, opts, "소리 듣기를 누르면 낱말을 읽어줘요!");
+      }
     });
   } else if (hMode === "hard") {
     const item = pickFromBag("ko_hard", KO_HARD);
@@ -1412,9 +1827,18 @@ function nextHangul() {
     document.getElementById("hEmoji").textContent = item.emoji;
     document.getElementById("hQuestion").textContent = item.q;
     document.getElementById("hHint").textContent = "올바른 겹받침 글자를 골라 보세요!";
-    renderChoices(grid, shuffle(item.opts), item.ans, (ok) => {
-      if (ok && !hSolved) { hSolved = true; addStar(1); document.getElementById("hFeedback").textContent = "와, 겹받침도 척척! ⭐ +1"; }
-      else if (!ok) document.getElementById("hFeedback").textContent = "받침 소리를 잘 생각해 보세요!";
+    const opts = shuffle(item.opts);
+    let hWrongThis = false;
+    renderChoices(grid, opts, item.ans, (ok) => {
+      if (ok && !hSolved) {
+        hSolved = true; addStar(1);
+        document.getElementById("hFeedback").textContent = "와, 겹받침도 척척! ⭐ +1";
+        quizCorrect("hangul", item.emoji, item.q, item.ans, opts, hWrongThis);
+      } else if (!ok && !hSolved) {
+        hWrongThis = true;
+        document.getElementById("hFeedback").textContent = "받침 소리를 잘 생각해 보세요!";
+        quizWrong("hangul", item.emoji, item.q, item.ans, opts, "올바른 겹받침 글자를 골라 보세요!");
+      }
     });
   } else {
     const item = pickFromBag("ko_opp", KO_OPPOSITE);
@@ -1423,9 +1847,18 @@ function nextHangul() {
     document.getElementById("hEmoji").textContent = item.emoji;
     document.getElementById("hQuestion").textContent = item.q;
     document.getElementById("hHint").textContent = "문장에 알맞은 말을 골라 보세요!";
-    renderChoices(grid, shuffle(item.opts), item.ans, (ok) => {
-      if (ok && !hSolved) { hSolved = true; addStar(1); document.getElementById("hFeedback").textContent = "완벽해요! ⭐ +1"; }
-      else if (!ok) document.getElementById("hFeedback").textContent = "한 번 더 읽어 볼까요?";
+    const opts = shuffle(item.opts);
+    let hWrongThis = false;
+    renderChoices(grid, opts, item.ans, (ok) => {
+      if (ok && !hSolved) {
+        hSolved = true; addStar(1);
+        document.getElementById("hFeedback").textContent = "완벽해요! ⭐ +1";
+        quizCorrect("hangul", item.emoji, item.q, item.ans, opts, hWrongThis);
+      } else if (!ok && !hSolved) {
+        hWrongThis = true;
+        document.getElementById("hFeedback").textContent = "한 번 더 읽어 볼까요?";
+        quizWrong("hangul", item.emoji, item.q, item.ans, opts, "문장에 알맞은 말을 골라 보세요!");
+      }
     });
   }
 }
@@ -1487,16 +1920,21 @@ function nextMath() {
     if (v !== ans) cand.add(v);
   }
 
-  renderChoices(document.getElementById("mChoices"), shuffle([...cand]).map(String), String(ans), (ok) => {
+  const opts = shuffle([...cand]).map(String);
+  let mWrongThis = false;
+  renderChoices(document.getElementById("mChoices"), opts, String(ans), (ok) => {
     if (ok && !mSolved) {
       mSolved = true; mStreak += 1;
       document.getElementById("mStreak").textContent = `${mStreak}연속`;
       addStar(1);
       document.getElementById("mFeedback").textContent = "와! 정말 잘 푸네요! ⭐ +1";
-    } else if (!ok) {
+      quizCorrect("math", emoji, qText, String(ans), opts, mWrongThis);
+    } else if (!ok && !mSolved) {
+      mWrongThis = true;
       mStreak = 0;
       document.getElementById("mStreak").textContent = "0연속";
       document.getElementById("mFeedback").textContent = "천천히 다시 한 번 계산해 볼까요?";
+      quizWrong("math", emoji, qText, String(ans), opts, hint);
     }
   });
 }
@@ -1851,9 +2289,18 @@ function nextHanja() {
     document.getElementById("jQuestion").textContent = "이 한자의 뜻과 음은 무엇일까요?";
     document.getElementById("jHint").textContent = item.tip;
     const opts = shuffle([item.m, ...distractors.map(x => x.m)]);
+    const jPrompt = `이 한자 "${item.c}"의 뜻과 음은 무엇일까요?`;
+    let jWrongThis = false;
     renderChoices(document.getElementById("jChoices"), opts, item.m, (ok) => {
-      if (ok && !jSolved) { jSolved = true; addStar(1); document.getElementById("jFeedback").textContent = `정답! ${item.c}(${item.m}) ⭐ +1`; }
-      else if (!ok) document.getElementById("jFeedback").textContent = "한자 모양 힌트를 읽어 볼까요?";
+      if (ok && !jSolved) {
+        jSolved = true; addStar(1);
+        document.getElementById("jFeedback").textContent = `정답! ${item.c}(${item.m}) ⭐ +1`;
+        quizCorrect("hanja", "🀄", jPrompt, item.m, opts, jWrongThis);
+      } else if (!ok && !jSolved) {
+        jWrongThis = true;
+        document.getElementById("jFeedback").textContent = "한자 모양 힌트를 읽어 볼까요?";
+        quizWrong("hanja", "🀄", jPrompt, item.m, opts, item.tip);
+      }
     });
   } else {
     charEl.textContent = "🀄";
@@ -1861,9 +2308,18 @@ function nextHanja() {
     document.getElementById("jQuestion").textContent = `「${item.m}」에 알맞은 한자는?`;
     document.getElementById("jHint").textContent = item.tip;
     const opts = shuffle([item.c, ...distractors.map(x => x.c)]);
+    const jPrompt = `「${item.m}」에 알맞은 한자는?`;
+    let jWrongThis = false;
     renderChoices(document.getElementById("jChoices"), opts, item.c, (ok) => {
-      if (ok && !jSolved) { jSolved = true; addStar(1); document.getElementById("jFeedback").textContent = `훌륭해요! ${item.c}(${item.m}) ⭐ +1`; }
-      else if (!ok) document.getElementById("jFeedback").textContent = "오른쪽 한자 카드에서 찾아보아도 좋아요!";
+      if (ok && !jSolved) {
+        jSolved = true; addStar(1);
+        document.getElementById("jFeedback").textContent = `훌륭해요! ${item.c}(${item.m}) ⭐ +1`;
+        quizCorrect("hanja", "🀄", jPrompt, item.c, opts, jWrongThis);
+      } else if (!ok && !jSolved) {
+        jWrongThis = true;
+        document.getElementById("jFeedback").textContent = "오른쪽 한자 카드에서 찾아보아도 좋아요!";
+        quizWrong("hanja", "🀄", jPrompt, item.c, opts, item.tip);
+      }
     });
   }
 }
@@ -1954,9 +2410,20 @@ function nextClock() {
     const dm = cMode === "hour" ? 0 : cMode === "half" ? (Math.random() < 0.7 ? 30 : 0) : (Math.floor(Math.random() * 12)) * 5;
     cand.add(formatTimeKo(dh, dm));
   }
-  renderChoices(choicesEl, shuffle([...cand]), ans, (ok) => {
-    if (ok && !cSolved) { cSolved = true; addStar(1); document.getElementById("cFeedback").textContent = `정확해요! ${ans} ⭐ +1`; }
-    else if (!ok) document.getElementById("cFeedback").textContent = "짧은 바늘(시)과 긴 바늘(분)을 다시 볼까요?";
+  const cOpts = shuffle([...cand]);
+  const cSvg = drawClockSVG(cHour, cMin);
+  const cPrompt = "시계를 보고 몇 시 몇 분인지 맞혀 보세요!";
+  let cWrongThis = false;
+  renderChoices(choicesEl, cOpts, ans, (ok) => {
+    if (ok && !cSolved) {
+      cSolved = true; addStar(1);
+      document.getElementById("cFeedback").textContent = `정확해요! ${ans} ⭐ +1`;
+      quizCorrect("clock", "⏰", cPrompt, ans, cOpts, cWrongThis, { svg: cSvg });
+    } else if (!ok && !cSolved) {
+      cWrongThis = true;
+      document.getElementById("cFeedback").textContent = "짧은 바늘(시)과 긴 바늘(분)을 다시 볼까요?";
+      quizWrong("clock", "⏰", cPrompt, ans, cOpts, "빨간 짧은 바늘이 시, 파란 긴 바늘이 분이에요!", { svg: cSvg });
+    }
   });
 }
 
@@ -2188,9 +2655,19 @@ function nextEnglish() {
     document.getElementById("eEmoji").textContent = item.emoji;
     document.getElementById("eQuestion").textContent = `"${item.ko}"는 영어로 무엇일까요?`;
     document.getElementById("eHint").textContent = "영어 발음 듣기를 눌러 소리로도 들어 보세요!";
+    const ePrompt = `"${item.ko}"는 영어로 무엇일까요?`;
+    let eWrongThis = false;
     renderChoices(grid, opts, item.en, (ok) => {
-      if (ok && !eSolved) { eSolved = true; addStar(1); document.getElementById("eFeedback").textContent = `Great! ${item.en} ⭐ +1`; playWordFile(item.audio, item.en, "en-US"); }
-      else if (!ok) document.getElementById("eFeedback").textContent = "조금만 더 생각해 볼까요?";
+      if (ok && !eSolved) {
+        eSolved = true; addStar(1);
+        document.getElementById("eFeedback").textContent = `Great! ${item.en} ⭐ +1`;
+        playWordFile(item.audio, item.en, "en-US");
+        quizCorrect("english", item.emoji, ePrompt, item.en, opts, eWrongThis);
+      } else if (!ok && !eSolved) {
+        eWrongThis = true;
+        document.getElementById("eFeedback").textContent = "조금만 더 생각해 볼까요?";
+        quizWrong("english", item.emoji, ePrompt, item.en, opts, "영어 발음 듣기를 눌러 소리로도 들어 보세요!");
+      }
     });
   } else {
     const item = pickFromBag("en_sent", EN_SENTENCES);
@@ -2199,9 +2676,18 @@ function nextEnglish() {
     document.getElementById("eEmoji").textContent = item.emoji;
     document.getElementById("eQuestion").textContent = item.q;
     document.getElementById("eHint").textContent = "알맞은 영어 문장을 골라 보세요!";
-    renderChoices(grid, shuffle(item.opts), item.ans, (ok) => {
-      if (ok && !eSolved) { eSolved = true; addStar(1); document.getElementById("eFeedback").textContent = "Awesome! ⭐ +1"; }
-      else if (!ok) document.getElementById("eFeedback").textContent = "다시 한 번 읽어 볼까요?";
+    const opts = shuffle(item.opts);
+    let eWrongThis = false;
+    renderChoices(grid, opts, item.ans, (ok) => {
+      if (ok && !eSolved) {
+        eSolved = true; addStar(1);
+        document.getElementById("eFeedback").textContent = "Awesome! ⭐ +1";
+        quizCorrect("english", item.emoji, item.q, item.ans, opts, eWrongThis);
+      } else if (!ok && !eSolved) {
+        eWrongThis = true;
+        document.getElementById("eFeedback").textContent = "다시 한 번 읽어 볼까요?";
+        quizWrong("english", item.emoji, item.q, item.ans, opts, "알맞은 영어 문장을 골라 보세요!");
+      }
     });
   }
 }
@@ -2512,6 +2998,7 @@ if (window.initialData && window.initialData.state) {
   if (s.currentBg) currentBg = s.currentBg;
   if (Array.isArray(s.placedItems)) placedItems = s.placedItems;
   if (typeof s.roamOn === "boolean") roamOn = s.roamOn;
+  applyLearningState(s, false);
   saveStars(true);
 }
 
@@ -3012,6 +3499,1004 @@ document.getElementById("dimToggleBtn").addEventListener("click", () => {
   document.getElementById("dimToggleBtn").textContent = on ? "☀️ 화면 밝게" : "🕯️ 화면 어둡게";
 });
 
+// ======================== LEARNING HELPERS (오늘의 미션 · 오답노트 · 공용) ========================
+const DAILY_MISSIONS = [
+  { key: "lang", emoji: "🔤", label: "한글·영어·한자 3문제", target: 3, types: ["hangul", "hanja", "english"] },
+  { key: "dict", emoji: "✏️", label: "받아쓰기 2문장", target: 2, types: ["dictation"] },
+  { key: "num", emoji: "🧩", label: "숫자·두뇌퍼즐 3문제", target: 3, types: ["math", "brain"] },
+  { key: "sci", emoji: "🔬", label: "과학 상식 2문제", target: 2, types: ["science"] },
+  { key: "court", emoji: "⚖️", label: "생각법정 1개", target: 1, types: ["court"] }
+];
+const TYPE_LABELS = {
+  hangul: "한글", hanja: "한자", english: "영어", dictation: "받아쓰기",
+  math: "숫자·곱셈", brain: "두뇌퍼즐", science: "과학상식", court: "생각법정", clock: "시계"
+};
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  let el = document.getElementById("daeunToast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "daeunToast";
+    el.className = "toast";
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function speakKorean(text, rate = 1) {
+  if (!("speechSynthesis" in window) || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ko-KR";
+    u.rate = Math.max(0.5, Math.min(1, 0.9 * rate));
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function todayKey() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function freshDailyMission() {
+  return { date: todayKey(), counts: {}, bonusGiven: false, reviewRewarded: false, pool: [] };
+}
+
+function normalizeDailyMission(m) {
+  const base = freshDailyMission();
+  if (!m || typeof m !== "object") return base;
+  if (m.date !== base.date) return base; // new day → start fresh
+  return {
+    date: base.date,
+    counts: (m.counts && typeof m.counts === "object") ? m.counts : {},
+    bonusGiven: !!m.bonusGiven,
+    reviewRewarded: !!m.reviewRewarded,
+    pool: Array.isArray(m.pool) ? m.pool.slice(-40) : []
+  };
+}
+
+function ensureDailyMission() {
+  dailyMission = normalizeDailyMission(dailyMission);
+}
+
+function loadLearningLocal() {
+  try {
+    const raw = localStorage.getItem("daeun_learn_v1");
+    if (!raw) return;
+    applyLearningState(JSON.parse(raw), false);
+  } catch (e) {}
+}
+
+function applyLearningState(s, refresh) {
+  if (!s || typeof s !== "object") return;
+  if (s.dailyMission && typeof s.dailyMission === "object") dailyMission = normalizeDailyMission(s.dailyMission);
+  if (Array.isArray(s.wrongNotes)) wrongNotes = s.wrongNotes.filter(n => n && n.id && n.answer !== undefined && n.answer !== null);
+  if (Array.isArray(s.thoughtLog)) thoughtLog = s.thoughtLog;
+  if (s.dictDone && typeof s.dictDone === "object") dictDone = s.dictDone;
+  if (refresh) refreshLearningUI();
+}
+
+function saveLearningState() {
+  try {
+    localStorage.setItem("daeun_learn_v1", JSON.stringify({ dailyMission, wrongNotes, thoughtLog, dictDone }));
+  } catch (e) {}
+  queueDbSave();
+  refreshLearningUI();
+}
+
+function recordMission(type, poolItem) {
+  ensureDailyMission();
+  dailyMission.counts[type] = (dailyMission.counts[type] || 0) + 1;
+  if (poolItem && !poolItem.svg && Array.isArray(poolItem.options) && poolItem.options.length >= 2) {
+    const pid = `${poolItem.type || type}::${poolItem.prompt}::${poolItem.answer}`;
+    dailyMission.pool = dailyMission.pool.filter(p => p.pid !== pid);
+    dailyMission.pool.push({
+      pid,
+      type: poolItem.type || type,
+      emoji: poolItem.emoji || "❓",
+      prompt: poolItem.prompt,
+      answer: String(poolItem.answer),
+      options: poolItem.options.map(String)
+    });
+    if (dailyMission.pool.length > 30) dailyMission.pool = dailyMission.pool.slice(-30);
+  }
+  const ms = missionState();
+  if (ms.done >= ms.total && !dailyMission.bonusGiven) {
+    dailyMission.bonusGiven = true;
+    stars += 3;
+    saveStars(true);
+    playChime(true);
+    showToast("🎉 오늘의 학습 미션 모두 완료! 보너스 별 +3개! ⭐");
+  }
+  saveLearningState();
+}
+
+function missionState() {
+  let done = 0;
+  const rows = DAILY_MISSIONS.map(m => {
+    const cur = m.types.reduce((sum, t) => sum + (dailyMission.counts[t] || 0), 0);
+    const capped = Math.min(cur, m.target);
+    const isDone = capped >= m.target;
+    if (isDone) done++;
+    return { key: m.key, emoji: m.emoji, label: m.label, target: m.target, cur: capped, isDone };
+  });
+  return { rows, done, total: DAILY_MISSIONS.length };
+}
+
+function renderMissionUI() {
+  const listEl = document.getElementById("missionList");
+  if (!listEl) return;
+  ensureDailyMission();
+  const ms = missionState();
+  const pct = Math.round((ms.done / ms.total) * 100);
+  document.getElementById("missionDate").textContent = dailyMission.date;
+  document.getElementById("missionBarFill").style.width = `${pct}%`;
+  document.getElementById("missionProgressText").textContent = `${ms.done} / ${ms.total} 미션 완료 (${pct}%)`;
+  listEl.innerHTML = ms.rows.map(r => `
+    <div class="mission-item ${r.isDone ? "done" : ""}">
+      <span class="mission-emoji">${r.isDone ? "✅" : r.emoji}</span>
+      <span class="mission-label">${r.label}</span>
+      <span class="mission-count">${r.cur} / ${r.target}</span>
+    </div>`).join("");
+  const fb = document.getElementById("missionFeedback");
+  if (fb) {
+    if (dailyMission.bonusGiven) fb.textContent = "🎉 오늘의 미션 완료! 보너스 별 +3개를 받았어요. 내일도 새로운 미션이 기다려요!";
+    else if (ms.done > 0) fb.textContent = "잘하고 있어요! 남은 미션도 하나씩 해 볼까요?";
+    else fb.textContent = "";
+    fb.className = dailyMission.bonusGiven ? "feedback ok" : "feedback warn";
+  }
+}
+
+function renderTodayStats() {
+  ensureDailyMission();
+  const statsEl = document.getElementById("missionStats");
+  if (statsEl) {
+    const c = dailyMission.counts || {};
+    const total = Object.values(c).reduce((a, b) => a + b, 0);
+    const lines = Object.keys(TYPE_LABELS).filter(t => c[t]).map(t => `• ${TYPE_LABELS[t]}: ${c[t]}문제`);
+    statsEl.innerHTML = `오늘 푼 문제: <b>${total}개</b><br>` +
+      (lines.length ? lines.join("<br>") : "아직 오늘 푼 문제가 없어요. 첫 문제를 풀어 볼까요?") +
+      `<br><br>오늘 생각법정 기록: <b>${thoughtLog.filter(l => l.date === todayKey()).length}개</b><br>오답 복습 노트: <b>${wrongNotes.length}문제</b>`;
+  }
+  const bEl = document.getElementById("brainToday");
+  if (bEl) bEl.textContent = `${(dailyMission && dailyMission.counts && dailyMission.counts.brain) || 0}문제`;
+  const sEl = document.getElementById("sciToday");
+  if (sEl) sEl.textContent = `${(dailyMission && dailyMission.counts && dailyMission.counts.science) || 0}문제`;
+}
+
+// ---------- Wrong note store ----------
+function noteId(type, prompt, answer) { return `${type}::${prompt}::${answer}`; }
+
+function addWrongNote(note) {
+  if (!note || note.answer === undefined || note.answer === null || !note.prompt) return;
+  const id = note.id || noteId(note.type || "quiz", note.prompt, note.answer);
+  const existing = wrongNotes.find(n => n.id === id);
+  if (existing) {
+    existing.count = (existing.count || 1) + 1;
+    existing.ts = Date.now();
+  } else {
+    wrongNotes.unshift({
+      id,
+      type: note.type || "quiz",
+      emoji: note.emoji || "❓",
+      prompt: note.prompt,
+      answer: String(note.answer),
+      options: Array.isArray(note.options) ? note.options.map(String) : null,
+      hint: note.hint || "",
+      audio: note.audio || "",
+      svg: note.svg || "",
+      count: 1,
+      ts: Date.now()
+    });
+    if (wrongNotes.length > 60) wrongNotes.length = 60;
+  }
+  saveLearningState();
+}
+
+function clearWrongNote(id) {
+  const before = wrongNotes.length;
+  wrongNotes = wrongNotes.filter(n => n.id !== id);
+  if (wrongNotes.length !== before) {
+    if (wrongReviewId === id) wrongReviewId = null;
+    saveLearningState();
+    return true;
+  }
+  return false;
+}
+
+function quizWrong(type, emoji, prompt, answer, options, hint, extra) {
+  addWrongNote(Object.assign({ type, emoji, prompt, answer, options, hint: hint || "" }, extra || {}));
+}
+
+function quizCorrect(type, emoji, prompt, answer, options, wasWrong, extra) {
+  const item = Object.assign({ type, emoji, prompt, answer, options }, extra || {});
+  recordMission(type, item);
+  if (!wasWrong) clearWrongNote(noteId(type, prompt, answer));
+}
+
+let wrongReviewId = null;
+
+function renderWrongNotesUI() {
+  const listEl = document.getElementById("wrongList");
+  const badge = document.getElementById("wrongBadge");
+  if (!listEl) return;
+  if (badge) badge.textContent = `${wrongNotes.length}문제`;
+  if (!wrongNotes.length) {
+    listEl.innerHTML = `<div class="wrong-empty">🎉 오답 노트가 비어 있어요! 틀린 문제가 생기면 여기에 차곡차곡 모여요.</div>`;
+  } else {
+    listEl.innerHTML = wrongNotes.map(n => `
+      <button class="wrong-card ${n.id === wrongReviewId ? "active" : ""}" type="button" data-wid="${escapeHtml(n.id)}">
+        <span class="wc-emoji">${n.emoji || "❓"}</span>
+        <span class="wc-prompt">${escapeHtml(n.prompt)}${n.count > 1 ? ` <span style="color:#B91C1C;">×${n.count}</span>` : ""}</span>
+        <span class="wc-tag">${TYPE_LABELS[n.type] || "문제"}</span>
+      </button>`).join("");
+    listEl.querySelectorAll(".wrong-card").forEach(b => b.addEventListener("click", () => openWrongReview(b.dataset.wid)));
+  }
+  const box = document.getElementById("wrongReview");
+  if (box && (!wrongReviewId || !wrongNotes.some(n => n.id === wrongReviewId))) {
+    wrongReviewId = null;
+    box.classList.remove("show");
+    box.innerHTML = "";
+  }
+}
+
+function openWrongReview(id) {
+  wrongReviewId = id;
+  renderWrongNotesUI();
+  renderWrongReview();
+}
+
+function renderWrongReview() {
+  const box = document.getElementById("wrongReview");
+  if (!box) return;
+  const note = wrongNotes.find(n => n.id === wrongReviewId);
+  if (!note) { box.classList.remove("show"); box.innerHTML = ""; return; }
+  const hasOpts = Array.isArray(note.options) && note.options.length >= 2;
+  let inner = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <div style="font-family:'Jua','Pretendard',sans-serif;font-size:18px;color:#B44123;">🔁 다시 풀어 보기 <span class="wc-tag" style="color:var(--muted);font-size:12px;">${TYPE_LABELS[note.type] || "문제"}</span></div>
+      <button class="btn" id="wrongCloseBtn" type="button" style="min-height:36px;padding:0 12px;">닫기</button>
+    </div>
+    <div style="text-align:center;margin-bottom:8px;">`;
+  if (note.svg) inner += `<div style="width:180px;height:180px;margin:0 auto;">${note.svg}</div>`;
+  inner += `
+      <div style="font-size:44px;line-height:1.2;">${note.emoji || "❓"}</div>
+      <div style="font-family:'Jua','Pretendard',sans-serif;font-size:22px;line-height:1.4;margin-top:4px;">${escapeHtml(note.prompt)}</div>
+    </div>`;
+  if (note.audio) inner += `<div style="text-align:center;margin-bottom:8px;"><button class="btn" id="wrongPlayAudio" type="button" style="background:#FFF0EB;color:#B44123;">🔊 다시 듣기</button></div>`;
+  if (hasOpts) {
+    inner += `<div class="choices-grid" id="wrongReviewChoices"></div>`;
+  } else {
+    inner += `<input type="text" class="dict-input" id="wrongReviewInput" placeholder="정답을 다시 써 보세요!">
+      <div style="margin-top:8px;"><button class="btn btn-primary" id="wrongReviewCheckBtn" type="button">✅ 확인</button></div>`;
+  }
+  inner += `<div class="feedback" id="wrongReviewFeedback" style="margin-top:10px;"></div>`;
+  box.innerHTML = inner;
+  box.classList.add("show");
+
+  document.getElementById("wrongCloseBtn").addEventListener("click", () => { wrongReviewId = null; renderWrongNotesUI(); });
+  if (note.audio) {
+    document.getElementById("wrongPlayAudio").addEventListener("click", () => {
+      try {
+        const a = new Audio(note.audio);
+        a.play().catch(() => speakKorean(note.answer));
+      } catch (e) { speakKorean(note.answer); }
+    });
+  }
+  const fb = document.getElementById("wrongReviewFeedback");
+  const target = String(note.answer);
+  if (hasOpts) {
+    const opts = shuffle(note.options.slice());
+    const box2 = document.getElementById("wrongReviewChoices");
+    box2.innerHTML = opts.map(o => `<button class="choice-btn" type="button">${escapeHtml(o)}</button>`).join("");
+    box2.querySelectorAll(".choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const ok = btn.textContent === target;
+        btn.classList.add(ok ? "correct" : "wrong");
+        if (ok) {
+          playChime(true);
+          fb.textContent = "정답! 오답노트에서 지웠어요. ⭐ +1";
+          fb.className = "feedback ok";
+          finishWrongReview(note);
+        } else {
+          playChime(false);
+          fb.textContent = "아직 아니에요. 한 번 더 생각해 볼까요?";
+          fb.className = "feedback err";
+          addWrongNote({ type: note.type, emoji: note.emoji, prompt: note.prompt, answer: target, options: note.options, hint: note.hint, svg: note.svg, audio: note.audio });
+        }
+      });
+    });
+  } else {
+    document.getElementById("wrongReviewCheckBtn").addEventListener("click", () => {
+      const val = document.getElementById("wrongReviewInput").value.trim().replace(/\s+/g, " ");
+      if (!val) { fb.textContent = "정답을 먼저 써 보세요!"; fb.className = "feedback warn"; return; }
+      if (val === target) {
+        playChime(true);
+        fb.textContent = "정답! 오답노트에서 지웠어요. ⭐ +1";
+        fb.className = "feedback ok";
+        finishWrongReview(note);
+      } else {
+        playChime(false);
+        fb.textContent = "아직 달라요. 다시 듣고 써 볼까요?";
+        fb.className = "feedback err";
+      }
+    });
+  }
+}
+
+function finishWrongReview(note) {
+  addStar(1);
+  showToast("🔁 오답을 다시 맞혔어요! ⭐ +1");
+  const id = note.id;
+  wrongNotes = wrongNotes.filter(n => n.id !== id);
+  if (wrongReviewId === id) wrongReviewId = null;
+  saveLearningState();
+  const box = document.getElementById("wrongReview");
+  if (box) {
+    box.classList.add("show");
+    box.innerHTML = `<div class="feedback ok" style="font-size:16px;">✅ 정답이에요! 오답노트에서 지웠어요. ⭐ +1 — 멋져요, 다은아!</div>`;
+  }
+}
+
+function refreshLearningUI() {
+  if (!document.getElementById("missionList")) return;
+  ensureDailyMission();
+  renderMissionUI();
+  renderWrongNotesUI();
+  renderTodayStats();
+  renderCourtLog();
+  if (typeof renderDictList === "function") renderDictList();
+}
+
+// ======================== BRAIN PUZZLE (두뇌퍼즐) ========================
+const BRAIN_CATS = { pattern: "🔁 규칙·패턴 찾기", odd: "👀 다른 하나 찾기", word: "📝 쉬운 문장제", logic: "🧠 순서·추리" };
+const BRAIN_LIST = [
+  { cat: "pattern", emoji: "🍎", q: "🍎 🍌 🍎 🍌 다음에 오는 것은?", ans: "🍎", opts: ["🍎", "🍌", "🍇", "🍓"], hint: "사과, 바나나가 번갈아 나와요!" },
+  { cat: "pattern", emoji: "🔵", q: "🔵 🔴 🔵 🔴 다음에 오는 것은?", ans: "🔵", opts: ["🔵", "🔴", "🟡", "🟢"], hint: "파랑, 빨강이 번갈아 나와요!" },
+  { cat: "pattern", emoji: "🌙", q: "⭐ ⭐ 🌙 ⭐ ⭐ 🌙 다음에 오는 것은?", ans: "⭐", opts: ["⭐", "🌙", "☀️", "☁️"], hint: "별, 별, 달이 반복돼요!" },
+  { cat: "pattern", emoji: "🐶", q: "🐶 🐱 🐶 🐱 다음에 오는 것은?", ans: "🐶", opts: ["🐶", "🐱", "🐰", "🐻"], hint: "강아지, 고양이가 번갈아 나와요!" },
+  { cat: "pattern", emoji: "🔺", q: "🔺 🔺 🔻 🔺 🔺 🔻 다음에 오는 것은?", ans: "🔺", opts: ["🔺", "🔻", "⬛", "⚪"], hint: "위, 위, 아래가 반복돼요!" },
+  { cat: "pattern", emoji: "🍩", q: "🍦 🍩 🍦 🍩 🍦 다음에 오는 것은?", ans: "🍩", opts: ["🍦", "🍩", "🍪", "🍫"], hint: "아이스크림, 도넛이 번갈아 나와요!" },
+  { cat: "pattern", emoji: "🚌", q: "🚗 🚗 🚌 🚗 🚗 🚌 다음에 오는 것은?", ans: "🚗", opts: ["🚗", "🚌", "🚲", "🚂"], hint: "자동차, 자동차, 버스가 반복돼요!" },
+  { cat: "pattern", emoji: "🌸", q: "🌸 🌿 🌸 🌿 다음에 오는 것은?", ans: "🌸", opts: ["🌸", "🌿", "🌻", "🍁"], hint: "꽃, 잎이 번갈아 나와요!" },
+  { cat: "pattern", emoji: "🔢", q: "1, 2, 3, 4, ? 다음에 오는 수는?", ans: "5", opts: ["3", "4", "5", "6"], hint: "하나씩 커져요!" },
+  { cat: "pattern", emoji: "🔢", q: "2, 4, 6, 8, ? 다음에 오는 수는?", ans: "10", opts: ["9", "10", "11", "12"], hint: "2씩 커져요!" },
+  { cat: "pattern", emoji: "🔢", q: "5, 10, 15, 20, ? 다음에 오는 수는?", ans: "25", opts: ["21", "24", "25", "30"], hint: "5씩 커져요!" },
+  { cat: "pattern", emoji: "🔢", q: "10, 9, 8, 7, ? 다음에 오는 수는?", ans: "6", opts: ["5", "6", "7", "8"], hint: "하나씩 작아져요!" },
+  { cat: "pattern", emoji: "🔢", q: "1, 3, 5, 7, ? 다음에 오는 수는?", ans: "9", opts: ["8", "9", "10", "11"], hint: "2씩 커져요!" },
+  { cat: "pattern", emoji: "🔢", q: "10, 8, 6, 4, ? 다음에 오는 수는?", ans: "2", opts: ["1", "2", "3", "5"], hint: "2씩 작아져요!" },
+  { cat: "pattern", emoji: "🔢", q: "3, 6, 9, 12, ? 다음에 오는 수는?", ans: "15", opts: ["13", "14", "15", "16"], hint: "3씩 커져요!" },
+  { cat: "pattern", emoji: "🔢", q: "20, 18, 16, 14, ? 다음에 오는 수는?", ans: "12", opts: ["10", "11", "12", "13"], hint: "2씩 작아져요!" },
+  { cat: "pattern", emoji: "🔵", q: "🔴 🔵 🔵 🔴 🔵 🔵 🔴 다음에 오는 것은?", ans: "🔵", opts: ["🔴", "🔵", "🟡", "🟢"], hint: "빨강 하나, 파랑 둘이 반복돼요!" },
+
+  { cat: "odd", emoji: "🍎", q: "과일이 아닌 하나를 찾아보세요!", ans: "자동차", opts: ["사과", "바나나", "포도", "자동차"], hint: "나머지는 모두 먹을 수 있는 과일이에요." },
+  { cat: "odd", emoji: "🐶", q: "동물이 아닌 하나를 찾아보세요!", ans: "책상", opts: ["개", "고양이", "토끼", "책상"], hint: "나머지는 모두 살아 있는 동물이에요." },
+  { cat: "odd", emoji: "🍂", q: "계절이 아닌 하나를 찾아보세요!", ans: "칠판", opts: ["봄", "여름", "가을", "칠판"], hint: "계절에는 봄·여름·가을·겨울이 있어요." },
+  { cat: "odd", emoji: "🚒", q: "과일이 아닌 하나를 찾아보세요!", ans: "소방차", opts: ["소방차", "경찰차", "구급차", "사과"], hint: "나머지 셋은 과일이에요." },
+  { cat: "odd", emoji: "🧦", q: "입는 것이 아닌 하나를 찾아보세요!", ans: "냉장고", opts: ["양말", "장갑", "목도리", "냉장고"], hint: "나머지는 몸에 입거나 두르는 물건이에요." },
+  { cat: "odd", emoji: "🌤️", q: "하늘에 있지 않은 하나를 찾아보세요!", ans: "물고기", opts: ["해", "달", "별", "물고기"], hint: "물고기는 물속에 살아요." },
+  { cat: "odd", emoji: "🔢", q: "짝수가 아닌 수 하나를 찾아보세요!", ans: "9", opts: ["2", "4", "6", "9"], hint: "2, 4, 6은 둘씩 짝지어지는 짝수예요." },
+  { cat: "odd", emoji: "🔢", q: "홀수가 아닌 수 하나를 찾아보세요!", ans: "8", opts: ["3", "5", "7", "8"], hint: "3, 5, 7은 짝지어지지 않는 홀수예요." },
+  { cat: "odd", emoji: "🚲", q: "탈것이 아닌 하나를 찾아보세요!", ans: "🐟", opts: ["🚗", "🚌", "🚲", "🐟"], hint: "물고기는 타고 다니는 탈것이 아니에요." },
+  { cat: "odd", emoji: "🥕", q: "채소·과일이 아닌 하나를 찾아보세요!", ans: "🐶", opts: ["🥕", "🥦", "🍎", "🐶"], hint: "강아지는 음식이 아니에요." },
+  { cat: "odd", emoji: "✏️", q: "문구가 아닌 하나를 찾아보세요!", ans: "수박", opts: ["연필", "지우개", "크레파스", "수박"], hint: "수박은 먹는 과일이에요." },
+  { cat: "odd", emoji: "🌧️", q: "날씨가 아닌 하나를 찾아보세요!", ans: "의자", opts: ["눈", "비", "바람", "의자"], hint: "의자는 가구예요." },
+  { cat: "odd", emoji: "⚽", q: "운동이 아닌 하나를 찾아보세요!", ans: "요리", opts: ["축구", "야구", "농구", "요리"], hint: "나머지는 몸을 움직이는 운동이에요." },
+  { cat: "odd", emoji: "🐘", q: "동물이 아닌 하나를 찾아보세요!", ans: "🍭", opts: ["🐘", "🐻", "🐰", "🍭"], hint: "사탕은 먹는 음식이에요." },
+
+  { cat: "word", emoji: "🍬", q: "다은이가 사탕 5개를 가졌는데 친구에게 2개를 줬어요. 몇 개 남았을까요?", ans: "3", opts: ["2", "3", "4", "7"], hint: "5개에서 2개를 빼면 돼요: 5 - 2" },
+  { cat: "word", emoji: "🥕", q: "토끼가 당근 4개를 먹고, 엄마 토끼가 3개를 더 먹었어요. 모두 몇 개 먹었을까요?", ans: "7", opts: ["6", "7", "8", "9"], hint: "4 + 3을 계산해 보세요." },
+  { cat: "word", emoji: "🛝", q: "놀이터에 친구가 8명 있었는데 3명이 집에 갔어요. 몇 명 남았을까요?", ans: "5", opts: ["4", "5", "6", "11"], hint: "8 - 3을 계산해 보세요." },
+  { cat: "word", emoji: "🎨", q: "다은이가 색종이를 6장 가지고 있는데 4장을 더 받았어요. 모두 몇 장일까요?", ans: "10", opts: ["8", "9", "10", "12"], hint: "6 + 4를 계산해 보세요." },
+  { cat: "word", emoji: "🍊", q: "사과가 3개, 귤이 5개 있어요. 과일은 모두 몇 개일까요?", ans: "8", opts: ["7", "8", "9", "15"], hint: "3 + 5를 계산해 보세요." },
+  { cat: "word", emoji: "🔮", q: "구슬이 10개 있는데 동생에게 4개를 줬어요. 몇 개 남았을까요?", ans: "6", opts: ["5", "6", "7", "14"], hint: "10 - 4를 계산해 보세요." },
+  { cat: "word", emoji: "🥛", q: "한 상자에 우유가 4개씩 들어 있어요. 2상자에는 우유가 모두 몇 개일까요?", ans: "8", opts: ["4", "6", "8", "10"], hint: "4씩 2번 더하면 돼요: 4 + 4" },
+  { cat: "word", emoji: "🎠", q: "놀이기구를 타는 데 5분 걸려요. 2번 타면 몇 분 걸릴까요?", ans: "10", opts: ["5", "7", "10", "15"], hint: "5분씩 2번이에요: 5 + 5" },
+  { cat: "word", emoji: "👧", q: "어린이 12명이 두 팀으로 나누어 앉아요. 한 팀이 6명이면 다른 팀은 몇 명일까요?", ans: "6", opts: ["5", "6", "7", "12"], hint: "12 - 6을 계산해 보세요." },
+  { cat: "word", emoji: "🎂", q: "다은이가 7살이고 동생은 4살이에요. 둘의 나이는 모두 몇 살일까요?", ans: "11", opts: ["3", "10", "11", "12"], hint: "7 + 4를 계산해 보세요." },
+  { cat: "word", emoji: "🍭", q: "사탕 12개를 하루에 4개씩 먹으면 며칠 동안 먹을 수 있을까요?", ans: "3", opts: ["2", "3", "4", "8"], hint: "12에서 4를 몇 번 뺄 수 있는지 세어 보세요." },
+
+  { cat: "logic", emoji: "👨‍👩‍👧", q: "다은이는 엄마보다 키가 작고, 아빠는 엄마보다 키가 커요. 가장 키가 큰 사람은?", ans: "아빠", opts: ["아빠", "엄마", "다은이", "모두 같아요"], hint: "다은이 < 엄마 < 아빠 순서예요." },
+  { cat: "logic", emoji: "☔", q: "우산을 쓴 다은이, 맨발인 동생, 장화를 신은 엄마. 비 오는 날 발이 가장 젖기 쉬운 사람은?", ans: "동생", opts: ["다은이", "동생", "엄마", "셋 다 안 젖어요"], hint: "발을 보호하는 것이 없는 사람은 누구일까요?" },
+  { cat: "logic", emoji: "✏️", q: "책상 위에 연필이 있고, 그 아래 서랍에 공책이 있어요. 공책이 있는 곳은 연필보다 어디일까요?", ans: "아래", opts: ["위", "아래", "옆", "밖"], hint: "서랍은 책상 아래에 있어요." },
+  { cat: "logic", emoji: "🍽️", q: "아침, 점심, 저녁 순서대로 먹어요. 아침 다음에 먹는 것은?", ans: "점심", opts: ["아침", "점심", "저녁", "간식"], hint: "아침 → 점심 → 저녁 순서예요." },
+  { cat: "logic", emoji: "🏫", q: "다은이 집은 학교에서 가깝고, 할머니 집은 학교에서 멀어요. 학교에서 더 먼 곳은?", ans: "할머니 집", opts: ["다은이 집", "할머니 집", "두 곳 다 같아요", "학교"], hint: "'멀다'는 말에 주목해 보세요." }
+];
+
+let bMode = "all", bSolved = false;
+
+function nextBrain() {
+  bSolved = false;
+  let bWrongThis = false;
+  document.getElementById("brainFeedback").textContent = "";
+  const pool = BRAIN_LIST.filter(x => bMode === "all" || x.cat === bMode);
+  const item = pickFromBag("brain_" + bMode, pool);
+  document.getElementById("brainTag").textContent = BRAIN_CATS[item.cat] || "두뇌퍼즐";
+  document.getElementById("brainEmoji").textContent = item.emoji;
+  document.getElementById("brainQuestion").textContent = item.q;
+  document.getElementById("brainHint").textContent = item.hint || "천천히 생각해 보세요!";
+  const opts = shuffle(item.opts);
+  renderChoices(document.getElementById("brainChoices"), opts, item.ans, (ok) => {
+    if (ok && !bSolved) {
+      bSolved = true; addStar(1); playChime(true);
+      document.getElementById("brainFeedback").textContent = "정답! 머리가 반짝반짝! ⭐ +1";
+      quizCorrect("brain", item.emoji, item.q, item.ans, item.opts, bWrongThis);
+    } else if (!ok && !bSolved) {
+      bWrongThis = true;
+      document.getElementById("brainFeedback").textContent = "한 번 더 생각해 볼까요?";
+      quizWrong("brain", item.emoji, item.q, item.ans, item.opts, item.hint);
+    }
+  });
+}
+document.querySelectorAll("[data-bmode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    bMode = btn.dataset.bmode;
+    document.querySelectorAll("[data-bmode]").forEach(x => x.classList.toggle("active", x === btn));
+    nextBrain();
+  });
+});
+document.getElementById("brainNextBtn").addEventListener("click", nextBrain);
+document.getElementById("brainSpeakBtn").addEventListener("click", () => {
+  const q = document.getElementById("brainQuestion").textContent;
+  speakKorean(q);
+});
+
+// ======================== SCIENCE & LIFE QUIZ (기초 과학·생활 상식) ========================
+const SCI_CATS = { seasons: "🍂 계절·날씨", nature: "🐾 동물·식물", water: "💧 물·자연", safety: "🛟 안전·생활" };
+const SCIENCE_LIST = [
+  { cat: "seasons", emoji: "🌸", q: "봄에 피는 대표적인 꽃은?", ans: "벚꽃", opts: ["벚꽃", "단풍잎", "해바라기", "눈꽃"], hint: "봄에는 분홍빛 꽃이 피어요." },
+  { cat: "seasons", emoji: "🍁", q: "가을에 나뭇잎은 어떻게 될까요?", ans: "빨갛고 노랗게 물들어요", opts: ["빨갛고 노랗게 물들어요", "새하얗게 얼어요", "초록색으로만 남아요", "꽃이 활짝 펴요"], hint: "가을에는 단풍이 들어요." },
+  { cat: "seasons", emoji: "❄️", q: "겨울에 내리는 하얀 것은?", ans: "눈", opts: ["눈", "비", "꽃잎", "모래"], hint: "겨울에는 하얀 눈이 내려요." },
+  { cat: "seasons", emoji: "☀️", q: "가장 더운 계절은?", ans: "여름", opts: ["봄", "여름", "가을", "겨울"], hint: "수영을 하고 시원한 옷을 입는 계절이에요." },
+  { cat: "seasons", emoji: "🏖️", q: "여름에 바닷가에서 많이 하는 놀이는?", ans: "물놀이", opts: ["물놀이", "눈싸움", "단풍 구경", "썰매 타기"], hint: "바다에서 신나게 놀아요." },
+  { cat: "seasons", emoji: "🌅", q: "해는 아침에 어느 쪽에서 떠오를까요?", ans: "동쪽", opts: ["동쪽", "서쪽", "북쪽", "남쪽"], hint: "해는 동쪽에서 떠서 서쪽으로 져요." },
+  { cat: "seasons", emoji: "🌈", q: "비가 온 뒤 하늘에 무지개가 뜨는 까닭은?", ans: "햇빛이 물방울에 반사되기 때문", opts: ["햇빛이 물방울에 반사되기 때문", "바람이 세게 불기 때문", "구름이 없어지기 때문", "해가 두 개 뜨기 때문"], hint: "햇빛과 물방울이 만나 무지개가 돼요." },
+  { cat: "seasons", emoji: "⛈️", q: "번개가 번쩍이고 그다음에 들리는 소리는?", ans: "천둥", opts: ["천둥", "종소리", "새소리", "파도소리"], hint: "번쩍번쩍 번개, 우르릉 쾅쾅 천둥!" },
+
+  { cat: "nature", emoji: "🐝", q: "꿀을 만드는 곤충은?", ans: "꿀벌", opts: ["꿀벌", "개미", "나비", "잠자리"], hint: "꽃에서 꿀을 모으는 곤충이에요." },
+  { cat: "nature", emoji: "🦋", q: "나비가 되기 전의 모습은?", ans: "애벌레", opts: ["애벌레", "올챙이", "병아리", "강아지"], hint: "번데기가 되어 나비가 돼요." },
+  { cat: "nature", emoji: "🐸", q: "개구리가 되기 전의 모습은?", ans: "올챙이", opts: ["올챙이", "애벌레", "병아리", "송아지"], hint: "물속에서 헤엄쳐 다니는 올챙이예요." },
+  { cat: "nature", emoji: "🌱", q: "식물이 자라려면 꼭 필요한 것은?", ans: "물과 햇빛", opts: ["물과 햇빛", "사탕과 초콜릿", "텔레비전", "소리"], hint: "식물도 물을 마시고 햇빛을 좋아해요." },
+  { cat: "nature", emoji: "🐰", q: "토끼가 좋아하는 채소는?", ans: "당근", opts: ["당근", "사탕", "고기", "초콜릿"], hint: "빨간 당근을 아삭아삭 먹어요." },
+  { cat: "nature", emoji: "🐘", q: "코끼리의 긴 코로 할 수 없는 것은?", ans: "날기", opts: ["날기", "물 마시기", "냄새 맡기", "물건 집기"], hint: "코끼리는 하늘을 날지 못해요." },
+  { cat: "nature", emoji: "🐻", q: "겨울잠을 자는 동물은?", ans: "곰", opts: ["곰", "사자", "닭", "물고기"], hint: "추운 겨울 동안 푹 자요." },
+  { cat: "nature", emoji: "🐦", q: "새의 몸을 덮고 있는 것은?", ans: "깃털", opts: ["깃털", "비늘", "털가죽", "껍질"], hint: "새는 가볍고 따뜻한 깃털이 있어요." },
+  { cat: "nature", emoji: "🐟", q: "물고기가 물속에서 숨을 쉬게 해 주는 것은?", ans: "아가미", opts: ["아가미", "날개", "다리", "코"], hint: "물속에서 숨을 쉬는 기관이에요." },
+  { cat: "nature", emoji: "🌳", q: "나무의 나이를 알려주는 것은?", ans: "나이테", opts: ["나이테", "잎사귀", "뿌리", "꽃"], hint: "나무를 자르면 동그란 줄무늬가 보여요." },
+  { cat: "nature", emoji: "🍎", q: "사과나무에서 열리는 과일은?", ans: "사과", opts: ["사과", "감자", "당근", "옥수수"], hint: "사과나무에는 빨간 사과가 열려요." },
+  { cat: "nature", emoji: "🥔", q: "땅속에서 자라는 것은?", ans: "감자", opts: ["감자", "사과", "토마토", "포도"], hint: "흙을 파야 만날 수 있어요." },
+
+  { cat: "water", emoji: "🧊", q: "물을 아주 차갑게 얼리면 무엇이 될까요?", ans: "얼음", opts: ["얼음", "수증기", "구름", "눈사람"], hint: "꽁꽁 얼면 단단한 얼음이 돼요." },
+  { cat: "water", emoji: "💧", q: "얼음이 녹으면 무엇이 될까요?", ans: "물", opts: ["물", "돌", "유리", "모래"], hint: "따뜻해지면 다시 물로 돌아와요." },
+  { cat: "water", emoji: "♨️", q: "물을 끓이면 하얗게 올라가는 것은?", ans: "수증기", opts: ["수증기", "얼음", "눈", "소금"], hint: "물이 뜨거워지며 수증기로 변해요." },
+  { cat: "water", emoji: "🧂", q: "물에 소금을 넣고 저으면 어떻게 될까요?", ans: "물에 녹아요", opts: ["물에 녹아요", "돌이 돼요", "하늘로 날아가요", "얼음이 돼요"], hint: "소금은 물에 스르르 녹아요." },
+  { cat: "water", emoji: "🌙", q: "해가 진 뒤 밤하늘에서 반짝이는 것은?", ans: "별", opts: ["별", "해", "무지개", "구름"], hint: "밤하늘에 가득 빛나고 있어요." },
+  { cat: "water", emoji: "🌍", q: "낮과 밤이 생기는 것은 무엇 때문일까요?", ans: "지구가 스스로 도는 것", opts: ["지구가 스스로 도는 것", "구름이 움직이는 것", "바람이 부는 것", "달이 움직이는 것"], hint: "지구가 하루에 한 번씩 돌아요." },
+  { cat: "water", emoji: "🌑", q: "그림자가 생기는 이유는?", ans: "빛이 물건에 가려지기 때문", opts: ["빛이 물건에 가려지기 때문", "물건이 무겁기 때문", "바람이 불기 때문", "소리가 나기 때문"], hint: "빛을 가리면 그 뒤에 어두운 그림자가 생겨요." },
+  { cat: "water", emoji: "🧲", q: "자석에 붙는 물건은?", ans: "쇠로 만든 물건", opts: ["쇠로 만든 물건", "나무젓가락", "종이", "고무풍선"], hint: "자석은 쇠를 좋아해요." },
+
+  { cat: "safety", emoji: "🚦", q: "횡단보도의 초록불이 깜빡이면 어떻게 해야 할까요?", ans: "서서 다음 신호를 기다려요", opts: ["서서 다음 신호를 기다려요", "빨리 뛰어 건너요", "눈을 감고 건너요", "뒤로 가만히 서요"], hint: "깜빡이는 신호는 곧 바뀐다는 뜻이에요." },
+  { cat: "safety", emoji: "🛑", q: "빨간 신호등에서는 어떻게 해야 할까요?", ans: "멈춰서 기다려요", opts: ["멈춰서 기다려요", "빨리 건너요", "뛰어가요", "눈을 감아요"], hint: "빨간불은 멈추라는 신호예요." },
+  { cat: "safety", emoji: "👀", q: "길을 건너기 전에 꼭 해야 하는 것은?", ans: "좌우를 살펴요", opts: ["좌우를 살펴요", "음악을 들어요", "뛰어가요", "눈을 감아요"], hint: "차가 오는지 양쪽을 꼭 봐야 해요." },
+  { cat: "safety", emoji: "🙅", q: "낯선 사람이 차에 태워주겠다고 하면?", ans: "안 간다고 말하고 어른에게 알려요", opts: ["안 간다고 말하고 어른에게 알려요", "같이 타요", "과자를 받아요", "비밀로 해요"], hint: "모르는 사람의 차는 절대 타면 안 돼요." },
+  { cat: "safety", emoji: "🦷", q: "양치를 하면 무엇이 좋을까요?", ans: "이가 튼튼해져요", opts: ["이가 튼튼해져요", "키가 커져요", "눈이 좋아져요", "머리가 길어져요"], hint: "이를 깨끗이 닦으면 충치가 생기지 않아요." },
+  { cat: "safety", emoji: "🧼", q: "밥을 먹기 전에 꼭 해야 하는 것은?", ans: "손을 비누로 씻어요", opts: ["손을 비누로 씻어요", "텔레비전을 켜요", "침대에 누워요", "장화를 신어요"], hint: "손에 묻은 세균을 씻어 내려요." },
+  { cat: "safety", emoji: "♻️", q: "종이, 캔, 유리병은 어떻게 버려야 할까요?", ans: "종류별로 나누어 버려요", opts: ["종류별로 나누어 버려요", "모두 봉지 하나에 넣어요", "강에 버려요", "아무 데나 놔둬요"], hint: "분리수거를 하면 다시 쓸 수 있어요." },
+  { cat: "safety", emoji: "🚒", q: "119에 전화하면 어디에서 오나요?", ans: "소방서", opts: ["소방서", "우체국", "도서관", "미용실"], hint: "불이 났을 때 119에 전화해요." },
+  { cat: "safety", emoji: "🚗", q: "차를 타면 꼭 해야 하는 것은?", ans: "안전벨트를 매요", opts: ["안전벨트를 매요", "창문을 열어요", "뛰어다녀요", "음악을 들어요"], hint: "사고가 났을 때 몸을 지켜 줘요." },
+  { cat: "safety", emoji: "🔌", q: "전기 콘센트에 손가락을 넣으면?", ans: "위험해서 절대 넣으면 안 돼요", opts: ["위험해서 절대 넣으면 안 돼요", "재미있어요", "물건이 켜져요", "안전해요"], hint: "감전될 수 있어요!" },
+  { cat: "safety", emoji: "🍳", q: "뜨거운 냄비를 만지면?", ans: "화상을 입을 수 있어요", opts: ["화상을 입을 수 있어요", "시원해요", "따뜻해서 좋아요", "괜찮아요"], hint: "뜨거운 것은 헝겊이나 장갑으로 잡아요." },
+  { cat: "safety", emoji: "💧", q: "더운 여름에 물을 충분히 마시는 이유는?", ans: "땀을 흘려 몸에 물이 부족해지기 때문", opts: ["땀을 흘려 몸에 물이 부족해지기 때문", "배가 고파지기 때문", "키가 작아지기 때문", "잠이 오지 않기 때문"], hint: "땀을 많이 흘리면 물을 꼭 보충해 줘야 해요." }
+];
+
+let scMode = "all", scSolved = false;
+
+function nextScience() {
+  scSolved = false;
+  let scWrongThis = false;
+  document.getElementById("sciFeedback").textContent = "";
+  const pool = SCIENCE_LIST.filter(x => scMode === "all" || x.cat === scMode);
+  const item = pickFromBag("sci_" + scMode, pool);
+  document.getElementById("sciTag").textContent = SCI_CATS[item.cat] || "과학상식";
+  document.getElementById("sciEmoji").textContent = item.emoji;
+  document.getElementById("sciQuestion").textContent = item.q;
+  document.getElementById("sciHint").textContent = item.hint || "생각해 보고 골라 보세요!";
+  const opts = shuffle(item.opts);
+  renderChoices(document.getElementById("sciChoices"), opts, item.ans, (ok) => {
+    if (ok && !scSolved) {
+      scSolved = true; addStar(1); playChime(true);
+      document.getElementById("sciFeedback").textContent = "정답! 과학 박사님 같아요! ⭐ +1";
+      quizCorrect("science", item.emoji, item.q, item.ans, item.opts, scWrongThis);
+    } else if (!ok && !scSolved) {
+      scWrongThis = true;
+      document.getElementById("sciFeedback").textContent = "한 번 더 생각해 볼까요?";
+      quizWrong("science", item.emoji, item.q, item.ans, item.opts, item.hint);
+    }
+  });
+}
+document.querySelectorAll("[data-scmode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    scMode = btn.dataset.scmode;
+    document.querySelectorAll("[data-scmode]").forEach(x => x.classList.toggle("active", x === btn));
+    nextScience();
+  });
+});
+document.getElementById("sciNextBtn").addEventListener("click", nextScience);
+document.getElementById("sciSpeakBtn").addEventListener("click", () => {
+  speakKorean(document.getElementById("sciQuestion").textContent);
+});
+
+// ======================== THOUGHT COURT (생각법정 · 혼자 논술) ========================
+const COURT_TOPICS = [
+  {
+    id: "c01", emoji: "🦖", title: "잠옷을 입고 학교에 가도 될까?",
+    choices: [
+      { label: "편하면 입고 갈 수 있어요", reasons: ["잠옷은 정말 편안해요", "아침에 옷 갈아입을 시간이 없어요"], extend: "편한 옷을 입으면 기분이 좋아요. 그런데 학교는 여러 친구가 함께 지내는 곳이에요. 잠옷처럼 편하면서도 학교에 어울리는 옷은 무엇일까요?" },
+      { label: "학교에는 안 돼요", reasons: ["학교에는 옷을 갖춰 입는 규칙이 있어요", "잠옷은 자는 옷이라 밖에서 입기엔 부끄러워요"], extend: "함께 지내는 곳에는 규칙이 있다는 걸 잘 짚었어요! 그럼 집에서는 잠옷을, 학교에서는 어떤 옷을 입으면 좋을까요?" }
+    ]
+  },
+  {
+    id: "c02", emoji: "🧸", title: "친구 장난감이 너무 갖고 싶을 때, 어떻게 할까?",
+    choices: [
+      { label: "빌려 달라고 말해요", reasons: ["솔직하게 말하면 친구가 빌려줄 수 있어요", "같이 노는 방법을 알려줄 거예요"], extend: "용기 있게 말했어요! '빌려줄래? 고맙워!' 하고 말하면 친구도 기분이 좋아져요. 빌린 장난감은 어떻게 해 줘야 할까요?" },
+      { label: "참고 내 장난감으로 놀아요", reasons: ["친구가 아직 좋아하는 중일 수 있어요", "서로 기분이 안 상해요"], extend: "친구의 마음을 생각한 거네요! 참는 것도 멋진 방법이에요. 그런데 나중에 친구에게 빌려 달라고 말해 보는 건 어떨까요?" }
+    ]
+  },
+  {
+    id: "c03", emoji: "☔", title: "비 오는 날 우산이 하나뿐이면?",
+    choices: [
+      { label: "함께 우산을 쓰고 가요", reasons: ["둘 다 비를 덜 맞아요", "가까이 가서 더 재미있어요"], extend: "함께 쓰면 서로 따뜻한 마음이 들어요. 우산이 작으면 어떻게 나누어 쓸지도 생각해 볼까요?" },
+      { label: "우산 쓴 사람이 먼저 가요", reasons: ["빨리 집에 갈 수 있어요", "우산이 하나라 어쩔 수 없어요"], extend: "상황을 잘 생각했어요! 그럼 비를 맞는 친구는 기분이 어떨까요? 둘 다 만족하는 방법이 있을까요?" }
+    ]
+  },
+  {
+    id: "c04", emoji: "🧺", title: "장난감을 안 치우면 어떻게 될까?",
+    choices: [
+      { label: "치우고 나서 놀아요", reasons: ["다음에 찾기 쉬워요", "깜깜한 밤에 밟고 넘어지지 않아요"], extend: "정리를 잘하면 방이 깨끗해지고, 다음에 놀 때도 바로 찾을 수 있어요. 정리하는 방법을 하나 생각해 볼까요?" },
+      { label: "안 치우고 내일 치워요", reasons: ["오늘은 정말 피곤해요", "내일 치워도 괜찮아요"], extend: "피곤할 때는 쉬고 싶은 마음도 이해해요. 그런데 내일 아침에 장난감이 어질러져 있으면 기분이 어떨까요?" }
+    ]
+  },
+  {
+    id: "c05", emoji: "🍫", title: "초콜릿과 과자를 먹기 전에 밥을 먹어야 할까?",
+    choices: [
+      { label: "밥부터 먹어요", reasons: ["밥을 먹으면 몸이 튼튼해져요", "단 음식을 먼저 먹으면 배가 불러서 밥을 못 먹어요"], extend: "몸을 생각하는 멋진 선택이에요! 밥을 먹고 나서 초콜릿을 조금 먹으면 어떤 점이 좋을까요?" },
+      { label: "먼저 조금 먹어도 돼요", reasons: ["배가 고파요", "기분이 좋아져요"], extend: "기분이 좋아지는 것도 중요해요! 그럼 밥을 얼마나 먹고, 초콜릿은 얼마나 먹으면 좋을까요?" }
+    ]
+  },
+  {
+    id: "c06", emoji: "🛝", title: "놀이터에서 친구가 내 차례를 새치기하면?",
+    choices: [
+      { label: "차례를 지켜 달라고 말해요", reasons: ["규칙은 모두가 지켜야 해요", "차례를 지키면 다 같이 재미있어요"], extend: "차분히 말하는 용기가 멋져요! '차례가 내 차례야, 같이 줄 서자'라고 말하면 어떤 일이 생길까요?" },
+      { label: "그냥 양보해요", reasons: ["싸우기 싫어요", "한 번쯤은 양보할 수 있어요"], extend: "착한 마음이에요! 그런데 마음속에 속상한 기분이 쌓이면 어떨까요? 속상한 마음을 말로 표현하는 방법도 있어요." }
+    ]
+  },
+  {
+    id: "c07", emoji: "🎮", title: "게임을 30분만 하기로 약속했는데 재미있으면?",
+    choices: [
+      { label: "약속대로 멈춰요", reasons: ["약속을 지키면 믿음이 쌓여요", "눈이 아프지 않아요"], extend: "약속을 지키는 다은이, 정말 멋져요! 다음에 또 게임을 하고 싶을 때 기분이 어떨까요?" },
+      { label: "조금만 더 해요", reasons: ["재미있어서 멈추기 아쉬워요", "다음엔 안 할 수도 있어요"], extend: "재미있으면 멈추기 어렵지요, 마음을 잘 표현했어요! 그런데 약속을 어기면 엄마 아빠가 어떻게 느끼실까요?" }
+    ]
+  },
+  {
+    id: "c08", emoji: "💰", title: "심부름을 다녀오면 용돈을 받는 게 좋을까?",
+    choices: [
+      { label: "심부름은 돈 없이도 해요", reasons: ["가족을 돕는 일이니까요", "칭찬만으로도 기분이 좋아요"], extend: "가족을 먼저 생각했네요! 고맙다는 말 한마디가 용돈보다 더 기쁠 때도 있어요." },
+      { label: "용돈을 받으면 더 힘이 나요", reasons: ["일한 만큼 보상받는 거예요", "저금을 할 수 있어요"], extend: "일한 것에 보상을 받는 것도 자연스러워요! 용돈을 받으면 무엇에 쓰고 싶은지 생각해 볼까요?" }
+    ]
+  },
+  {
+    id: "c09", emoji: "👕", title: "친구가 내 옷을 '예쁘지 않다'고 하면?",
+    choices: [
+      { label: "내가 좋아하는 옷이면 괜찮아요", reasons: ["옷은 내가 좋으면 돼요", "취향은 사람마다 달라요"], extend: "스스로를 믿는 마음이 멋져요! 사람마다 좋아하는 옷이 다르다는 것도 기억해 두자." },
+      { label: "어떤 점이 안 예쁜지 물어봐요", reasons: ["친구의 생각을 알 수 있어요", "다음엔 더 예쁘게 입을 수 있어요"], extend: "궁금한 걸 물어보는 것도 좋은 방법이에요! 그런데 친구 말이 다 맞는 건 아니라는 것도 기억하자." }
+    ]
+  },
+  {
+    id: "c10", emoji: "🖍️", title: "동생이 내 그림을 망쳤을 때 어떻게 할까?",
+    choices: [
+      { label: "동생에게 차분히 말해요", reasons: ["동생이 뭘 잘못했는지 알 거예요", "소리를 지르면 동생이 울어요"], extend: "화가 날 텐데도 차분히 말하는 것, 정말 대단해요! '내 그림을 그리면 속상해'라고 말해 보는 건 어때요?" },
+      { label: "엄마에게 도와달라고 해요", reasons: ["혼자 해결하기 어려워요", "엄마가 함께 풀어 줄 수 있어요"], extend: "도움을 요청하는 것도 똑똑한 방법이에요! 엄마가 왔을 때는 뭐라고 말하면 좋을까요?" }
+    ]
+  },
+  {
+    id: "c11", emoji: "🐶", title: "강아지를 키울 때 산책은 누가 해야 할까?",
+    choices: [
+      { label: "가족 모두가 번갈아 해요", reasons: ["강아지가 매일 기뻐요", "한 사람만 하면 힘들어요"], extend: "가족이 함께 돌보면 강아지도 더 행복해요! 누가 며칠에 한 번씩 갈지 정해 볼까요?" },
+      { label: "내가 매일 해요", reasons: ["강아지와 더 가까워져요", "책임감을 배울 수 있어요"], extend: "매일 산책하는 책임감이 멋져요! 그런데 비가 오거나 아플 때는 누가 도와주면 좋을까요?" }
+    ]
+  },
+  {
+    id: "c12", emoji: "📚", title: "도서관에서 친구가 큰 소리로 떠들면?",
+    choices: [
+      { label: "조용히 해 달라고 말해요", reasons: ["다른 사람이 책을 읽고 있어요", "도서관에는 지켜야 할 규칙이 있어요"], extend: "도서관 규칙을 잘 알고 있네요! 작은 목소리로 어떻게 말하면 친구가 기분 나쁘지 않을까요?" },
+      { label: "선생님께 알려요", reasons: ["선생님이 잘 말해 줄 거예요", "친구가 싫어할 수도 있어요"], extend: "어른께 도움을 요청하는 것도 좋은 방법이에요. 먼저 친구에게 조용히 말해 보는 건 어떨까요?" }
+    ]
+  },
+  {
+    id: "c13", emoji: "🎂", title: "축하할 때 케이크를 꼭 먹어야 할까?",
+    choices: [
+      { label: "먹고 싶어요", reasons: ["축하하는 기분이 나요", "가족과 함께하는 시간이 좋아요"], extend: "케이크를 함께 나누면 축하하는 기분이 두 배가 돼요! 가족 중 누구에게 어떤 케이크가 좋을까요?" },
+      { label: "안 먹어도 돼요", reasons: ["먹고 싶지 않을 때도 있어요", "축하는 다른 방법으로도 할 수 있어요"], extend: "축하하는 방법이 꼭 케이크만 있는 건 아니지요! 어떻게 축하면 기분이 좋아질까요?" }
+    ]
+  },
+  {
+    id: "c14", emoji: "🏊", title: "무더운 여름, 차가운 물 수영장과 따뜻한 물 수영장 중 어디가 좋을까?",
+    choices: [
+      { label: "차가운 물이 좋아요", reasons: ["더 시원해요", "여름에는 시원한 게 최고예요"], extend: "여름 더위를 날려 버리는 시원함이 좋지요! 그런데 너무 차가우면 몸이 춥지는 않을까요?" },
+      { label: "따뜻한 물이 좋아요", reasons: ["몸이 부드러워져요", "감기에 덜 걸려요"], extend: "몸을 따뜻하게 해 주는 것도 중요해요! 겨울에는 어느 수영장이 좋을까요?" }
+    ]
+  },
+  {
+    id: "c15", emoji: "📖", title: "숙제를 먼저 하고 놀까, 놀고 나서 할까?",
+    choices: [
+      { label: "숙제를 먼저 해요", reasons: ["마음이 편하게 놀 수 있어요", "기억에 더 잘 남아요"], extend: "숙제를 먼저 하면 놀 때 마음이 가벼워요! 어떤 놀이를 가장 먼저 하고 싶어요?" },
+      { label: "놀고 나서 해요", reasons: ["놀 때 마음껏 놀 수 있어요", "나중에 더 집중이 잘돼요"], extend: "놀 때 마음껏 노는 것도 중요해요! 그런데 놀다가 너무 늦어지면 어떨까요? 시간을 정해 두면 좋겠지요." }
+    ]
+  },
+  {
+    id: "c16", emoji: "🪙", title: "길에서 100원을 주웠을 때, 어떻게 할까?",
+    choices: [
+      { label: "주인을 찾아요", reasons: ["주인이 찾고 있을 거예요", "정직한 마음이 생겨요"], extend: "정직한 마음이 참 멋져요! 주인을 찾으려면 어디에 맡겨야 할까요?" },
+      { label: "내가 가져요", reasons: ["주인이 없다고 생각했어요", "아무도 못 봤어요"], extend: "솔직하게 말해 줘서 고마워요! 그런데 내가 잃어버렸을 때를 생각해 보면 기분이 어떨까요?" }
+    ]
+  },
+  {
+    id: "c17", emoji: "🤫", title: "친구가 비밀을 지켜 달라고 하면?",
+    choices: [
+      { label: "비밀로 해줘요", reasons: ["친구가 나를 믿어요", "약속을 지키는 거예요"], extend: "친구의 비밀을 지켜 주면 우정이 깊어져요! 그런데 그 비밀이 누군가를 위험하게 하는 이야기라면 어떨까요?" },
+      { label: "위험한 일이면 어른에게 알려요", reasons: ["친구를 도와주는 거예요", "다친 사람이 나올 수 있어요"], extend: "친구를 지키는 정말 중요한 생각이에요! 아프거나 위험한 일은 꼭 어른에게 알려야 해요." }
+    ]
+  },
+  {
+    id: "c18", emoji: "🌱", title: "뿌린 씨앗에 물을 매일 줄까, 일주일에 한 번 줄까?",
+    choices: [
+      { label: "매일 조금씩 줘요", reasons: ["식물이 목마르지 않아요", "흙이 촉촉해요"], extend: "식물을 아끼는 마음이 느껴져요! 그런데 물을 너무 많이 주면 어떻게 될까요?" },
+      { label: "일주일에 한 번 줘요", reasons: ["바빠도 잊어버리지 않아요", "물을 너무 많이 주면 식물이 아플 수 있어요"], extend: "식물이 물을 얼마나 좋아하는지 알고 있네요! 씨앗 종류에 따라 다른 것 같아요." }
+    ]
+  },
+  {
+    id: "c19", emoji: "📱", title: "스마트폰·태블릿 쓰는 시간은 정해 두는 게 좋을까?",
+    choices: [
+      { label: "정해 둬요", reasons: ["눈이 덜 아파요", "밖에서 노는 시간이 늘어요"], extend: "스스로 시간을 정하는 약속, 멋져요! 몇 분 정도가 좋을까요?" },
+      { label: "그때그때 생각대로 해요", reasons: ["하고 싶을 때 할 수 있어요", "규칙이 답답할 때도 있어요"], extend: "자유롭게 하고 싶은 마음도 이해해요! 그런데 시간이 가는 줄 모르고 오래 보게 되면 어떻게 될까요?" }
+    ]
+  },
+  {
+    id: "c20", emoji: "🤝", title: "친구가 내가 싫어하는 놀이를 같이 하자고 하면?",
+    choices: [
+      { label: "내가 좋아하는 놀이를 하자고 말해요", reasons: ["서로 좋아하는 걸 찾을 수 있어요", "싫다고 솔직하게 말할 수 있어요"], extend: "솔직하게 말하는 용기가 좋아요! 둘 다 좋아하는 놀이를 함께 찾아보면 더 재미있어요." },
+      { label: "친구를 위해 같이 해요", reasons: ["친구가 기뻐요", "다음에 내 놀이도 해 줄 거예요"], extend: "친구를 배려하는 마음이 따뜻해요! 그런데 내 마음이 속상하면 어떻게 말하면 좋을까요?" }
+    ]
+  }
+];
+
+const TRICK_LIST = [
+  { id: "k01", emoji: "🥛", setup: "삐꾸 판사: \"우유를 바닥에 쏟았으니까, 우유를 주워서 다시 마셔야 해!\"", choices: [
+    { text: "그래요, 다시 마셔요!", ok: false, reply: "삐꾸 판사: \"히히, 이제 내 말이 맞지!\" — 쏟은 우유는 다시 마실 수 없어요." },
+    { text: "우유는 버리고, 바닥을 닦아요!", ok: true, reply: "삐꾸 판사: \"크윽… 맞아! 쏟은 우유는 버리고, 바닥은 닦아야 깨끗하지!\" 🎉 삐꾸 판사를 이겼어요!" },
+    { text: "바닥을 그냥 둬요!", ok: false, reply: "삐꾸 판사: \"히히, 그러면 바닥이 더러워지는데?\" — 깨끗이 닦아야 해요." }
+  ]},
+  { id: "k02", emoji: "☔", setup: "삐꾸 판사: \"비 오는 날 우산이 하나면, 둘 다 우산 없이 가야 해!\"", choices: [
+    { text: "그래요, 맞아요!", ok: false, reply: "삐꾸 판사: \"히히, 둘 다 흠뻑 젖겠지!\" — 우산을 쓸 좋은 방법이 있어요." },
+    { text: "우산을 함께 쓰거나 번갈아 써요!", ok: true, reply: "삐꾸 판사: \"크윽… 함께 쓰면 둘 다 덜 젖지!\" 🎉 삐꾸 판사를 이겼어요!" },
+    { text: "우산을 버려요!", ok: false, reply: "삐꾸 판사: \"히히, 그러면 우산이 없어지는데?\" — 우산이 아깝잖아요." }
+  ]},
+  { id: "k03", emoji: "🧸", setup: "삐꾸 판사: \"장난감을 안 치우면, 방이 더 넓어 보여서 좋아!\"", choices: [
+    { text: "맞아요, 안 치울래요!", ok: false, reply: "삐꾸 판사: \"히히, 내일 발을 밟고 넘어질걸?\" — 정리하지 않으면 위험해요." },
+    { text: "치우고 나서 새 장난감으로 놀아요!", ok: true, reply: "삐꾸 판사: \"크윽… 정리하면 다음에 찾기 쉽지!\" 🎉 삐꾸 판사를 이겼어요!" },
+    { text: "장난감을 더 어질러요!", ok: false, reply: "삐꾸 판사: \"히히, 더 어지럽겠는걸?\" — 어질러지면 방이 엉망이 돼요." }
+  ]},
+  { id: "k04", emoji: "🤝", setup: "삐꾸 판사: \"친구가 싫어하는 놀이만 하면 친구가 더 좋아할 거야!\"", choices: [
+    { text: "그래요, 내가 좋아하는 것만 해요!", ok: false, reply: "삐꾸 판사: \"히히, 친구가 속상해하겠지!\" — 친구의 마음도 생각해야 해요." },
+    { text: "서로 좋아하는 놀이를 번갈아 해요!", ok: true, reply: "삐꾸 판사: \"크윽… 번갈아 하면 둘 다 즐겁지!\" 🎉 삐꾸 판사를 이겼어요!" },
+    { text: "친구를 놀이터에서 쫓아내요!", ok: false, reply: "삐꾸 판사: \"히히, 그러면 친구가 없어지는데?\" — 친구가 상처받아요." }
+  ]},
+  { id: "k05", emoji: "🧼", setup: "삐꾸 판사: \"손을 안 씻고 밥을 먹으면, 세균이 착해져!\"", choices: [
+    { text: "맞아요, 안 씻어요!", ok: false, reply: "삐꾸 판사: \"히히, 세균이 배속에 들어가겠지!\" — 손을 꼭 씻어야 해요." },
+    { text: "비누로 손을 깨끗이 씻고 먹어요!", ok: true, reply: "삐꾸 판사: \"크윽… 손을 씻으면 세균이 없어지지!\" 🎉 삐꾸 판사를 이겼어요!" },
+    { text: "손에 흙을 더 묻혀요!", ok: false, reply: "삐꾸 판사: \"히히, 더 더러워지겠는걸?\" — 흙에는 세균이 많아요." }
+  ]},
+  { id: "k06", emoji: "🛌", setup: "삐꾸 판사: \"밤에 이불을 안 덮으면, 몸이 저절로 따뜻해져!\"", choices: [
+    { text: "맞아요, 안 덮을래요!", ok: false, reply: "삐꾸 판사: \"히히, 추워서 감기 걸릴걸?\" — 추운 밤에는 이불이 필요해요." },
+    { text: "이불을 꼭 덮고 자요!", ok: true, reply: "삐꾸 판사: \"크윽… 이불을 덮으면 포근하고 따뜻하지!\" 🎉 삐꾸 판사를 이겼어요!" },
+    { text: "얼음을 몸에 올려요!", ok: false, reply: "삐꾸 판사: \"히히, 더 추워지겠는걸?\" — 얼음은 몸을 차갑게 해요." }
+  ]},
+  { id: "k07", emoji: "📝", setup: "삐꾸 판사: \"숙제를 안 하면 선생님이 더 기뻐하실 거야!\"", choices: [
+    { text: "맞아요, 안 할래요!", ok: false, reply: "삐꾸 판사: \"히히, 선생님이 속상해하겠지!\" — 숙제는 복습하는 시간이에요." },
+    { text: "숙제를 하고 엄마에게 확인받아요!", ok: true, reply: "삐꾸 판사: \"크윽… 숙제를 하면 더 똑똑해지지!\" 🎉 삐꾸 판사를 이겼어요!" },
+    { text: "숙제를 찢어요!", ok: false, reply: "삐꾸 판사: \"히히, 그러면 다시 해야 하지!\" — 종이를 찢으면 안 돼요." }
+  ]}
+];
+
+let courtMode = "court", courtIdx = 0, courtChoiceIdx = -1, courtReasonIdx = -1, courtStarted = false;
+let courtStarred = {}, trickIdx = 0, trickLockedAnswer = false;
+
+function courtPickTopic(id) {
+  const i = COURT_TOPICS.findIndex(t => t.id === id);
+  courtIdx = i >= 0 ? i : 0;
+}
+
+function nextCourtTopic() {
+  if (COURT_TOPICS.length > 1) {
+    let n = courtIdx;
+    for (let k = 0; k < 10 && n === courtIdx; k++) n = Math.floor(Math.random() * COURT_TOPICS.length);
+    courtIdx = n;
+  }
+  courtStarted = true;
+  courtChoiceIdx = -1;
+  courtReasonIdx = -1;
+  renderCourtTopic();
+}
+
+function renderCourtTopic() {
+  const t = COURT_TOPICS[courtIdx];
+  if (!t) return;
+  document.getElementById("courtTag").textContent = "오늘의 생각 주제";
+  document.getElementById("courtEmoji").textContent = t.emoji;
+  document.getElementById("courtQuestion").textContent = t.title;
+  document.getElementById("courtReasonText").value = "";
+  document.getElementById("courtStep2").style.display = "none";
+  document.getElementById("courtReasons").innerHTML = "";
+  const v = document.getElementById("courtVerdict");
+  v.classList.remove("show");
+  v.innerHTML = "";
+  const box = document.getElementById("courtChoices");
+  box.innerHTML = t.choices.map((c, i) => `<button class="court-choice-btn" type="button" data-ci="${i}">${escapeHtml(c.label)}</button>`).join("");
+  box.querySelectorAll(".court-choice-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      courtChoiceIdx = Number(btn.dataset.ci);
+      courtReasonIdx = -1;
+      box.querySelectorAll(".court-choice-btn").forEach(b => b.classList.toggle("picked", b === btn));
+      const c = t.choices[courtChoiceIdx];
+      const rBox = document.getElementById("courtReasons");
+      rBox.innerHTML = c.reasons.map((r, i) => `<button class="court-reason-btn" type="button" data-ri="${i}">💬 ${escapeHtml(r)}</button>`).join("");
+      rBox.querySelectorAll(".court-reason-btn").forEach(rb => {
+        rb.addEventListener("click", () => {
+          courtReasonIdx = Number(rb.dataset.ri);
+          rBox.querySelectorAll(".court-reason-btn").forEach(x => x.classList.toggle("picked", x === rb));
+        });
+      });
+      document.getElementById("courtStep2").style.display = "block";
+      v.classList.remove("show");
+      playBeadClick();
+    });
+  });
+}
+
+function submitCourt() {
+  const t = COURT_TOPICS[courtIdx];
+  const v = document.getElementById("courtVerdict");
+  if (courtChoiceIdx < 0) {
+    showToast("① 내 생각을 먼저 골라 주세요!");
+    return;
+  }
+  const own = document.getElementById("courtReasonText").value.trim();
+  if (courtReasonIdx < 0 && !own) {
+    showToast("② 왜 그렇게 생각하는지 골라 보거나 한 줄 적어 주세요!");
+    return;
+  }
+  const c = t.choices[courtChoiceIdx];
+  const reason = (courtReasonIdx >= 0 ? c.reasons[courtReasonIdx] : "") + (own ? (courtReasonIdx >= 0 ? " / " : "") + own : "");
+  const key = "court:" + t.id;
+  const alreadyToday = thoughtLog.some(l => l.date === todayKey() && l.topicId === t.id);
+  let gotStar = false;
+  if (!courtStarred[key] && !alreadyToday) {
+    courtStarred[key] = true;
+    addStar(1);
+    gotStar = true;
+  }
+  recordMission("court");
+  thoughtLog.unshift({ date: todayKey(), topicId: t.id, emoji: t.emoji, title: t.title, choice: c.label, reason, ts: Date.now() });
+  if (thoughtLog.length > 60) thoughtLog.length = 60;
+  v.innerHTML = `<div class="court-verdict-title">👩‍⚖️ 판사 다은이의 생각을 잘 읽었어요!</div>
+    <div>${t.emoji} <b>${escapeHtml(t.title)}</b><br>다은이의 생각: <b>${escapeHtml(c.label)}</b><br>다은이의 이유: <b>${escapeHtml(reason)}</b></div>
+    <div style="margin-top:10px;">${c.extend}</div>
+    <div style="margin-top:10px;font-weight:700;color:#4C1D95;">${gotStar ? "생각을 멋지게 말했어요! ⭐ 별 +1개" : "오늘 이미 이 주제로 생각을 말했어요. 다른 주제에도 도전해 봐요!"}</div>`;
+  v.classList.add("show");
+  playChime(true);
+  saveLearningState();
+}
+
+function renderCourtLog() {
+  const el = document.getElementById("courtLogList");
+  if (!el) return;
+  if (!thoughtLog.length) {
+    el.textContent = "아직 기록이 없어요. 첫 생각을 말해 볼까요?";
+    return;
+  }
+  el.innerHTML = thoughtLog.slice(0, 8).map(l =>
+    `<div style="padding:8px 0;border-bottom:1px dashed var(--border);">${l.emoji || "💬"} <b style="color:var(--ink);">${escapeHtml(l.title)}</b><br><span style="color:#4C1D95;">→ ${escapeHtml(l.choice)}</span>${l.reason ? ` · ${escapeHtml(l.reason)}` : ""} <span style="font-size:12px;">(${l.date.slice(5)})</span></div>`
+  ).join("");
+}
+
+function renderTrick() {
+  const t = TRICK_LIST[trickIdx];
+  if (!t) return;
+  trickLockedAnswer = false;
+  document.getElementById("trickEmoji").textContent = t.emoji;
+  document.getElementById("trickQuestion").textContent = t.setup;
+  const v = document.getElementById("trickVerdict");
+  v.classList.remove("show");
+  v.classList.remove("wrong-box");
+  v.innerHTML = "";
+  const box = document.getElementById("trickChoices");
+  const opts = shuffle(t.choices.map((c, i) => Object.assign({ idx: i }, c)));
+  box.innerHTML = opts.map((c, i) => `<button class="court-reason-btn" type="button" data-ti="${i}">${escapeHtml(c.text)}</button>`).join("");
+  box.querySelectorAll(".court-reason-btn").forEach((btn, i) => {
+    btn.addEventListener("click", () => {
+      if (trickLockedAnswer) return;
+      const c = opts[i];
+      btn.classList.add(c.ok ? "correct" : "wrong");
+      if (c.ok) {
+        trickLockedAnswer = true;
+        playChime(true);
+        const key = "trick:" + t.id;
+        let gotStar = false;
+        if (!courtStarred[key]) {
+          courtStarred[key] = true;
+          addStar(1);
+          gotStar = true;
+        }
+        recordMission("court");
+        v.classList.remove("wrong-box");
+        v.innerHTML = `<div class="court-verdict-title">🃏 삐꾸 판사가 두 손을 들었어요!</div>
+          <div>${escapeHtml(c.reply)}</div>
+          <div style="margin-top:10px;font-weight:700;color:#4C1D95;">${gotStar ? "똑똑한 대답으로 이겼어요! ⭐ 별 +1개" : "또 이겼어요! 다른 이야기에도 도전해 볼까요?"}</div>`;
+        v.classList.add("show");
+        saveLearningState();
+      } else {
+        playChime(false);
+        v.classList.add("wrong-box");
+        v.innerHTML = `<div class="court-verdict-title">삐꾸 판사: \"히히, 내가 이겼다!\"</div><div>${escapeHtml(c.reply)}</div>`;
+        v.classList.add("show");
+      }
+    });
+  });
+}
+
+function enterCourtTab() {
+  if (!courtStarted) nextCourtTopic();
+  renderTrick();
+  renderCourtLog();
+}
+
+document.querySelectorAll("[data-ctmode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    courtMode = btn.dataset.ctmode;
+    document.querySelectorAll("[data-ctmode]").forEach(x => x.classList.toggle("active", x === btn));
+    document.getElementById("courtMain").style.display = courtMode === "court" ? "block" : "none";
+    document.getElementById("courtTrick").style.display = courtMode === "trick" ? "block" : "none";
+    document.getElementById("courtBadge").textContent = courtMode === "court" ? "생각법정" : "삐꾸 판사";
+    if (courtMode === "court" && !courtStarted) nextCourtTopic();
+    if (courtMode === "trick") renderTrick();
+  });
+});
+document.getElementById("courtSubmitBtn").addEventListener("click", submitCourt);
+document.getElementById("courtNextBtn").addEventListener("click", nextCourtTopic);
+document.getElementById("courtSpeakBtn").addEventListener("click", () => {
+  const t = COURT_TOPICS[courtIdx];
+  if (t) speakKorean(t.title);
+});
+document.getElementById("trickNextBtn").addEventListener("click", () => {
+  trickIdx = (trickIdx + 1) % TRICK_LIST.length;
+  renderTrick();
+});
+document.getElementById("trickSpeakBtn").addEventListener("click", () => {
+  const t = TRICK_LIST[trickIdx];
+  if (t) speakKorean(t.setup + " 어떻게 대답하면 삐꾸 판사를 이길 수 있을까요?");
+});
+
+// ======================== REVIEW GAME (오늘 복습 퀴즈) ========================
+let revQueue = [], revPos = 0, revScore = 0, revRunning = false, revWrongThis = false, revCurrent = null;
+
+function resetReviewGame() {
+  revQueue = []; revPos = 0; revScore = 0; revRunning = false; revCurrent = null; revWrongThis = false;
+  const qEl = document.getElementById("revQuestion");
+  if (qEl) qEl.textContent = "오늘 공부한 내용으로 복습 퀴즈를 시작해요!";
+  const cEl = document.getElementById("revChoices");
+  if (cEl) cEl.innerHTML = "";
+  const pEl = document.getElementById("revProgress");
+  if (pEl) pEl.textContent = "0 / 5 문제";
+  const mEl = document.getElementById("revMsg");
+  if (mEl) mEl.textContent = "";
+}
+
+function buildReviewQueue() {
+  ensureDailyMission();
+  const seen = new Set();
+  const items = [];
+  const push = (it) => {
+    if (!it || !it.prompt || it.answer === undefined || !Array.isArray(it.options) || it.options.length < 2) return;
+    const key = `${it.prompt}::${it.answer}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    items.push({ type: it.type || "review", emoji: it.emoji || "📚", prompt: it.prompt, answer: String(it.answer), options: it.options.map(String) });
+  };
+  shuffle(wrongNotes.filter(n => Array.isArray(n.options) && n.options.length >= 2)).slice(0, 3).forEach(push);
+  shuffle(dailyMission.pool.slice()).forEach(push);
+  return items.slice(0, 5);
+}
+
+function startReviewGame() {
+  revQueue = buildReviewQueue();
+  const msg = document.getElementById("revMsg");
+  if (!revQueue.length) {
+    revRunning = false; revPos = 0; revScore = 0; revCurrent = null;
+    document.getElementById("revQuestion").textContent = "오늘 공부한 내용으로 복습 퀴즈를 시작해요!";
+    document.getElementById("revChoices").innerHTML = "";
+    document.getElementById("revProgress").textContent = "0 / 5 문제";
+    msg.textContent = "오늘 복습할 문제가 아직 없어요! 한글·숫자·두뇌퍼즐·과학상식을 풀고 오면 여기에 모여요.";
+    msg.style.color = "#B45309";
+    return;
+  }
+  revRunning = true; revPos = 0; revScore = 0;
+  msg.style.color = "#15803D";
+  msg.textContent = "틀린 문제부터 골라서 냈어요. 차근차근 다시 풀어 봐요!";
+  showReviewQuestion();
+}
+
+function showReviewQuestion() {
+  const msg = document.getElementById("revMsg");
+  if (revPos >= revQueue.length) {
+    revRunning = false;
+    document.getElementById("revChoices").innerHTML = "";
+    document.getElementById("revQuestion").textContent = "오늘 복습 끝!";
+    document.getElementById("revProgress").textContent = `${revQueue.length} / ${revQueue.length} 완료!`;
+    let revGotStar = false;
+    if (!dailyMission.reviewRewarded) {
+      dailyMission.reviewRewarded = true;
+      revGotStar = true;
+      addStar(1);
+    }
+    playChime(true);
+    msg.textContent = `🎉 오늘 공부한 ${revQueue.length}문제를 모두 복습했어요!${revGotStar ? " ⭐ +1" : " (오늘 복습 별은 이미 받았어요!)"}`;
+    msg.style.color = "#15803D";
+    saveLearningState();
+    return;
+  }
+  revCurrent = revQueue[revPos];
+  revWrongThis = false;
+  document.getElementById("revQuestion").textContent = `${revCurrent.emoji} ${revCurrent.prompt}`;
+  document.getElementById("revProgress").textContent = `${revPos + 1} / ${revQueue.length} 문제`;
+  msg.textContent = "";
+  const opts = shuffle(revCurrent.options.slice());
+  const box = document.getElementById("revChoices");
+  box.innerHTML = opts.map(o => `<button class="choice-btn" type="button">${escapeHtml(o)}</button>`).join("");
+  box.querySelectorAll(".choice-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!revRunning) return;
+      const ok = btn.textContent === revCurrent.answer;
+      btn.classList.add(ok ? "correct" : "wrong");
+      if (ok) {
+        playChime(true);
+        clearWrongNote(noteId(revCurrent.type, revCurrent.prompt, revCurrent.answer));
+        revScore += 1;
+        msg.textContent = "딩동! 정답이에요! 🎉";
+        revPos += 1;
+        setTimeout(showReviewQuestion, 650);
+      } else {
+        playChime(false);
+        msg.textContent = "아쉬워요! 다시 한 번 생각해 볼까요?";
+        if (!revWrongThis) {
+          revWrongThis = true;
+          addWrongNote({ type: revCurrent.type, emoji: revCurrent.emoji, prompt: revCurrent.prompt, answer: revCurrent.answer, options: revCurrent.options });
+        }
+      }
+    });
+  });
+}
+document.getElementById("revStartBtn").addEventListener("click", startReviewGame);
+
 // ======================== INIT ========================
 renderHangulDeck();
 renderHanjaDeck();
@@ -3044,21 +4529,67 @@ const DICTATION_LIST = [
   { text: "글씨를 반듯하게 써요", audio: "audio/dict_12.mp3" },
   { text: "엄마 아빠 사랑해요", audio: "audio/dict_13.mp3" },
   { text: "오늘도 즐거운 하루예요", audio: "audio/dict_14.mp3" },
-  { text: "내일은 더 잘할 거예요", audio: "audio/dict_15.mp3" }
+  { text: "내일은 더 잘할 거예요", audio: "audio/dict_15.mp3" },
+  { text: "나는 학교에 걸어가요", audio: "audio/dict_16.mp3" },
+  { text: "급식 시간에 손을 씻어요", audio: "audio/dict_17.mp3" },
+  { text: "교실에서 조용히 앉아요", audio: "audio/dict_18.mp3" },
+  { text: "친구에게 고맙다고 말해요", audio: "audio/dict_19.mp3" },
+  { text: "봄에는 꽃이 예쁘게 피어요", audio: "audio/dict_20.mp3" },
+  { text: "여름에는 바다에서 놀아요", audio: "audio/dict_21.mp3" },
+  { text: "가을에는 단풍잎이 떨어져요", audio: "audio/dict_22.mp3" },
+  { text: "겨울에는 눈사람을 만들어요", audio: "audio/dict_23.mp3" },
+  { text: "개미는 작고 코끼리는 커요", audio: "audio/dict_24.mp3" },
+  { text: "토끼는 당근을 좋아해요", audio: "audio/dict_25.mp3" },
+  { text: "물을 얼리면 얼음이 돼요", audio: "audio/dict_26.mp3" },
+  { text: "빨간 신호등에서는 멈춰요", audio: "audio/dict_27.mp3" },
+  { text: "초록불일 때 길을 건너요", audio: "audio/dict_28.mp3" },
+  { text: "밥을 먹기 전에 손을 씻어요", audio: "audio/dict_29.mp3" },
+  { text: "양치를 하면 이가 튼튼해요", audio: "audio/dict_30.mp3" },
+  { text: "종이와 캔은 따로 버려요", audio: "audio/dict_31.mp3" },
+  { text: "아침 여덟 시에 학교에 가요", audio: "audio/dict_32.mp3" },
+  { text: "일곱 살이 되면 초등학교에 가요", audio: "audio/dict_33.mp3" },
+  { text: "창문을 열면 바람이 들어와요", audio: "audio/dict_34.mp3" },
+  { text: "비가 오면 우산을 써요", audio: "audio/dict_35.mp3" },
+  { text: "할머니 집에 놀러 가고 싶어요", audio: "audio/dict_36.mp3" },
+  { text: "동생에게 장난감을 나눠 줘요", audio: "audio/dict_37.mp3" },
+  { text: "내일은 반야월초등학교에 가요", audio: "audio/dict_38.mp3" },
+  { text: "책을 읽으면 마음이 따뜻해져요", audio: "audio/dict_39.mp3" }
 ];
+function dictNotePrompt() { return `받아쓰기 ${dictIdx + 1}번: 들려주는 문장을 그대로 써 보세요`; }
 let dictIdx = Math.floor(Math.random() * DICTATION_LIST.length);
 let dictHintOn = false;
-let dictDone = {};
+let dictPenMode = "pen";   // "pen" | "thick" | "eraser"
+let dictSelfRevealed = false;
+let dictStarred = {};      // per-session: star awarded once per sentence
 const dictAudio = new Audio();
 const dictCanvas = document.getElementById("dictCanvas");
 const dCtx = dictCanvas.getContext("2d");
 let dictDrawing = false;
 
+function dictCanvasHeight() {
+  return Math.max(220, Math.round(dictCanvas.getBoundingClientRect().height) || 300);
+}
+
+function applyDictPenStyle() {
+  dCtx.lineCap = "round";
+  dCtx.lineJoin = "round";
+  if (dictPenMode === "eraser") {
+    dCtx.globalCompositeOperation = "destination-out";
+    dCtx.lineWidth = 26;
+    dCtx.strokeStyle = "rgba(0,0,0,1)";
+  } else {
+    dCtx.globalCompositeOperation = "source-over";
+    dCtx.lineWidth = dictPenMode === "thick" ? 7.5 : 4;
+    dCtx.strokeStyle = "#2D241E";
+  }
+}
+
 function resizeDictCanvas() {
   const rect = dictCanvas.getBoundingClientRect();
   const w = Math.round(rect.width);
+  const h = dictCanvasHeight();
   if (!w) return;
-  if (dictCanvas.width === w && dictCanvas.height === 190) return;
+  if (dictCanvas.width === w && dictCanvas.height === h) return;
   let backup = null;
   if (dictCanvas.width > 0 && dictCanvas.height > 0) {
     backup = document.createElement("canvas");
@@ -3067,11 +4598,8 @@ function resizeDictCanvas() {
     backup.getContext("2d").drawImage(dictCanvas, 0, 0);
   }
   dictCanvas.width = w;
-  dictCanvas.height = 190;
-  dCtx.lineCap = "round";
-  dCtx.lineJoin = "round";
-  dCtx.lineWidth = 4.5;
-  dCtx.strokeStyle = "#2D241E";
+  dictCanvas.height = h;
+  applyDictPenStyle();
   if (backup) dCtx.drawImage(backup, 0, 0);
 }
 window.addEventListener("resize", resizeDictCanvas);
@@ -3082,12 +4610,38 @@ function getCanvasPos(e) {
   const pt = e.touches ? e.touches[0] : e;
   return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
 }
-dictCanvas.addEventListener("mousedown", (e) => { dictDrawing = true; const p = getCanvasPos(e); dCtx.beginPath(); dCtx.moveTo(p.x, p.y); });
+dictCanvas.addEventListener("mousedown", (e) => { dictDrawing = true; applyDictPenStyle(); const p = getCanvasPos(e); dCtx.beginPath(); dCtx.moveTo(p.x, p.y); });
 dictCanvas.addEventListener("mousemove", (e) => { if (!dictDrawing) return; const p = getCanvasPos(e); dCtx.lineTo(p.x, p.y); dCtx.stroke(); });
 window.addEventListener("mouseup", () => { dictDrawing = false; });
-dictCanvas.addEventListener("touchstart", (e) => { e.preventDefault(); dictDrawing = true; const p = getCanvasPos(e); dCtx.beginPath(); dCtx.moveTo(p.x, p.y); }, { passive: false });
+dictCanvas.addEventListener("touchstart", (e) => { e.preventDefault(); dictDrawing = true; applyDictPenStyle(); const p = getCanvasPos(e); dCtx.beginPath(); dCtx.moveTo(p.x, p.y); }, { passive: false });
 dictCanvas.addEventListener("touchmove", (e) => { e.preventDefault(); if (!dictDrawing) return; const p = getCanvasPos(e); dCtx.lineTo(p.x, p.y); dCtx.stroke(); }, { passive: false });
 window.addEventListener("touchend", () => { dictDrawing = false; });
+
+function canvasHasInk() {
+  try {
+    const w = dictCanvas.width, h = dictCanvas.height;
+    if (!w || !h) return false;
+    const data = dCtx.getImageData(0, 0, w, h).data;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 0) return true;
+  } catch (e) {}
+  return false;
+}
+
+function renderDictList() {
+  const listEl = document.getElementById("dictList");
+  if (!listEl) return;
+  listEl.innerHTML = DICTATION_LIST.map((d, i) => `
+    <button class="mini-card" type="button" style="${i === dictIdx ? "border-color:#E76F51;background:#FFF1EC;" : ""}" onclick="selectDict(${i})">
+      <div style="font-size:15px;font-weight:800;">${dictDone[i] ? "✅ " : ""}${i + 1}번</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.3;">${dictDone[i] ? d.text : "눌러서 도전"}</div>
+    </button>
+  `).join("");
+  const cnt = document.getElementById("dictDoneCount");
+  if (cnt) {
+    const doneCount = DICTATION_LIST.filter((_, i) => dictDone[i]).length;
+    cnt.textContent = `${doneCount} / ${DICTATION_LIST.length} 완료`;
+  }
+}
 
 function renderDictation() {
   const item = DICTATION_LIST[dictIdx];
@@ -3095,55 +4649,129 @@ function renderDictation() {
   document.getElementById("dictHintOverlay").textContent = item.text;
   document.getElementById("dictHintOverlay").style.display = dictHintOn ? "flex" : "none";
   document.getElementById("dictInput").value = "";
-  document.getElementById("dictFeedback").textContent = "";
-  document.getElementById("dictFeedback").className = "feedback";
+  const fb = document.getElementById("dictFeedback");
+  fb.textContent = "";
+  fb.className = "feedback";
+  document.getElementById("dictAnswerBox").classList.remove("show");
+  document.getElementById("dictAnswerText").textContent = "";
+  document.getElementById("dictSelfGradeRow").classList.remove("show");
+  dictSelfRevealed = false;
+  resizeDictCanvas();
   dCtx.clearRect(0, 0, dictCanvas.width, dictCanvas.height);
-  const listEl = document.getElementById("dictList");
-  listEl.innerHTML = DICTATION_LIST.map((d, i) => `
-    <button class="mini-card" style="${i===dictIdx?'border-color:#E76F51;background:#FFF1EC;':''}" onclick="selectDict(${i})">
-      <div style="font-size:16px;font-weight:700;">${dictDone[i] ? "✅ " : ""}${i+1}번</div>
-      <div style="font-size:12px;color:var(--muted);">${dictDone[i] ? d.text : "눌러서 도전"}</div>
-    </button>
-  `).join("");
+  renderDictList();
 }
-window.selectDict = (i) => { dictIdx = i; renderDictation(); resizeDictCanvas(); playDictAudio(1); };
+window.selectDict = (i) => { dictIdx = i; renderDictation(); setTimeout(resizeDictCanvas, 30); playDictAudio(1); };
+
 function playDictAudio(rate) {
-  dictAudio.src = DICTATION_LIST[dictIdx].audio;
-  dictAudio.playbackRate = rate;
-  dictAudio.play().catch(() => {});
+  const item = DICTATION_LIST[dictIdx];
+  if (item.audio) {
+    dictAudio.pause();
+    dictAudio.src = item.audio;
+    dictAudio.playbackRate = rate;
+    dictAudio.play().catch(() => speakKorean(item.text, rate));
+  } else {
+    speakKorean(item.text, rate);
+  }
 }
+
+function revealDictAnswer(showGrade) {
+  const target = DICTATION_LIST[dictIdx].text;
+  document.getElementById("dictAnswerText").textContent = `"${target}"`;
+  document.getElementById("dictAnswerBox").classList.add("show");
+  document.getElementById("dictSelfGradeRow").classList.toggle("show", !!showGrade);
+  dictSelfRevealed = true;
+  if (showGrade) {
+    const fb = document.getElementById("dictFeedback");
+    fb.textContent = "위 정답과 내가 쓴 글씨를 눈으로 비교해 보세요! 똑같이 썼으면 ⭕, 다시 쓰고 싶으면 ❌를 눌러요.";
+    fb.className = "feedback warn";
+  }
+}
+
+function completeDictation(mode) {
+  const target = DICTATION_LIST[dictIdx].text;
+  const fb = document.getElementById("dictFeedback");
+  dictDone[dictIdx] = true;
+  let gotStar = false;
+  if (!dictStarred[dictIdx]) {
+    dictStarred[dictIdx] = true;
+    addStar(1);
+    gotStar = true;
+    recordMission("dictation", { type: "dictation", emoji: "✏️", prompt: "받아쓰기", answer: target, options: null });
+  }
+  playChime(true);
+  if (gotStar) {
+    fb.textContent = mode === "typed" ? "와! 한 글자도 안 틀리고 완벽해요! ⭐ +1" : "똑같이 썼구나! 정말 잘했어요! ⭐ +1";
+  } else {
+    fb.textContent = "정답이에요! 이번 연습에서는 이미 별을 받은 문장이라, 다른 문장에도 도전해 볼까요? (✅ 완료 표시!)";
+  }
+  fb.className = "feedback ok";
+  document.getElementById("dictSelfGradeRow").classList.remove("show");
+  clearWrongNote(noteId("dictation", dictNotePrompt(), target));
+  saveLearningState();
+}
+
 document.getElementById("dictPlayBtn").addEventListener("click", () => playDictAudio(1));
 document.getElementById("dictSlowBtn").addEventListener("click", () => playDictAudio(0.75));
 document.getElementById("dictPrevBtn").addEventListener("click", () => { dictIdx = (dictIdx - 1 + DICTATION_LIST.length) % DICTATION_LIST.length; renderDictation(); });
 document.getElementById("dictNextBtn").addEventListener("click", () => { dictIdx = (dictIdx + 1) % DICTATION_LIST.length; renderDictation(); });
 document.getElementById("dictClearCanvas").addEventListener("click", () => dCtx.clearRect(0, 0, dictCanvas.width, dictCanvas.height));
-document.getElementById("dictToggleHint").addEventListener("click", () => { dictHintOn = !dictHintOn; document.getElementById("dictHintOverlay").style.display = dictHintOn ? "flex" : "none"; });
-document.getElementById("dictRevealBtn").addEventListener("click", () => {
-  const fb = document.getElementById("dictFeedback");
-  fb.textContent = `정답: "${DICTATION_LIST[dictIdx].text}"`;
-  fb.className = "feedback";
+document.getElementById("dictToggleHint").addEventListener("click", () => {
+  dictHintOn = !dictHintOn;
+  document.getElementById("dictHintOverlay").style.display = dictHintOn ? "flex" : "none";
+  document.getElementById("dictToggleHint").classList.toggle("active", dictHintOn);
 });
-document.getElementById("dictCheckBtn").addEventListener("click", () => {
-  const ans = document.getElementById("dictInput").value.trim().replace(/\s+/g, " ");
+document.querySelectorAll("[data-pen]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    dictPenMode = btn.dataset.pen;
+    document.querySelectorAll("[data-pen]").forEach(b => b.classList.toggle("active", b === btn));
+    applyDictPenStyle();
+  });
+});
+document.getElementById("dictSelfGradeBtn").addEventListener("click", () => revealDictAnswer(true));
+document.getElementById("dictRevealBtn").addEventListener("click", () => {
   const target = DICTATION_LIST[dictIdx].text;
   const fb = document.getElementById("dictFeedback");
-  if (!ans) { fb.textContent = "글자를 먼저 입력해 주세요!"; fb.className = "feedback err"; return; }
-  if (ans === target) {
-    dictDone[dictIdx] = true;
-    addStar(1);
-    playChime(true);
-    fb.textContent = "와! 한 글자도 안 틀리고 완벽해요! ⭐+1";
-    fb.className = "feedback ok";
-    renderDictation();
-    document.getElementById("dictInput").value = ans;
-    document.getElementById("dictFeedback").textContent = "와! 한 글자도 안 틀리고 완벽해요! ⭐+1";
-    document.getElementById("dictFeedback").className = "feedback ok";
-  } else if (ans.replace(/\s/g, "") === target.replace(/\s/g, "")) {
+  fb.textContent = `정답: "${target}"`;
+  fb.className = "feedback";
+});
+document.getElementById("dictSelfOkBtn").addEventListener("click", () => completeDictation("self"));
+document.getElementById("dictSelfNoBtn").addEventListener("click", () => {
+  const item = DICTATION_LIST[dictIdx];
+  const fb = document.getElementById("dictFeedback");
+  addWrongNote({ type: "dictation", emoji: "✏️", prompt: dictNotePrompt(), answer: item.text, audio: item.audio, hint: "🐢 천천히 듣기를 눌러 다시 들어 보세요." });
+  fb.textContent = "괜찮아요! 오답노트에 저장했어요. 연습장을 지우고 한 번 더 써 보세요. ✏️";
+  fb.className = "feedback err";
+  document.getElementById("dictSelfGradeRow").classList.remove("show");
+});
+document.getElementById("dictCheckBtn").addEventListener("click", () => {
+  const inputEl = document.getElementById("dictInput");
+  const raw = inputEl.value.trim().replace(/\s+/g, " ");
+  const item = DICTATION_LIST[dictIdx];
+  const target = item.text;
+  const fb = document.getElementById("dictFeedback");
+  const noteInfo = () => ({ type: "dictation", emoji: "✏️", prompt: dictNotePrompt(), answer: target, audio: item.audio, hint: "🐢 천천히 듣기를 눌러 다시 들어 보세요." });
+  if (!raw) {
+    if (dictSelfRevealed || canvasHasInk()) {
+      fb.textContent = "연습장에 손으로 썼다면 [👀 정답 확인하고 채점하기]를 눌러 스스로 채점해 주세요! 키보드 자동 채점은 아래 입력칸에 글자를 입력하면 돼요.";
+    } else {
+      fb.textContent = "키보드로 글자를 입력하거나, 손으로 썼다면 [👀 정답 확인하고 채점하기]를 눌러 주세요!";
+    }
+    fb.className = "feedback warn";
+    return;
+  }
+  const ansNoSpace = raw.replace(/\s/g, "");
+  const targetNoSpace = target.replace(/\s/g, "");
+  if (raw === target) {
+    inputEl.value = raw;
+    completeDictation("typed");
+  } else if (ansNoSpace === targetNoSpace) {
     fb.textContent = "글자는 다 맞았는데 띄어쓰기만 한 번 더 확인해 볼까요?";
-    fb.className = "feedback err";
+    fb.className = "feedback warn";
+    addWrongNote(Object.assign(noteInfo(), { hint: "띄어쓰기를 눈으로 잘 살펴보세요!" }));
   } else {
     fb.textContent = "아쉬워요! 다시 한 번 천천히 듣고 써 보세요.";
     fb.className = "feedback err";
+    addWrongNote(noteInfo());
   }
 });
 document.querySelector('[data-tab="dictation"]').addEventListener("click", () => setTimeout(resizeDictCanvas, 60));
@@ -3224,6 +4852,7 @@ if (fsDb) {
     if (s.currentBg) currentBg = s.currentBg;
     if (Array.isArray(s.placedItems)) placedItems = s.placedItems;
     if (typeof s.roamOn === "boolean") roamOn = s.roamOn;
+    applyLearningState(s, false);
     saveStars(true);
     try {
       localStorage.setItem("daeun_room_owned", JSON.stringify(ownedIds));
@@ -3234,6 +4863,7 @@ if (fsDb) {
     renderRoomBgs();
     renderShop();
     renderRoomStage();
+    refreshLearningUI();
   }).catch(() => {});
 }
 
@@ -3491,6 +5121,7 @@ document.querySelectorAll("[data-gmode]").forEach(btn => {
     document.getElementById("game-memory").style.display = m === "memory" ? "block" : "none";
     document.getElementById("game-balloon").style.display = m === "balloon" ? "block" : "none";
     document.getElementById("game-catpop").style.display = m === "catpop" ? "block" : "none";
+    document.getElementById("game-review").style.display = m === "review" ? "block" : "none";
   });
 });
 document.getElementById("memResetBtn").addEventListener("click", initMemoryGame);
@@ -3499,6 +5130,15 @@ document.getElementById("catStartBtn").addEventListener("click", startCatPop);
 initMemoryGame();
 makeBalloonRound();
 renderCatGridEmpty();
+
+// ======================== LEARNING INIT (오늘의 미션 · 오답노트 · 새 퀴즈) ========================
+ensureDailyMission();
+refreshLearningUI();
+nextBrain();
+nextScience();
+renderCourtTopic();
+renderTrick();
+resetReviewGame();
 </script>
 </body>
 </html>
