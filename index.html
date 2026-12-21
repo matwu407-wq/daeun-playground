@@ -1583,13 +1583,35 @@ const HANJA_LIST = [
   { c: "目", m: "눈 목", tip: "눈을 옆으로 세워 놓은 모양이에요." },
   { c: "耳", m: "귀 이", tip: "사람의 귓바퀴 모양을 본떴어요." },
   { c: "白", m: "흰 백", tip: "새하얗게 빛나는 햇살 모양이에요." },
-  { c: "青", m: "푸를 청", tip: "맑고 푸른 풀과 샘물의 색깔이에요." },
+  { c: "靑", m: "푸를 청", tip: "맑고 푸른 풀과 샘물의 색깔이에요." },
   { c: "赤", m: "붉을 적", tip: "활활 타는 불처럼 빨간색을 뜻해요." },
   { c: "兄", m: "형 형", tip: "앞장서서 동생을 이끄는 형·오빠예요." },
   { c: "弟", m: "아우 제", tip: "형 뒤를 따라오는 귀여운 동생이에요." },
   { c: "友", m: "벗 우", tip: "두 손을 마주 잡은 사이좋은 친구예요." },
   { c: "校", m: "학교 교", tip: "친구들과 함께 배우는 학교예요." },
-  { c: "學", m: "배울 학", tip: "집 안에서 아이(子)가 열심히 공부하는 모습이에요." }
+  { c: "學", m: "배울 학", tip: "집 안에서 아이(子)가 열심히 공부하는 모습이에요." },
+  { c: "敎", m: "가르칠 교", tip: "선생님이 아이에게 글을 가르쳐 주는 모습이에요." },
+  { c: "國", m: "나라 국", tip: "성벽으로 둘러싸인 우리나라를 뜻해요." },
+  { c: "軍", m: "군사 군", tip: "나라를 지키는 씩씩한 군인이에요." },
+  { c: "南", m: "남녘 남", tip: "따뜻한 바람이 불어오는 남쪽이에요." },
+  { c: "北", m: "북녘 북", tip: "두 사람이 등을 대고 서 있는 북쪽이에요." },
+  { c: "東", m: "동녘 동", tip: "나무 사이로 아침 해가 떠오르는 동쪽이에요." },
+  { c: "西", m: "서녘 서", tip: "해가 지며 새가 둥지로 들어가는 서쪽이에요." },
+  { c: "年", m: "해 년", tip: "곡식을 거두는 한 해, 1년을 뜻해요." },
+  { c: "萬", m: "일만 만", tip: "셀 수 없이 아주 많은 숫자 만(10,000)이에요." },
+  { c: "父", m: "아비 부", tip: "가족을 지켜주는 든든한 아빠예요." },
+  { c: "母", m: "어미 모", tip: "아이를 따뜻하게 안아주는 엄마예요." },
+  { c: "門", m: "문 문", tip: "양쪽으로 여닫는 커다란 대문 모양이에요." },
+  { c: "民", m: "백성 민", tip: "나라에 함께 사는 모든 국민을 뜻해요." },
+  { c: "生", m: "날 생", tip: "땅에서 새싹이 힘차게 자라나는 모습이에요." },
+  { c: "先", m: "먼저 선", tip: "다른 사람보다 앞장서서 먼저 나아가요." },
+  { c: "室", m: "집 실", tip: "교실이나 방처럼 지붕 아래 아늑한 공간이에요." },
+  { c: "王", m: "임금 왕", tip: "하늘·땅·사람을 하나로 잇는 임금님이에요." },
+  { c: "外", m: "바깥 외", tip: "집 안이 아닌 바깥쪽을 뜻해요." },
+  { c: "長", m: "길 장", tip: "머리카락이 길게 자란 어른, 또는 길다는 뜻이에요." },
+  { c: "中", m: "가운데 중", tip: "네모의 한가운데를 뚫고 지나간 모양이에요." },
+  { c: "寸", m: "마디 촌", tip: "손목에서 맥박이 뛰는 한 마디 길이를 뜻해요." },
+  { c: "韓", m: "한국 한", tip: "우리가 사는 자랑스러운 대한민국의 한이에요." }
 ];
 
 let jMode = "meaning", jSolved = false;
@@ -2572,13 +2594,23 @@ let dictDrawing = false;
 
 function resizeDictCanvas() {
   const rect = dictCanvas.getBoundingClientRect();
-  if (!rect.width) return;
-  dictCanvas.width = rect.width;
+  const w = Math.round(rect.width);
+  if (!w) return;
+  if (dictCanvas.width === w && dictCanvas.height === 190) return;
+  let backup = null;
+  if (dictCanvas.width > 0 && dictCanvas.height > 0) {
+    backup = document.createElement("canvas");
+    backup.width = dictCanvas.width;
+    backup.height = dictCanvas.height;
+    backup.getContext("2d").drawImage(dictCanvas, 0, 0);
+  }
+  dictCanvas.width = w;
   dictCanvas.height = 190;
   dCtx.lineCap = "round";
   dCtx.lineJoin = "round";
   dCtx.lineWidth = 4.5;
   dCtx.strokeStyle = "#2D241E";
+  if (backup) dCtx.drawImage(backup, 0, 0);
 }
 window.addEventListener("resize", resizeDictCanvas);
 setTimeout(resizeDictCanvas, 200);
