@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>다은이 배움·잘자요 놀이터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@700;800&family=JetBrains+Mono:wght@700;800&family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+:root {
+  --bg: #FFF9EE;
+  --surface: #FFFFFF;
+  --surface-soft: #FFF3DA;
+  --ink: #24211E;
+  --muted: #6E655D;
+  --border: rgba(36, 33, 30, 0.10);
+  --hangul: #E86F52;
+  --math: #2E86AB;
+  --abacus: #B5651D;
+  --hanja: #9C4E8A;
+  --clock: #0F766E;
+  --story: #D97706;
+  --english: #4E9F6E;
+  --room: #E05A8E;
+  --sleep: #5B63B7;
+  --shadow: 0 10px 26px rgba(64, 48, 22, 0.08);
+  --radius: 22px;
+}
+
+body.sleep-mode {
+  --bg: #0B1021;
+  --surface: #141C36;
+  --surface-soft: #1B2547;
+  --ink: #F1F4FF;
+  --muted: #9BA7D0;
+  --border: rgba(255, 255, 255, 0.10);
+  --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+body.dimmed-screen { filter: brightness(0.45); }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  transition: background 0.35s ease, color 0.35s ease, filter 0.3s ease;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  min-height: 100dvh;
+}
+
+.wrap {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-badge {
+  width: 44px; height: 44px; border-radius: 14px;
+  background: linear-gradient(135deg, #FFE29F, #FFA99F);
+  display: grid; place-items: center; font-size: 24px;
+  box-shadow: 0 6px 14px rgba(232, 111, 82, 0.22);
+}
+body.sleep-mode .brand-badge {
+  background: linear-gradient(135deg, #2D3875, #5B63B7);
+}
+.brand-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 22px; line-height: 1.15; margin: 0; }
+.brand-sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 0; }
+.star-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border);
+  box-shadow: var(--shadow); font-weight: 700; font-size: 15px;
+}
+.star-count { font-family: 'JetBrains Mono', monospace; color: #D48806; font-size: 17px; }
+body.sleep-mode .star-count { color: #F5C451; }
+
+/* 9 Tabs */
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 18px;
+}
+@media (max-width: 560px) {
+  .nav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.nav-btn {
+  min-height: 48px; padding: 0 6px;
+  border: 2px solid transparent; border-radius: 15px;
+  background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow);
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 14.5px;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  cursor: pointer; white-space: nowrap;
+  transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.nav-btn:active { transform: scale(0.97); }
+.nav-btn[data-tab="hangul"].active { border-color: var(--hangul); background: #FFF0EB; color: #B84225; }
+.nav-btn[data-tab="math"].active { border-color: var(--math); background: #EAF6FB; color: #1B5E7A; }
+.nav-btn[data-tab="abacus"].active { border-color: var(--abacus); background: #FBF1E6; color: #8A460A; }
+.nav-btn[data-tab="hanja"].active { border-color: var(--hanja); background: #F9ECF6; color: #6E295E; }
+.nav-btn[data-tab="clock"].active { border-color: var(--clock); background: #E6FAF7; color: #0F5E57; }
+.nav-btn[data-tab="story"].active { border-color: var(--story); background: #FFF6E0; color: #92400E; }
+.nav-btn[data-tab="english"].active { border-color: var(--english); background: #ECF8F0; color: #2B6D46; }
+.nav-btn[data-tab="room"].active { border-color: var(--room); background: #FFEBF3; color: #A6265B; }
+.nav-btn[data-tab="sleep"].active { border-color: #8892FF; background: #1E2852; color: #FFFFFF; }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.split-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 760px) {
+  .split-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+}
+
+.mode-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.pill-btn {
+  min-height: 38px; padding: 0 13px;
+  border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface-soft); color: var(--ink);
+  font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+.pill-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
+
+.prompt-stage {
+  background: var(--surface-soft);
+  border-radius: 20px;
+  padding: 22px 16px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.big-emoji { font-size: 56px; line-height: 1.1; margin-bottom: 6px; display: block; }
+.big-hanja {
+  font-family: 'Hahmlet', 'Pretendard', serif;
+  font-size: 64px; font-weight: 800; line-height: 1.1;
+  color: var(--hanja); margin-bottom: 6px; display: block;
+}
+.question-text { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 26px; line-height: 1.3; margin: 0; }
+.question-hint { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); }
+
+.choices-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.choice-btn {
+  min-height: 60px; padding: 8px 10px;
+  border-radius: 16px; border: 2px solid var(--border);
+  background: var(--surface); color: var(--ink);
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 21px;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.choice-btn:active { transform: scale(0.97); }
+.choice-btn.correct { background: #DCFCE7; border-color: #22C55E; color: #14532D; }
+.choice-btn.wrong { background: #FEE2E2; border-color: #EF4444; color: #7F1D1D; }
+
+.feedback-bar { margin-top: 14px; min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.feedback-msg { font-weight: 700; font-size: 15.5px; }
+.next-btn {
+  min-height: 44px; padding: 0 18px; border-radius: 14px; border: none;
+  background: var(--ink); color: #FFFFFF;
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 15.5px; cursor: pointer;
+}
+.speak-btn {
+  min-height: 42px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+  font-size: 14px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 6px;
+  cursor: pointer; margin-top: 10px;
+}
+
+.mini-deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.deck-item {
+  min-height: 76px; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--surface-soft); padding: 8px 6px; text-align: center; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+}
+.deck-item:active { transform: scale(0.96); }
+.deck-item .em { font-size: 26px; }
+.deck-item .hj { font-family: 'Hahmlet', serif; font-size: 28px; font-weight: 800; color: var(--hanja); line-height: 1.1; }
+.deck-item .lb { font-size: 12.5px; font-weight: 700; }
+
+.hanja-detail-box {
+  margin-bottom: 12px; padding: 12px 14px; border-radius: 14px;
+  background: #F9ECF6; border: 1px solid rgba(156, 78, 138, 0.22);
+  display: flex; align-items: center; gap: 12px;
+}
+
+/* ================= CLOCK & STORY ================= */
+.clock-svg-wrap {
+  width: 220px; height: 220px; margin: 0 auto 10px;
+}
+.story-book-box {
+  background: #FFFDF7;
+  border: 1.5px solid rgba(217, 119, 6, 0.22);
+  border-radius: 20px;
+  padding: 22px 20px;
+  line-height: 1.85;
+  font-family: 'Hahmlet', 'Pretendard', serif;
+  font-size: 19px;
+  color: #2B2118;
+}
+.story-book-box.large-font {
+  font-size: 24px;
+  line-height: 1.95;
+}
+.story-book-box p { margin: 0 0 14px; }
+.story-book-box p:last-child { margin-bottom: 0; }
+
+/* ================= ABACUS ================= */
+.abacus-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; margin-bottom: 12px;
+}
+.abacus-readout {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 36px; font-weight: 800; color: var(--abacus);
+  background: var(--surface-soft); padding: 6px 18px; border-radius: 14px;
+}
+.abacus-frame {
+  background: linear-gradient(180deg, #7A4419, #5C310F);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: inset 0 4px 12px rgba(0,0,0,0.35), 0 10px 24px rgba(92,49,15,0.2);
+  user-select: none;
+}
+.abacus-inner {
+  background: #FBF3E4;
+  border-radius: 12px;
+  padding: 12px 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  position: relative;
+}
+.abacus-beam {
+  position: absolute;
+  left: 0; right: 0; top: 92px;
+  height: 12px;
+  background: linear-gradient(180deg, #6E3C14, #4D2709);
+  z-index: 2;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.rod-col {
+  display: flex; flex-direction: column; align-items: center;
+  position: relative; z-index: 3;
+}
+.rod-col::before {
+  content: "";
+  position: absolute; top: 8px; bottom: 26px; width: 5px;
+  background: linear-gradient(90deg, #C7A47A, #9C784E);
+  border-radius: 3px; z-index: 0;
+}
+.heaven-zone {
+  height: 76px; width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-start;
+  padding-top: 2px;
+  z-index: 1;
+}
+.earth-zone {
+  height: 176px; width: 100%;
+  margin-top: 18px;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  padding-bottom: 4px;
+  z-index: 1;
+}
+.bead {
+  width: 58px; max-width: 92%; height: 28px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #E7A96D, #A5581B 75%, #6B3408);
+  border: 1.5px solid #592A05;
+  box-shadow: 0 3px 5px rgba(0,0,0,0.22);
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bead.heaven.active { transform: translateY(42px); }
+.bead.earth.active { transform: translateY(-42px); }
+.rod-label {
+  margin-top: 6px;
+  font-size: 12.5px; font-weight: 800; color: #5C310F;
+  background: rgba(255,255,255,0.85); padding: 2px 8px; border-radius: 999px;
+}
+.rod-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 700; color: #8A460A; margin-top: 2px;
+}
+.abacus-explain {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: #FFF6E5;
+  border: 1px solid rgba(181, 101, 29, 0.25);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #5C310F;
+  display: none;
+}
+.abacus-explain.show { display: block; }
+
+/* ================= ROOM DECORATING ================= */
+.room-stage {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45);
+  touch-action: none;
+  user-select: none;
+}
+.room-stage.bg-sunny {
+  background: linear-gradient(180deg, #FFEFE0 0%, #FFF8EC 62%, #EAD2B5 62%, #DFBE99 100%);
+}
+.room-stage.bg-cloud {
+  background: linear-gradient(180deg, #FFD9EC 0%, #F3E7FF 62%, #E5D4FA 62%, #D4B9F5 100%);
+}
+.room-stage.bg-star {
+  background: linear-gradient(180deg, #1F2654 0%, #37417D 62%, #39345A 62%, #2B2746 100%);
+}
+.room-stage.bg-ocean {
+  background: linear-gradient(180deg, #B8F2FF 0%, #80D8FF 62%, #FCE8B2 62%, #F3D18A 100%);
+}
+.room-window {
+  position: absolute; top: 22px; left: 26px; width: 92px; height: 92px;
+  border-radius: 16px; background: rgba(255,255,255,0.65);
+  border: 4px solid rgba(255,255,255,0.9);
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; padding: 3px;
+  pointer-events: none;
+}
+.room-window span { background: rgba(154, 214, 255, 0.55); border-radius: 4px; }
+.room-stage.bg-star .room-window span { background: rgba(45, 58, 120, 0.85); }
+.room-stage.bg-ocean .room-window { border-radius: 999px; }
+
+@keyframes floatBob {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+  50% { transform: translate(-50%, -50%) translateY(-6px); }
+}
+@keyframes bubblePop {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
+  15% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
+  85% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -4px) scale(0.95); }
+}
+
+.placed-item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+  transition: left 1.4s ease-in-out, top 1.4s ease-in-out, filter 0.15s ease;
+}
+.placed-item.dragging { transition: none; cursor: grabbing; }
+.placed-item.is-char { animation: floatBob 2.4s ease-in-out infinite; }
+.placed-item.selected {
+  filter: drop-shadow(0 0 6px rgba(224, 90, 142, 0.85));
+  outline: 2px dashed #E05A8E;
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+.placed-item .item-art { width: 100%; height: 100%; pointer-events: none; }
+.placed-item.flipped .item-art { transform: scaleX(-1); }
+.placed-item svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+
+.speech-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #FFFFFF;
+  color: #24211E;
+  border: 2px solid #FF8AB8;
+  border-radius: 14px;
+  padding: 5px 10px;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+  pointer-events: none;
+  z-index: 30;
+  animation: bubblePop 3.2s ease forwards;
+}
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: #FF8AB8;
+}
+
+.room-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; margin-top: 12px;
+}
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 8px;
+}
+.shop-card {
+  border-radius: 16px; border: 1.5px solid var(--border);
+  background: var(--surface-soft); padding: 10px 8px;
+  text-align: center; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.shop-card.owned { background: #FFF0F6; border-color: rgba(224, 90, 142, 0.45); }
+.shop-card.picked { border-color: #E05A8E; box-shadow: 0 0 0 2px rgba(224,90,142,0.25); }
+.shop-thumb { width: 52px; height: 52px; display: grid; place-items: center; }
+.shop-thumb svg { width: 100%; height: 100%; }
+.shop-name { font-size: 12.5px; font-weight: 800; line-height: 1.2; }
+.shop-price { font-size: 12px; font-weight: 700; color: #C2410C; }
+.shop-card.owned .shop-price { color: #A6265B; }
+
+/* Sleep ASMR */
+.night-hero {
+  background: radial-gradient(circle at 80% 15%, rgba(122, 132, 245, 0.28), transparent 55%),
+              linear-gradient(155deg, #161F42, #0C1124);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px; padding: 22px 20px; color: #F4F6FF; margin-bottom: 16px;
+}
+.track-list { display: grid; gap: 10px; margin-bottom: 16px; }
+.track-btn {
+  width: 100%; min-height: 60px; padding: 12px 16px;
+  border-radius: 18px; border: 1.5px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05); color: #F4F6FF;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  cursor: pointer; text-align: left;
+}
+.track-btn.active { border-color: #8B95FF; background: rgba(139, 149, 255, 0.18); }
+.track-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 17px; }
+.track-sub { font-size: 12.5px; color: #A6B2DC; margin-top: 2px; }
+.timer-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.sleep-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.play-big {
+  min-height: 50px; padding: 0 22px; border-radius: 999px; border: none;
+  background: #8B95FF; color: #090E1E;
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 17px;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+}
+.range-wrap { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+input[type="range"] { accent-color: #8B95FF; width: 120px; }
+.section-label { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 17px; margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" id="brandBadge">🐣</div>
+      <div>
+        <h1 class="brand-title">다은이 배움·잘자요 놀이터</h1>
+        <p class="brand-sub">한글 · 숫자·구구단 · 초급 주판 · 초1 한자 · 영어 · 방 꾸미기 · ASMR</p>
+      </div>
+    </div>
+    <div class="star-pill">
+      <span>⭐ 모은 별</span>
+      <span class="star-count" id="starCount">0</span>
+    </div>
+  </header>
+
+  <nav class="nav-grid" aria-label="놀이 메뉴">
+    <button class="nav-btn active" data-tab="hangul">🔤 한글</button>
+    <button class="nav-btn" data-tab="math">🔢 숫자·곱셈</button>
+    <button class="nav-btn" data-tab="abacus">🧮 주판</button>
+    <button class="nav-btn" data-tab="hanja">🀄 한자</button>
+    <button class="nav-btn" data-tab="clock">⏰ 시계</button>
+    <button class="nav-btn" data-tab="story">📖 동화</button>
+    <button class="nav-btn" data-tab="english">🍎 영어</button>
+    <button class="nav-btn" data-tab="room">🎀 방 꾸미기</button>
+    <button class="nav-btn" data-tab="sleep">🌙 ASMR</button>
+  </nav>
+
+  <!-- 1. HANGUL -->
+  <section class="panel active" id="panel-hangul">
+    <div class="split-grid">
+      <div class="card">
+        <div class="mode-pills">
+          <button class="pill-btn active" data-hmode="word">낱말 맞히기</button>
+          <button class="pill-btn" data-hmode="hard">겹받침·어려운 말</button>
+          <button class="pill-btn" data-hmode="opposite">반대말·문장 빈칸</button>
+        </div>
+        <div class="prompt-stage">
+          <span class="big-emoji" id="hEmoji">🍎</span>
+          <p class="question-text" id="hQuestion">이 그림의 이름은?</p>
+          <p class="question-hint" id="hHint">알맞은 글자를 톡 눌러 보세요!</p>
+          <button class="speak-btn" id="hSpeakBtn" type="button">🔊 소리 듣기</button>
+        </div>
+        <div class="choices-grid" id="hChoices"></div>
+        <div class="feedback-bar">
+          <span class="feedback-msg" id="hFeedback"></span>
+          <button class="next-btn" id="hNextBtn" type="button">다음 문제 ➜</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-label">📚 눌러서 소리 듣는 낱말 카드</h2>
+        <div class="mini-deck" id="hDeck"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MATH & MULTIPLICATION -->
+  <section class="panel" id="panel-math">
+    <div class="split-grid">
+      <div class="card">
+        <div class="mode-pills">
+          <button class="pill-btn active" data-mmode="two">두 자리 덧셈·뺄셈</button>
+          <button class="pill-btn" data-mmode="three">세 수 계산</button>
+          <button class="pill-btn" data-mmode="gugu_low">구구단 (2~5단)</button>
+          <button class="pill-btn" data-mmode="gugu_high">구구단 (6~9단)</button>
+        </div>
+        <div class="prompt-stage">
+          <span class="big-emoji" id="mEmoji">✏️</span>
+          <p class="question-text" id="mQuestion">27 + 15 = ?</p>
+          <p class="question-hint" id="mHint">머리로 암산하거나 주판 탭에서 놓아 봐도 좋아요!</p>
+        </div>
+        <div class="choices-grid" id="mChoices"></div>
+        <div class="feedback-bar">
+          <span class="feedback-msg" id="mFeedback"></span>
+          <button class="next-btn" id="mNextBtn" type="button">다음 문제 ➜</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-label">🌟 오늘의 셈·곱셈 실력</h2>
+        <p style="margin:0 0 12px;font-size:14px;color:var(--muted);line-height:1.5;">
+          두 자리 받아올림·받아내림, 세 수 계산, 그리고 2단부터 9단까지 구구단을 풀면 ⭐을 모아서 방 꾸미기 친구들을 살 수 있어요!
+        </p>
+        <div style="background:var(--surface-soft);border-radius:16px;padding:16px;text-align:center;">
+          <div style="font-size:13px;color:var(--muted);">숫자·곱셈 연속 정답</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:800;color:var(--math);margin-top:4px;" id="mStreak">0연속</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ABACUS (초급 커리큘럼 + 정답 알려줘) -->
+  <section class="panel" id="panel-abacus">
+    <div class="card">
+      <div class="mode-pills">
+        <button class="pill-btn active" data-amode="free">자유 놀이</button>
+        <button class="pill-btn" data-amode="place">수 놓기</button>
+        <button class="pill-btn" data-amode="lv1">초급① 단순셈</button>
+        <button class="pill-btn" data-amode="lv2">초급② 5의 짝</button>
+        <button class="pill-btn" data-amode="lv3">초급③ 10의 보수</button>
+        <button class="pill-btn" data-amode="lv4">초급④ 3줄 세로셈</button>
+      </div>
+
+      <div class="abacus-head">
+        <div>
+          <div style="font-family:'Jua',sans-serif;font-size:21px;" id="abacusPrompt">알을 톡톡 눌러 수를 만들어 보세요!</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:2px;" id="abacusSub">윗알 = 5, 아래알 = 1 · 가름대 쪽으로 모이면 숫자가 돼요</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="abacus-readout" id="abacusReadout">0</div>
+          <button class="pill-btn" id="abacusResetBtn" type="button">털기 (0)</button>
+        </div>
+      </div>
+
+      <div class="abacus-frame">
+        <div class="abacus-inner" id="abacusInner">
+          <div class="abacus-beam"></div>
+        </div>
+      </div>
+
+      <div class="abacus-explain" id="abacusExplain"></div>
+
+      <div class="feedback-bar" id="abacusBar" style="margin-top:14px;">
+        <span class="feedback-msg" id="aFeedback"></span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="pill-btn" id="aShowAnsBtn" type="button" style="display:none;min-height:44px;background:#FFF0D6;border-color:#E59A3C;color:#7A3D06;">💡 정답 알려줘</button>
+          <button class="next-btn" id="aCheckBtn" type="button" style="display:none;background:var(--abacus);">정답 확인</button>
+          <button class="next-btn" id="aNextBtn" type="button" style="display:none;">다음 문제 ➜</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. HANJA (초등 1학년 기초 한자) -->
+  <section class="panel" id="panel-hanja">
+    <div class="split-grid">
+      <div class="card">
+        <div class="mode-pills">
+          <button class="pill-btn active" data-jmode="meaning">한자 보고 뜻·음 맞히기</button>
+          <button class="pill-btn" data-jmode="char">뜻·음 보고 한자 찾기</button>
+        </div>
+        <div class="prompt-stage">
+          <span class="big-hanja" id="jChar">山</span>
+          <p class="question-text" id="jQuestion">이 한자의 뜻과 음은?</p>
+          <p class="question-hint" id="jHint">초등 1학년(8급) 필수 한자예요!</p>
+        </div>
+        <div class="choices-grid" id="jChoices"></div>
+        <div class="feedback-bar">
+          <span class="feedback-msg" id="jFeedback"></span>
+          <button class="next-btn" id="jNextBtn" type="button">다음 문제 ➜</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-label">🀄 눌러서 익히는 초등 1학년 한자 24자</h2>
+        <div class="hanja-detail-box" id="hanjaDetail">
+          <div style="font-family:'Hahmlet',serif;font-size:40px;font-weight:800;color:var(--hanja);" id="hdChar">一</div>
+          <div>
+            <div style="font-family:'Jua',sans-serif;font-size:18px;" id="hdMean">한 일 (숫자 1)</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:2px;" id="hdTip">손가락 하나를 옆으로 쭉 편 모양이에요.</div>
+          </div>
+        </div>
+        <div class="mini-deck" id="jDeck"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-B. CLOCK -->
+  <section class="panel" id="panel-clock">
+    <div class="split-grid">
+      <div class="card">
+        <div class="mode-pills">
+          <button class="pill-btn active" data-cmode="hour">정각 (몇 시)</button>
+          <button class="pill-btn" data-cmode="half">30분 (몇 시 반)</button>
+          <button class="pill-btn" data-cmode="five">5분 단위</button>
+          <button class="pill-btn" data-cmode="free">자유 시계 돌리기</button>
+        </div>
+        <div class="prompt-stage">
+          <div class="clock-svg-wrap" id="clockSvgWrap"></div>
+          <p class="question-text" id="cQuestion">지금 시계는 몇 시 몇 분일까요?</p>
+          <p class="question-hint" id="cHint">빨간 짧은 바늘이 시, 파란 긴 바늘이 분이에요!</p>
+          <div id="clockFreeBtns" style="display:none;margin-top:12px;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button class="pill-btn" id="cAddHourBtn" type="button">+ 1시간</button>
+            <button class="pill-btn" id="cAdd30Btn" type="button">+ 30분</button>
+            <button class="pill-btn" id="cAdd5Btn" type="button">+ 5분</button>
+            <button class="pill-btn" id="cRandBtn" type="button">🎲 랜덤 시각</button>
+          </div>
+        </div>
+        <div class="choices-grid" id="cChoices"></div>
+        <div class="feedback-bar">
+          <span class="feedback-msg" id="cFeedback"></span>
+          <button class="next-btn" id="cNextBtn" type="button">다음 문제 ➜</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-label">⏰ 시계 보는 법</h2>
+        <p style="margin:0 0 10px;font-size:14px;color:var(--muted);line-height:1.6;">
+          • <b>빨간 짧은 바늘</b>이 가리키는 숫자가 <b>'시'</b>예요.<br>
+          • <b>파란 긴 바늘</b>이 12에 있으면 <b>정각</b>, 6에 있으면 <b>30분(반)</b>이에요.<br>
+          • 큰 숫자 한 칸을 지날 때마다 <b>5분</b>씩 늘어나요 (1=5분, 2=10분, 3=15분…).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-C. STORYBOOK -->
+  <section class="panel" id="panel-story">
+    <div class="split-grid">
+      <div class="card">
+        <div class="mode-pills" id="storyList"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="pill-btn active" data-smode="listen" type="button">🔊 읽어주기 모드</button>
+            <button class="pill-btn" data-smode="read" type="button">👀 내가 읽기 (글씨만)</button>
+          </div>
+          <button class="pill-btn" id="storyFontBtn" type="button">글씨 크게</button>
+        </div>
+
+        <div id="storyAudioBar" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button class="next-btn" id="storyPlayBtn" type="button" style="background:var(--story);">▶ 동화 들려주기</button>
+          <span style="font-size:13px;color:var(--muted);" id="storyAudioStatus">재생 버튼을 누르면 다정하게 읽어줘요!</span>
+        </div>
+
+        <div class="story-book-box" id="storyBookBox"></div>
+
+        <div class="feedback-bar" style="margin-top:14px;">
+          <span class="feedback-msg" id="sFeedback"></span>
+          <button class="next-btn" id="storyDoneBtn" type="button">다 읽었어요! ⭐ +2</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-label">📖 다은이 동화 서재</h2>
+        <p style="margin:0;font-size:14px;color:var(--muted);line-height:1.6;">
+          전래동화와 명작 우화, 그리고 다은이 이름이 들어간 창작 동화를 모았어요.<br><br>
+          • <b>읽어주기 모드</b>에서는 따뜻한 목소리로 끝까지 낭독해 줘요.<br>
+          • <b>내가 읽기 모드</b>에서는 오디오 없이 큰 글씨로 직접 소리 내어 읽어 볼 수 있어요!
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ENGLISH -->
+  <section class="panel" id="panel-english">
+    <div class="split-grid">
+      <div class="card">
+        <div class="mode-pills">
+          <button class="pill-btn active" data-emode="word">그림 보고 영어 단어</button>
+          <button class="pill-btn" data-emode="sentence">영어 문장·인사말</button>
+        </div>
+        <div class="prompt-stage">
+          <span class="big-emoji" id="eEmoji">🐘</span>
+          <p class="question-text" id="eQuestion">"코끼리"는 영어로?</p>
+          <p class="question-hint" id="eHint">발음 듣기 버튼을 눌러 소리를 들어 보세요!</p>
+          <button class="speak-btn" id="eSpeakBtn" type="button">🔊 영어 발음 듣기</button>
+        </div>
+        <div class="choices-grid" id="eChoices"></div>
+        <div class="feedback-bar">
+          <span class="feedback-msg" id="eFeedback"></span>
+          <button class="next-btn" id="eNextBtn" type="button">다음 문제 ➜</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-label">🔤 눌러서 발음 듣는 영어 카드</h2>
+        <div class="mini-deck" id="eDeck"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. ROOM DECORATING -->
+  <section class="panel" id="panel-room">
+    <div class="split-grid">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h2 class="section-label" style="margin:0;">🎀 다은이의 비밀 방</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="bgButtons"></div>
+        </div>
+        <div class="room-stage bg-sunny" id="roomStage">
+          <div class="room-window"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="room-toolbar">
+          <span style="font-size:13px;color:var(--muted);" id="roomGuide">캐릭터를 톡 누르면 말을 걸어요! 상점에서 친구를 골라 방 안을 눌러 놓아 보세요.</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="pill-btn active" id="roomRoamBtn" type="button">🚶 산책 ON</button>
+            <button class="pill-btn" id="roomFlipBtn" type="button">↔️ 뒤집기</button>
+            <button class="pill-btn" id="roomFrontBtn" type="button">⬆️ 앞으로</button>
+            <button class="pill-btn" id="roomSmallerBtn" type="button">작게</button>
+            <button class="pill-btn" id="roomBiggerBtn" type="button">크게</button>
+            <button class="pill-btn" id="roomDupBtn" type="button">👯 하나 더</button>
+            <button class="pill-btn" id="roomRemoveBtn" type="button" style="color:#B91C1C;">빼기</button>
+            <button class="pill-btn" id="roomClearBtn" type="button" style="color:#B91C1C;">비우기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-label">🛍️ 별 상점 · 내 친구들</h2>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
+          공부해서 모은 ⭐로 귀여운 몬스터·요정 친구들과 가구를 사서 방을 예쁘게 꾸며 보세요!
+        </p>
+        <div class="shop-grid" id="shopGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. SLEEP ASMR -->
+  <section class="panel" id="panel-sleep">
+    <div class="night-hero">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <span style="font-size:44px;display:inline-block;">🌙</span>
+          <h2 style="font-family:'Jua',sans-serif;font-size:26px;margin:6px 0 4px;">다은이 잘자요 ASMR</h2>
+          <p style="margin:0;font-size:14px;color:#B9C3E8;">유튜브 광고 없이, 포근한 소리만 계속 들려줘요.</p>
+        </div>
+        <button class="pill-btn" id="dimToggleBtn" type="button" style="background:rgba(255,255,255,0.12);color:#FFF;border-color:rgba(255,255,255,0.2);">
+          🕯️ 화면 어둡게
+        </button>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="card">
+        <h3 class="section-label">🎧 재생할 소리 고르기</h3>
+        <div class="track-list" id="trackList">
+          <button class="track-btn active" data-track="lullaby">
+            <div>
+              <div class="track-title">🎵 별빛 오르골·피아노 자장가</div>
+              <div class="track-sub">부드럽고 느린 템포의 수면 연주곡 (반복 재생)</div>
+            </div>
+            <span class="track-badge">선택됨</span>
+          </button>
+          <button class="track-btn" data-track="rain">
+            <div>
+              <div class="track-title">🌧️ 창밖 빗소리·숲속 ASMR</div>
+              <div class="track-sub">잔잔한 빗소리와 포근한 밤 공기 사운드</div>
+            </div>
+            <span class="track-badge"></span>
+          </button>
+          <button class="track-btn" data-track="pink">
+            <div>
+              <div class="track-title">🌊 보드라운 백색소음·파도 ASMR</div>
+              <div class="track-sub">끊김 없는 실시간 핑크노이즈 수면 사운드</div>
+            </div>
+            <span class="track-badge"></span>
+          </button>
+        </div>
+
+        <div class="sleep-controls">
+          <button class="play-big" id="sleepPlayBtn" type="button">▶ 재생하기</button>
+          <div class="range-wrap">
+            <span>소리 크기</span>
+            <input type="range" id="volRange" min="0" max="100" value="65">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-label">⏰ 취침 타이머</h3>
+        <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">
+          설정한 시간이 지나면 소리가 서서히 작아지면서 자동으로 멈춰요.
+        </p>
+        <div class="timer-row" id="timerRow">
+          <button class="pill-btn" data-min="15">15분 후 끄기</button>
+          <button class="pill-btn active" data-min="30">30분 후 끄기</button>
+          <button class="pill-btn" data-min="60">60분 후 끄기</button>
+          <button class="pill-btn" data-min="0">계속 켜두기</button>
+        </div>
+        <div style="margin-top:16px;padding:14px;border-radius:16px;background:var(--surface-soft);text-align:center;">
+          <div style="font-size:12.5px;color:var(--muted);">남은 재생 시간</div>
+          <div id="timerDisplay" style="font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:800;margin-top:4px;color:#8B95FF;">대기 중</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<audio id="audioPlayer" loop preload="auto"></audio>
+<audio id="wordAudio" preload="auto"></audio>
+
+<script>
+// ======================== STARS & FIREBASE DB SYNC ========================
+let stars = 0;
+let dbSaveTimer = null;
+let fsDb = null;
+
+try {
+  if (typeof firebase !== "undefined" && firebase.initializeApp) {
+    firebase.initializeApp({
+      apiKey: "AIzaSyDgvYsit8ALuuW7tV0zc7pt4Dp2NFXNWZM",
+      authDomain: "couple-calendar-b1f9e.firebaseapp.com",
+      projectId: "couple-calendar-b1f9e",
+      storageBucket: "couple-calendar-b1f9e.firebasestorage.app",
+      messagingSenderId: "818875548082",
+      appId: "1:818875548082:web:025cbe5e67603bb63064ab"
+    });
+    fsDb = firebase.firestore();
+  }
+} catch (e) {}
+
+function queueDbSave() {
+  if (dbSaveTimer) clearTimeout(dbSaveTimer);
+  dbSaveTimer = setTimeout(() => {
+    if (!fsDb) return;
+    fsDb.collection("daeun_playground").doc("main").set({
+      stars,
+      ownedIds,
+      ownedBgs,
+      currentBg,
+      placedItems,
+      roamOn,
+      updatedAt: new Date().toISOString()
+    }).catch(() => {});
+  }, 250);
+}
+
+try { stars = Number(localStorage.getItem("daeun_stars") || "0"); } catch (e) {}
+const starEl = document.getElementById("starCount");
+function saveStars(skipDb = false) {
+  starEl.textContent = stars;
+  try { localStorage.setItem("daeun_stars", String(stars)); } catch (e) {}
+  if (!skipDb) queueDbSave();
+}
+function addStar(n = 1) { stars += n; saveStars(); }
+starEl.textContent = stars;
+
+// ======================== AUDIO HELPERS ========================
+const wordAudio = document.getElementById("wordAudio");
+function playWordFile(src, fallbackText, fallbackLang) {
+  if (src) {
+    wordAudio.pause();
+    wordAudio.src = src;
+    wordAudio.currentTime = 0;
+    wordAudio.play().catch(() => speakFallback(fallbackText, fallbackLang));
+    return;
+  }
+  speakFallback(fallbackText, fallbackLang);
+}
+
+function speakFallback(text, lang = "ko-KR") {
+  if (!("speechSynthesis" in window) || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang; u.rate = 0.88;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function playChime(ok = true) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    const ctx = new AC();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    const now = ctx.currentTime;
+    if (ok) {
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      osc.frequency.setValueAtTime(783.99, now + 0.16);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.4);
+    } else {
+      osc.frequency.setValueAtTime(260, now);
+      osc.frequency.setValueAtTime(200, now + 0.09);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.25);
+    }
+  } catch (e) {}
+}
+
+function playBeadClick() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    const ctx = new AC();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    const now = ctx.currentTime;
+    osc.frequency.setValueAtTime(920, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.055);
+  } catch (e) {}
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Tabs
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
+    document.body.classList.toggle("sleep-mode", tab === "sleep");
+    document.getElementById("brandBadge").textContent = tab === "sleep" ? "🌙" : "🐣";
+  });
+});
+
+function renderChoices(container, opts, answer, onPick) {
+  container.innerHTML = opts.map(o => `<button class="choice-btn" type="button">${o}</button>`).join("");
+  container.querySelectorAll(".choice-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ok = btn.textContent === answer;
+      btn.classList.add(ok ? "correct" : "wrong");
+      playChime(ok);
+      onPick(ok);
+    });
+  });
+}
+
+// ======================== 1. HANGUL ========================
+const KO_DECK = [
+  { emoji: "🍎", word: "사과", audio: "audio/ko_0.mp3" },
+  { emoji: "🍌", word: "바나나", audio: "audio/ko_1.mp3" },
+  { emoji: "🌈", word: "무지개", audio: "audio/ko_2.mp3" },
+  { emoji: "📚", word: "도서관", audio: "audio/ko_3.mp3" },
+  { emoji: "🚒", word: "소방차", audio: "audio/ko_4.mp3" },
+  { emoji: "🚀", word: "우주선", audio: "audio/ko_5.mp3" },
+  { emoji: "🐘", word: "코끼리", audio: "audio/ko_6.mp3" },
+  { emoji: "🇰🇷", word: "대한민국", audio: "audio/ko_7.mp3" },
+  { emoji: "🌻", word: "해바라기", audio: "audio/ko_8.mp3" },
+  { emoji: "🧊", word: "냉장고", audio: "audio/ko_9.mp3" },
+  { emoji: "🐿️", word: "다람쥐", audio: "audio/ko_10.mp3" },
+  { emoji: "🏫", word: "반야월", audio: "audio/ko_11.mp3" }
+];
+
+const KO_HARD = [
+  { emoji: "🐔", q: "달걀을 낳는 동물: '다(?)'", ans: "닭", opts: ["닭", "닥", "달", "담"] },
+  { emoji: "🌱", q: "식물이 자라는 땅: '흐(?)'", ans: "흙", opts: ["흙", "흑", "흔", "흘"] },
+  { emoji: "📖", q: "책을 소리 내어 (?)", ans: "읽다", opts: ["읽다", "익다", "일다", "임다"] },
+  { emoji: "🌤️", q: "하늘이 구름 없이 (?)", ans: "맑다", opts: ["맑다", "막다", "말다", "많다"] },
+  { emoji: "8️⃣", q: "일곱 다음 숫자: (?)", ans: "여덟", opts: ["여덟", "여덜", "여덮", "여덤"] },
+  { emoji: "🌊", q: "바다처럼 아주 (?)", ans: "넓다", opts: ["넓다", "넙다", "널다", "넗다"] },
+  { emoji: "👣", q: "땅을 꾹 (?)", ans: "밟다", opts: ["밟다", "밥다", "발다", "밞다"] },
+  { emoji: "🍜", q: "냄비에 라면을 (?)", ans: "삶다", opts: ["삶다", "삼다", "살다", "삽다"] },
+  { emoji: "🪑", q: "의자에 조용히 (?)", ans: "앉다", opts: ["앉다", "안다", "앋다", "않다"] },
+  { emoji: "🐶", q: "강아지 털 색깔이 (?)", ans: "하얗다", opts: ["하얗다", "하얃다", "하얏다", "하야타"] },
+  { emoji: "💰", q: "물건 가격이 아주 (?)", ans: "비싸다", opts: ["비싸다", "빗사다", "비사다", "빘사다"] },
+  { emoji: "🍓", q: "사과랑 딸기가 맛이 (?)", ans: "달다", opts: ["달다", "닭다", "닫다", "닯다"] },
+  { emoji: "🎈", q: "풍선이 아주 (?)", ans: "많다", opts: ["많다", "만다", "맏다", "맑다"] },
+  { emoji: "✂️", q: "종이를 가위로 (?)", ans: "자르다", opts: ["자르다", "잘르다", "자른다", "짜르다"] }
+];
+
+const KO_OPPOSITE = [
+  { emoji: "⚖️", q: "'무겁다'의 반대말은?", ans: "가볍다", opts: ["가볍다", "크다", "어둡다", "느리다"] },
+  { emoji: "🌙", q: "'어둡다'의 반대말은?", ans: "밝다", opts: ["밝다", "깊다", "높다", "짧다"] },
+  { emoji: "🏁", q: "'시작'의 반대말은?", ans: "끝", opts: ["끝", "처음", "중간", "다음"] },
+  { emoji: "🐢", q: "'빠르다'의 반대말은?", ans: "느리다", opts: ["느리다", "높다", "멀다", "많다"] },
+  { emoji: "🦒", q: "'짧다'의 반대말은?", ans: "길다", opts: ["길다", "넓다", "크다", "무겁다"] },
+  { emoji: "🔥", q: "'차갑다'의 반대말은?", ans: "뜨겁다", opts: ["뜨겁다", "시원하다", "달콤하다", "부드럽다"] },
+  { emoji: "😊", q: "'슬프다'의 반대말은?", ans: "기쁘다", opts: ["기쁘다", "화나다", "무섭다", "졸리다"] },
+  { emoji: "🚪", q: "'열다'의 반대말은?", ans: "닫다", opts: ["닫다", "밀다", "당기다", "잡다"] },
+  { emoji: "⬆️", q: "'오르다'의 반대말은?", ans: "내리다", opts: ["내리다", "걷다", "뛰다", "날다"] },
+  { emoji: "🌈", q: "비가 그치고 하늘에 (?)가 떴어요", ans: "무지개", opts: ["무지개", "소방차", "냉장고", "도서관"] },
+  { emoji: "📚", q: "책을 빌려 읽는 곳은 (?)", ans: "도서관", opts: ["도서관", "우주선", "해바라기", "반야월"] },
+  { emoji: "🚒", q: "불이 났을 때 출동하는 차는 (?)", ans: "소방차", opts: ["소방차", "우주선", "비행기", "기차"] },
+  { emoji: "🧊", q: "음식을 시원하게 보관하는 곳은 (?)", ans: "냉장고", opts: ["냉장고", "세탁기", "텔레비전", "청소기"] },
+  { emoji: "🏫", q: "7살이 지나면 입학하는 곳은 (?)", ans: "초등학교", opts: ["초등학교", "도서관", "놀이공원", "백화점"] }
+];
+
+const bags = {};
+function pickFromBag(key, arr) {
+  if (!bags[key] || bags[key].length === 0) {
+    bags[key] = shuffle(arr.map((_, i) => i));
+  }
+  return arr[bags[key].pop()];
+}
+
+let hMode = "word", hCurrent = null, hSolved = false;
+
+function renderHangulDeck() {
+  const deck = document.getElementById("hDeck");
+  deck.innerHTML = KO_DECK.map((w, idx) => `
+    <button class="deck-item" type="button" data-idx="${idx}">
+      <span class="em">${w.emoji}</span>
+      <span class="lb">${w.word}</span>
+    </button>
+  `).join("");
+  deck.querySelectorAll(".deck-item").forEach(b => {
+    b.addEventListener("click", () => {
+      const item = KO_DECK[Number(b.dataset.idx)];
+      playWordFile(item.audio, item.word, "ko-KR");
+    });
+  });
+}
+
+function nextHangul() {
+  hSolved = false;
+  document.getElementById("hFeedback").textContent = "";
+  const grid = document.getElementById("hChoices");
+  const speakBtn = document.getElementById("hSpeakBtn");
+
+  if (hMode === "word") {
+    const item = pickFromBag("ko_word", KO_DECK);
+    const distractors = shuffle(KO_DECK.filter(x => x.word !== item.word)).slice(0, 3).map(x => x.word);
+    const opts = shuffle([item.word, ...distractors]);
+    hCurrent = { audio: item.audio, text: item.word };
+    speakBtn.style.display = "inline-flex";
+    document.getElementById("hEmoji").textContent = item.emoji;
+    document.getElementById("hQuestion").textContent = "이 그림의 이름은?";
+    document.getElementById("hHint").textContent = "소리 듣기를 누르면 낱말을 읽어줘요!";
+    renderChoices(grid, opts, item.word, (ok) => {
+      if (ok && !hSolved) { hSolved = true; addStar(1); document.getElementById("hFeedback").textContent = "정답! ⭐ +1"; playWordFile(item.audio, item.word, "ko-KR"); }
+      else if (!ok) document.getElementById("hFeedback").textContent = "다시 한 번 살펴볼까요?";
+    });
+  } else if (hMode === "hard") {
+    const item = pickFromBag("ko_hard", KO_HARD);
+    hCurrent = { audio: null, text: item.ans };
+    speakBtn.style.display = "none";
+    document.getElementById("hEmoji").textContent = item.emoji;
+    document.getElementById("hQuestion").textContent = item.q;
+    document.getElementById("hHint").textContent = "올바른 겹받침 글자를 골라 보세요!";
+    renderChoices(grid, shuffle(item.opts), item.ans, (ok) => {
+      if (ok && !hSolved) { hSolved = true; addStar(1); document.getElementById("hFeedback").textContent = "와, 겹받침도 척척! ⭐ +1"; }
+      else if (!ok) document.getElementById("hFeedback").textContent = "받침 소리를 잘 생각해 보세요!";
+    });
+  } else {
+    const item = pickFromBag("ko_opp", KO_OPPOSITE);
+    hCurrent = { audio: null, text: item.ans };
+    speakBtn.style.display = "none";
+    document.getElementById("hEmoji").textContent = item.emoji;
+    document.getElementById("hQuestion").textContent = item.q;
+    document.getElementById("hHint").textContent = "문장에 알맞은 말을 골라 보세요!";
+    renderChoices(grid, shuffle(item.opts), item.ans, (ok) => {
+      if (ok && !hSolved) { hSolved = true; addStar(1); document.getElementById("hFeedback").textContent = "완벽해요! ⭐ +1"; }
+      else if (!ok) document.getElementById("hFeedback").textContent = "한 번 더 읽어 볼까요?";
+    });
+  }
+}
+
+document.querySelectorAll("[data-hmode]").forEach(b => {
+  b.addEventListener("click", () => {
+    hMode = b.dataset.hmode;
+    document.querySelectorAll("[data-hmode]").forEach(x => x.classList.toggle("active", x === b));
+    nextHangul();
+  });
+});
+document.getElementById("hNextBtn").addEventListener("click", nextHangul);
+document.getElementById("hSpeakBtn").addEventListener("click", () => hCurrent && playWordFile(hCurrent.audio, hCurrent.text, "ko-KR"));
+
+// ======================== 2. MATH & GUGUDAN ========================
+let mMode = "two", mStreak = 0, mSolved = false;
+
+function nextMath() {
+  mSolved = false;
+  document.getElementById("mFeedback").textContent = "";
+  let ans = 0, qText = "", emoji = "✏️", hint = "머리로 암산하거나 주판 탭에서 놓아 봐도 좋아요!";
+
+  if (mMode === "two") {
+    const isAdd = Math.random() < 0.55;
+    if (isAdd) {
+      const a = 15 + Math.floor(Math.random() * 50);
+      const b = 12 + Math.floor(Math.random() * 35);
+      ans = a + b; qText = `${a} + ${b} = ?`;
+    } else {
+      const a = 32 + Math.floor(Math.random() * 58);
+      const b = 13 + Math.floor(Math.random() * (a - 15));
+      ans = a - b; qText = `${a} - ${b} = ?`;
+    }
+  } else if (mMode === "three") {
+    const a = 3 + Math.floor(Math.random() * 9);
+    const b = 3 + Math.floor(Math.random() * 9);
+    const c = 2 + Math.floor(Math.random() * 8);
+    ans = a + b + c; qText = `${a} + ${b} + ${c} = ?`;
+  } else if (mMode === "gugu_low") {
+    const dan = 2 + Math.floor(Math.random() * 4); // 2~5단
+    const n = 1 + Math.floor(Math.random() * 9);
+    ans = dan * n; qText = `${dan} × ${n} = ?`;
+    emoji = "✖️"; hint = `${dan}을 ${n}번 더하면 얼마일까요?`;
+  } else {
+    const dan = 6 + Math.floor(Math.random() * 4); // 6~9단
+    const n = 1 + Math.floor(Math.random() * 9);
+    ans = dan * n; qText = `${dan} × ${n} = ?`;
+    emoji = "🚀"; hint = `${dan}단 구구단을 떠올려 보세요!`;
+  }
+
+  document.getElementById("mEmoji").textContent = emoji;
+  document.getElementById("mQuestion").textContent = qText;
+  document.getElementById("mHint").textContent = hint;
+
+  const cand = new Set([ans]);
+  while (cand.size < 4) {
+    const delta = [-10, -3, -2, -1, 1, 2, 3, 10][Math.floor(Math.random() * 8)];
+    const v = Math.max(1, ans + delta);
+    if (v !== ans) cand.add(v);
+  }
+
+  renderChoices(document.getElementById("mChoices"), shuffle([...cand]).map(String), String(ans), (ok) => {
+    if (ok && !mSolved) {
+      mSolved = true; mStreak += 1;
+      document.getElementById("mStreak").textContent = `${mStreak}연속`;
+      addStar(1);
+      document.getElementById("mFeedback").textContent = "와! 정말 잘 푸네요! ⭐ +1";
+    } else if (!ok) {
+      mStreak = 0;
+      document.getElementById("mStreak").textContent = "0연속";
+      document.getElementById("mFeedback").textContent = "천천히 다시 한 번 계산해 볼까요?";
+    }
+  });
+}
+
+document.querySelectorAll("[data-mmode]").forEach(b => {
+  b.addEventListener("click", () => {
+    mMode = b.dataset.mmode;
+    document.querySelectorAll("[data-mmode]").forEach(x => x.classList.toggle("active", x === b));
+    nextMath();
+  });
+});
+document.getElementById("mNextBtn").addEventListener("click", nextMath);
+
+// ======================== 3. ABACUS (초급 커리큘럼 + 정답 알려줘) ========================
+const ROD_LABELS = ["천", "백", "십", "일"];
+const ROD_MULTS = [1000, 100, 10, 1];
+const rods = [
+  { heaven: false, earth: 0 },
+  { heaven: false, earth: 0 },
+  { heaven: false, earth: 0 },
+  { heaven: false, earth: 0 }
+];
+let aMode = "free", aTarget = 0, aSolved = false, aExplainText = "", aPeeked = false;
+
+function buildAbacus() {
+  const inner = document.getElementById("abacusInner");
+  inner.querySelectorAll(".rod-col").forEach(el => el.remove());
+  for (let r = 0; r < 4; r++) {
+    const col = document.createElement("div");
+    col.className = "rod-col";
+    col.innerHTML = `
+      <div class="heaven-zone">
+        <div class="bead heaven" data-r="${r}" data-type="heaven"></div>
+      </div>
+      <div class="earth-zone">
+        <div class="bead earth" data-r="${r}" data-e="1"></div>
+        <div class="bead earth" data-r="${r}" data-e="2"></div>
+        <div class="bead earth" data-r="${r}" data-e="3"></div>
+        <div class="bead earth" data-r="${r}" data-e="4"></div>
+      </div>
+      <div class="rod-label">${ROD_LABELS[r]}</div>
+      <div class="rod-val" id="rodVal-${r}">0</div>
+    `;
+    inner.appendChild(col);
+  }
+
+  inner.querySelectorAll(".bead.heaven").forEach(b => {
+    b.addEventListener("click", () => {
+      const r = Number(b.dataset.r);
+      rods[r].heaven = !rods[r].heaven;
+      playBeadClick();
+      syncAbacusUI();
+    });
+  });
+
+  inner.querySelectorAll(".bead.earth").forEach(b => {
+    b.addEventListener("click", () => {
+      const r = Number(b.dataset.r);
+      const e = Number(b.dataset.e);
+      if (rods[r].earth >= e) rods[r].earth = e - 1;
+      else rods[r].earth = e;
+      playBeadClick();
+      syncAbacusUI();
+    });
+  });
+  syncAbacusUI();
+}
+
+function getAbacusValue() {
+  return rods.reduce((sum, rod, i) => sum + ((rod.heaven ? 5 : 0) + rod.earth) * ROD_MULTS[i], 0);
+}
+
+function setAbacusNumber(num) {
+  let rem = Math.max(0, Math.min(9999, num));
+  for (let r = 0; r < 4; r++) {
+    const d = Math.floor(rem / ROD_MULTS[r]);
+    rem %= ROD_MULTS[r];
+    rods[r].heaven = d >= 5;
+    rods[r].earth = d >= 5 ? d - 5 : d;
+  }
+  playBeadClick();
+  syncAbacusUI();
+}
+
+function resetAbacus() {
+  setAbacusNumber(0);
+}
+
+function syncAbacusUI() {
+  for (let r = 0; r < 4; r++) {
+    const hEl = document.querySelector(`.bead.heaven[data-r="${r}"]`);
+    hEl.classList.toggle("active", rods[r].heaven);
+    for (let e = 1; e <= 4; e++) {
+      const eEl = document.querySelector(`.bead.earth[data-r="${r}"][data-e="${e}"]`);
+      eEl.classList.toggle("active", rods[r].earth >= e);
+    }
+    const digit = (rods[r].heaven ? 5 : 0) + rods[r].earth;
+    document.getElementById(`rodVal-${r}`).textContent = digit;
+  }
+  document.getElementById("abacusReadout").textContent = getAbacusValue();
+}
+
+function genAbacusProblem(mode) {
+  if (mode === "lv1") {
+    const isTwo = Math.random() < 0.5;
+    if (!isTwo) {
+      const pairs = [[1,2],[1,3],[2,2],[1,5],[2,6],[3,5],[4,5],[5,1],[5,2],[5,3],[5,4]];
+      const isSub = Math.random() < 0.4;
+      if (!isSub) {
+        const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
+        return { q: `${a} + ${b}`, ans: a + b, exp: `일의 자리에 ${a}을 놓고, 바로 ${b}를 보태면 ${a + b}가 돼요.` };
+      } else {
+        const a = 5 + Math.floor(Math.random() * 5);
+        const b = 1 + Math.floor(Math.random() * (a - 5 || 1));
+        return { q: `${a} - ${b}`, ans: a - b, exp: `${a}에서 아래알 ${b}개를 내리면 ${a - b}이 남아요.` };
+      }
+    } else {
+      const a1 = 1 + Math.floor(Math.random() * 4), b1 = 1 + Math.floor(Math.random() * (4 - a1));
+      const a0 = 1 + Math.floor(Math.random() * 3), b0 = 1 + Math.floor(Math.random() * (4 - a0));
+      const a = a1 * 10 + a0, b = b1 * 10 + b0;
+      return { q: `${a} + ${b}`, ans: a + b, exp: `십의 자리는 ${a1}+${b1}=${a1+b1}, 일의 자리는 ${a0}+${b0}=${a0+b0} → ${a+b}!` };
+    }
+  }
+  if (mode === "lv2") {
+    const isAdd = Math.random() < 0.6;
+    if (isAdd) {
+      const addPairs = [[1,4],[2,3],[2,4],[3,2],[3,3],[3,4],[4,1],[4,2],[4,3],[4,4]];
+      const [a0, b0] = addPairs[Math.floor(Math.random() * addPairs.length)];
+      const ten = Math.random() < 0.45 ? (1 + Math.floor(Math.random() * 3)) * 10 : 0;
+      const a = ten + a0;
+      return {
+        q: `${a} + ${b0} (5의 짝)`,
+        ans: a + b0,
+        exp: `일의 자리 ${a0}에 ${b0}를 더할 때 아래알이 모자라니, 윗알 5를 내리고 ${b0}의 짝인 ${5 - b0}을 아래알에서 빼면 ${a + b0}예요.`
+      };
+    } else {
+      const subPairs = [[5,1],[5,2],[5,3],[5,4],[6,2],[6,3],[6,4],[7,3],[7,4],[8,4]];
+      const [a0, b0] = subPairs[Math.floor(Math.random() * subPairs.length)];
+      const ten = Math.random() < 0.45 ? (1 + Math.floor(Math.random() * 3)) * 10 : 0;
+      const a = ten + a0;
+      return {
+        q: `${a} - ${b0} (5의 짝)`,
+        ans: a - b0,
+        exp: `일의 자리 ${a0}에서 ${b0}를 뺄 때 아래알이 모자라니, ${b0}의 짝인 ${5 - b0}을 아래알에 먼저 올리고 윗알 5를 올리면 ${a - b0}예요.`
+      };
+    }
+  }
+  if (mode === "lv3") {
+    const isAdd = Math.random() < 0.6;
+    if (isAdd) {
+      const a0 = 2 + Math.floor(Math.random() * 8);
+      const b0 = Math.max(10 - a0, 1 + Math.floor(Math.random() * 9));
+      const validB = (a0 + b0 >= 10) ? b0 : (10 - a0 + Math.floor(Math.random() * a0));
+      const ten = Math.random() < 0.4 ? (1 + Math.floor(Math.random() * 4)) * 10 : 0;
+      const a = ten + a0;
+      return {
+        q: `${a} + ${validB} (10의 보수)`,
+        ans: a + validB,
+        exp: `일의 자리가 10을 넘으니 '10의 보수'! 십의 자리에 1을 올리고, 일의 자리에서 ${validB}의 보수 ${10 - validB}를 빼면 ${a + validB}예요.`
+      };
+    } else {
+      const a1 = 1 + Math.floor(Math.random() * 5);
+      const a0 = Math.floor(Math.random() * 8);
+      const b0 = a0 + 1 + Math.floor(Math.random() * (9 - a0));
+      const a = a1 * 10 + a0;
+      return {
+        q: `${a} - ${b0} (10의 보수)`,
+        ans: a - b0,
+        exp: `${a0}에서 ${b0}를 못 빼니 십의 자리에서 1을 내리고, ${b0}의 보수 ${10 - b0}을 일의 자리에 보태면 ${a - b0}예요.`
+      };
+    }
+  }
+  // lv4: 3줄 세로셈
+  const a = 11 + Math.floor(Math.random() * 30);
+  const b = 11 + Math.floor(Math.random() * 25);
+  const isSub = Math.random() < 0.45;
+  const c = 10 + Math.floor(Math.random() * 20);
+  const ans = isSub ? (a + b - c) : (a + b + c);
+  const opStr = isSub ? `- ${c}` : `+ ${c}`;
+  return {
+    q: `${a} + ${b} ${opStr}`,
+    ans,
+    exp: `차례대로 ${a} → +${b}(${a + b}) → ${opStr} 하면 ${ans}이 돼요.`
+  };
+}
+
+function nextAbacusQuestion() {
+  aSolved = false; aPeeked = false;
+  document.getElementById("aFeedback").textContent = "";
+  const expEl = document.getElementById("abacusExplain");
+  expEl.classList.remove("show");
+  expEl.textContent = "";
+  resetAbacus();
+
+  const checkBtn = document.getElementById("aCheckBtn");
+  const nextBtn = document.getElementById("aNextBtn");
+  const showBtn = document.getElementById("aShowAnsBtn");
+
+  if (aMode === "free") {
+    checkBtn.style.display = "none";
+    nextBtn.style.display = "none";
+    showBtn.style.display = "none";
+    document.getElementById("abacusPrompt").textContent = "알을 톡톡 눌러 수를 만들어 보세요!";
+    document.getElementById("abacusSub").textContent = "윗알 = 5, 아래알 = 1 · 가름대 쪽으로 모이면 숫자가 돼요";
+  } else if (aMode === "place") {
+    checkBtn.style.display = "inline-block";
+    nextBtn.style.display = "inline-block";
+    showBtn.style.display = "inline-block";
+    aTarget = 12 + Math.floor(Math.random() * 480);
+    aExplainText = `정답은 ${aTarget}! 각 자리(백·십·일)에 맞춰 윗알(5)과 아래알(1)을 놓아 보세요.`;
+    document.getElementById("abacusPrompt").textContent = `주판에 「${aTarget}」을 놓아 보세요!`;
+    document.getElementById("abacusSub").textContent = "모르겠으면 [💡 정답 알려줘] 버튼을 눌러 주판 모양을 볼 수 있어요.";
+  } else {
+    checkBtn.style.display = "inline-block";
+    nextBtn.style.display = "inline-block";
+    showBtn.style.display = "inline-block";
+    const item = genAbacusProblem(aMode);
+    aTarget = item.ans;
+    aExplainText = `정답: ${item.ans} — ${item.exp}`;
+    document.getElementById("abacusPrompt").textContent = `주판으로 「${item.q}」을 놓아 보세요!`;
+    document.getElementById("abacusSub").textContent = "주판알을 직접 움직여 정답을 만든 뒤 [정답 확인]을 눌러 보세요.";
+  }
+}
+
+document.getElementById("abacusResetBtn").addEventListener("click", resetAbacus);
+document.getElementById("aShowAnsBtn").addEventListener("click", () => {
+  aPeeked = true;
+  setAbacusNumber(aTarget);
+  const expEl = document.getElementById("abacusExplain");
+  expEl.textContent = "💡 " + aExplainText;
+  expEl.classList.add("show");
+  document.getElementById("aFeedback").textContent = `주판에 정답 ${aTarget}을 놓아 보았어요! 모양을 익힌 뒤 다음 문제를 풀어 봐요.`;
+});
+document.getElementById("aCheckBtn").addEventListener("click", () => {
+  const cur = getAbacusValue();
+  if (cur === aTarget) {
+    playChime(true);
+    if (!aSolved && !aPeeked) { aSolved = true; addStar(2); document.getElementById("aFeedback").textContent = `정확해요! ${aTarget} 완성! ⭐ +2`; }
+    else if (aPeeked) { document.getElementById("aFeedback").textContent = `정답 ${aTarget} 확인 완료! 다음 문제는 혼자 도전해 볼까요?`; }
+  } else {
+    playChime(false);
+    document.getElementById("aFeedback").textContent = `지금 주판은 ${cur}이에요. 조금만 다시 맞춰 보거나 [정답 알려줘]를 눌러 보세요!`;
+  }
+});
+document.getElementById("aNextBtn").addEventListener("click", nextAbacusQuestion);
+document.querySelectorAll("[data-amode]").forEach(b => {
+  b.addEventListener("click", () => {
+    aMode = b.dataset.amode;
+    document.querySelectorAll("[data-amode]").forEach(x => x.classList.toggle("active", x === b));
+    nextAbacusQuestion();
+  });
+});
+
+// ======================== 4. HANJA (초등 1학년 기초 24자) ========================
+const HANJA_LIST = [
+  { c: "一", m: "한 일", tip: "손가락 하나를 옆으로 쭉 편 모양이에요." },
+  { c: "二", m: "두 이", tip: "작대기 두 개가 나란히 누워 있는 모습이에요." },
+  { c: "三", m: "석 삼", tip: "하늘·땅·사람 세 줄이 나란히 있어요." },
+  { c: "四", m: "넉 사", tip: "네모난 창문 안에 숫자 4가 들어 있어요." },
+  { c: "五", m: "다섯 오", tip: "손가락 다섯 개를 엇갈려 쥔 모양이에요." },
+  { c: "六", m: "여섯 육", tip: "지붕 아래 다리가 펼쳐진 숫자 6이에요." },
+  { c: "七", m: "일곱 칠", tip: "구부러진 열쇠 모양의 숫자 7이에요." },
+  { c: "八", m: "여덟 팔", tip: "양쪽으로 갈라진 8자 모양이에요." },
+  { c: "九", m: "아홉 구", tip: "팔꿈치를 구부린 숫자 9예요." },
+  { c: "十", m: "열 십", tip: "가로 세로 열 십(+)자 모양이에요." },
+  { c: "日", m: "날 일", tip: "둥근 해를 네모낳게 그린 글자예요." },
+  { c: "月", m: "달 월", tip: "밤하늘에 뜬 초승달 모양이에요." },
+  { c: "火", m: "불 화", tip: "모닥불이 타오르며 불꽃이 튀는 모습이에요." },
+  { c: "水", m: "물 수", tip: "시냇물이 졸졸 흘러가는 모양이에요." },
+  { c: "木", m: "나무 목", tip: "나무의 줄기와 가지, 뿌리를 그렸어요." },
+  { c: "金", m: "쇠 금", tip: "땅속에 반짝이는 금덩이가 들어 있어요." },
+  { c: "土", m: "흙 토", tip: "땅 위에 새싹이나 흙무덤이 올라온 모습이에요." },
+  { c: "山", m: "뫼 산", tip: "산봉우리 세 개가 우뚝 솟아 있어요." },
+  { c: "川", m: "내 천", tip: "강물이 세 줄기로 힘차게 흘러가요." },
+  { c: "田", m: "밭 전", tip: "네모난 밭을 가로세로로 나눈 모습이에요." },
+  { c: "人", m: "사람 인", tip: "사람이 두 다리로 서서 걸어가는 모습이에요." },
+  { c: "口", m: "입 구", tip: "아~ 하고 크게 벌린 입 모양이에요." },
+  { c: "大", m: "큰 대", tip: "사람이 두 팔과 두 다리를 크게 벌린 모습이에요." },
+  { c: "小", m: "작을 소", tip: "조그만 알갱이 세 개가 모여 있어요." }
+];
+
+let jMode = "meaning", jSolved = false;
+
+function renderHanjaDeck() {
+  const deck = document.getElementById("jDeck");
+  deck.innerHTML = HANJA_LIST.map((h, i) => `
+    <button class="deck-item" type="button" data-jidx="${i}">
+      <span class="hj">${h.c}</span>
+      <span class="lb">${h.m}</span>
+    </button>
+  `).join("");
+  deck.querySelectorAll(".deck-item").forEach(b => {
+    b.addEventListener("click", () => {
+      const h = HANJA_LIST[Number(b.dataset.jidx)];
+      document.getElementById("hdChar").textContent = h.c;
+      document.getElementById("hdMean").textContent = h.m;
+      document.getElementById("hdTip").textContent = h.tip;
+      playChime(true);
+    });
+  });
+}
+
+function nextHanja() {
+  jSolved = false;
+  document.getElementById("jFeedback").textContent = "";
+  const item = pickFromBag("hanja_" + jMode, HANJA_LIST);
+  const distractors = shuffle(HANJA_LIST.filter(x => x.c !== item.c)).slice(0, 3);
+  const charEl = document.getElementById("jChar");
+
+  if (jMode === "meaning") {
+    charEl.textContent = item.c;
+    charEl.style.fontSize = "64px";
+    document.getElementById("jQuestion").textContent = "이 한자의 뜻과 음은 무엇일까요?";
+    document.getElementById("jHint").textContent = item.tip;
+    const opts = shuffle([item.m, ...distractors.map(x => x.m)]);
+    renderChoices(document.getElementById("jChoices"), opts, item.m, (ok) => {
+      if (ok && !jSolved) { jSolved = true; addStar(1); document.getElementById("jFeedback").textContent = `정답! ${item.c}(${item.m}) ⭐ +1`; }
+      else if (!ok) document.getElementById("jFeedback").textContent = "한자 모양 힌트를 읽어 볼까요?";
+    });
+  } else {
+    charEl.textContent = "🀄";
+    charEl.style.fontSize = "52px";
+    document.getElementById("jQuestion").textContent = `「${item.m}」에 알맞은 한자는?`;
+    document.getElementById("jHint").textContent = item.tip;
+    const opts = shuffle([item.c, ...distractors.map(x => x.c)]);
+    renderChoices(document.getElementById("jChoices"), opts, item.c, (ok) => {
+      if (ok && !jSolved) { jSolved = true; addStar(1); document.getElementById("jFeedback").textContent = `훌륭해요! ${item.c}(${item.m}) ⭐ +1`; }
+      else if (!ok) document.getElementById("jFeedback").textContent = "오른쪽 한자 카드에서 찾아보아도 좋아요!";
+    });
+  }
+}
+
+document.querySelectorAll("[data-jmode]").forEach(b => {
+  b.addEventListener("click", () => {
+    jMode = b.dataset.jmode;
+    document.querySelectorAll("[data-jmode]").forEach(x => x.classList.toggle("active", x === b));
+    nextHanja();
+  });
+});
+document.getElementById("jNextBtn").addEventListener("click", nextHanja);
+
+// ======================== 4-B. CLOCK ========================
+let cMode = "hour", cHour = 3, cMin = 0, cSolved = false;
+
+function drawClockSVG(hour, min) {
+  const minAngle = min * 6;
+  const hourAngle = ((hour % 12) + min / 60) * 30;
+  let marks = "";
+  for (let i = 0; i < 60; i++) {
+    const isMajor = i % 5 === 0;
+    const ang = (i * 6) * Math.PI / 180;
+    const r1 = isMajor ? 84 : 89;
+    const r2 = 94;
+    const x1 = 110 + r1 * Math.sin(ang), y1 = 110 - r1 * Math.cos(ang);
+    const x2 = 110 + r2 * Math.sin(ang), y2 = 110 - r2 * Math.cos(ang);
+    marks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isMajor ? "#24211E" : "#C5BEB5"}" stroke-width="${isMajor ? 3 : 1.5}" stroke-linecap="round"/>`;
+  }
+  let nums = "";
+  for (let n = 1; n <= 12; n++) {
+    const ang = (n * 30) * Math.PI / 180;
+    const x = 110 + 70 * Math.sin(ang), y = 110 - 70 * Math.cos(ang) + 6;
+    nums += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-family="Jua, Pretendard, sans-serif" font-size="16" font-weight="700" fill="#24211E">${n}</text>`;
+  }
+  return `
+    <svg viewBox="0 0 220 220" width="220" height="220">
+      <circle cx="110" cy="110" r="102" fill="#FFFFFF" stroke="#0F766E" stroke-width="6"/>
+      ${marks}
+      ${nums}
+      <line x1="110" y1="110" x2="110" y2="58" stroke="#E85D4A" stroke-width="6.5" stroke-linecap="round" transform="rotate(${hourAngle} 110 110)"/>
+      <line x1="110" y1="110" x2="110" y2="34" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round" transform="rotate(${minAngle} 110 110)"/>
+      <circle cx="110" cy="110" r="7" fill="#F59E0B" stroke="#24211E" stroke-width="2"/>
+    </svg>
+  `;
+}
+
+function formatTimeKo(h, m) {
+  return m === 0 ? `${h}시` : `${h}시 ${m}분`;
+}
+
+function updateClockFreeUI() {
+  document.getElementById("clockSvgWrap").innerHTML = drawClockSVG(cHour, cMin);
+  document.getElementById("cQuestion").textContent = `지금은 ${formatTimeKo(cHour, cMin)}이에요!`;
+}
+
+function nextClock() {
+  cSolved = false;
+  document.getElementById("cFeedback").textContent = "";
+  const freeBtns = document.getElementById("clockFreeBtns");
+  const choicesEl = document.getElementById("cChoices");
+  const nextBtn = document.getElementById("cNextBtn");
+
+  if (cMode === "free") {
+    freeBtns.style.display = "flex";
+    choicesEl.innerHTML = "";
+    nextBtn.style.display = "none";
+    document.getElementById("cHint").textContent = "아래 버튼을 눌러 시계 바늘을 돌려 보세요!";
+    updateClockFreeUI();
+    return;
+  }
+
+  freeBtns.style.display = "none";
+  nextBtn.style.display = "inline-block";
+  cHour = 1 + Math.floor(Math.random() * 12);
+  if (cMode === "hour") cMin = 0;
+  else if (cMode === "half") cMin = 30;
+  else cMin = (Math.floor(Math.random() * 12)) * 5;
+
+  document.getElementById("clockSvgWrap").innerHTML = drawClockSVG(cHour, cMin);
+  document.getElementById("cQuestion").textContent = "지금 시계는 몇 시 몇 분일까요?";
+  document.getElementById("cHint").textContent = "빨간 짧은 바늘이 시, 파란 긴 바늘이 분이에요!";
+
+  const ans = formatTimeKo(cHour, cMin);
+  const cand = new Set([ans]);
+  while (cand.size < 4) {
+    const dh = 1 + Math.floor(Math.random() * 12);
+    const dm = cMode === "hour" ? 0 : cMode === "half" ? (Math.random() < 0.7 ? 30 : 0) : (Math.floor(Math.random() * 12)) * 5;
+    cand.add(formatTimeKo(dh, dm));
+  }
+  renderChoices(choicesEl, shuffle([...cand]), ans, (ok) => {
+    if (ok && !cSolved) { cSolved = true; addStar(1); document.getElementById("cFeedback").textContent = `정확해요! ${ans} ⭐ +1`; }
+    else if (!ok) document.getElementById("cFeedback").textContent = "짧은 바늘(시)과 긴 바늘(분)을 다시 볼까요?";
+  });
+}
+
+document.querySelectorAll("[data-cmode]").forEach(b => {
+  b.addEventListener("click", () => {
+    cMode = b.dataset.cmode;
+    document.querySelectorAll("[data-cmode]").forEach(x => x.classList.toggle("active", x === b));
+    nextClock();
+  });
+});
+document.getElementById("cNextBtn").addEventListener("click", nextClock);
+document.getElementById("cAddHourBtn").addEventListener("click", () => { cHour = (cHour % 12) + 1; playBeadClick(); updateClockFreeUI(); });
+document.getElementById("cAdd30Btn").addEventListener("click", () => {
+  cMin += 30; if (cMin >= 60) { cMin -= 60; cHour = (cHour % 12) + 1; }
+  playBeadClick(); updateClockFreeUI();
+});
+document.getElementById("cAdd5Btn").addEventListener("click", () => {
+  cMin += 5; if (cMin >= 60) { cMin -= 60; cHour = (cHour % 12) + 1; }
+  playBeadClick(); updateClockFreeUI();
+});
+document.getElementById("cRandBtn").addEventListener("click", () => {
+  cHour = 1 + Math.floor(Math.random() * 12);
+  cMin = Math.floor(Math.random() * 12) * 5;
+  playBeadClick(); updateClockFreeUI();
+});
+
+// ======================== 4-C. STORYBOOK ========================
+const STORIES = [
+  {
+    title: "🐦 흥부와 놀부",
+    audio: "audio/story_0.mp3",
+    paras: [
+      "옛날 어느 마을에 착한 동생 흥부와 욕심쟁이 형 놀부가 살았습니다.",
+      "어느 봄날, 흥부는 다리가 부러진 제비를 정성껏 치료해 주었어요. 다음 해 봄, 제비가 물어다 준 박씨를 심자 커다란 박이 열렸고, 박을 타자 금은보화가 쏟아져 나왔답니다.",
+      "욕심쟁이 놀부도 부자가 되려고 일부러 제비 다리를 다치게 했지만, 놀부가 탄 박에서는 도깨비가 나와 크게 혼이 났어요.",
+      "착한 마음으로 남을 도우면 복이 온다는 이야기랍니다."
+    ]
+  },
+  {
+    title: "☀️ 해님과 바람",
+    audio: "audio/story_1.mp3",
+    paras: [
+      "어느 날, 힘센 바람과 따뜻한 해님이 누가 더 센지 내기를 했어요. 지나가는 나그네의 외투를 먼저 벗기는 쪽이 이기는 것이었죠.",
+      "바람이 먼저 쌩쌩 차갑게 불었지만, 나그네는 추워서 외투를 더욱 꼭 여몄습니다.",
+      "다음으로 해님이 빙그레 웃으며 따뜻한 햇살을 비추자, 나그네는 금세 더워져서 스스로 외투를 벗었답니다.",
+      "화를 내며 몰아치는 것보다 따뜻한 말과 미소가 훨씬 큰 힘을 발휘해요."
+    ]
+  },
+  {
+    title: "⭐ 다은이와 별빛 요정",
+    audio: "audio/story_2.mp3",
+    paras: [
+      "초등학교 입학을 앞둔 다은이 방 창문에 어느 날 작은 별빛 요정이 찾아왔어요.",
+      "요정은 다은이의 가방에 반짝이는 용기 별을 달아 주며 말했답니다. \"다은아, 새로운 반야월초등학교에 가면 멋진 친구들도 많이 만나고 재미있는 공부도 하게 될 거야.\"",
+      "다은이는 씩씩하게 웃으며 대답했어요. \"응! 나는 한글도 알고 주판도 놓을 줄 아는 멋진 언니가 될 거야!\"",
+      "그날 밤 다은이는 포근한 꿈을 꾸며 푹 잤답니다."
+    ]
+  },
+  {
+    title: "🐢 토끼와 거북이",
+    audio: "audio/story_3.mp3",
+    paras: [
+      "달리기가 빠른 토끼가 느릿느릿 걷는 거북이를 보고 놀렸어요. 화가 난 거북이는 토끼에게 달리기 시합을 신청했습니다.",
+      "경주가 시작되자 토끼는 순식간에 저만치 앞서갔어요. 거북이가 한참 뒤에 있자 토끼는 그만 나무 그늘에서 낮잠을 자고 말았죠.",
+      "그동안 거북이는 쉬지 않고 한 걸음씩 꾸준히 걸어 결국 결승선에 먼저 도착했답니다.",
+      "조금 느리더라도 포기하지 않고 끝까지 해내는 마음이 가장 중요해요."
+    ]
+  }
+];
+
+let sIdx = 0, sMode = "listen", sAudioPlaying = false, sRewarded = {};
+const storyAudio = new Audio();
+
+function renderStoryUI() {
+  const listEl = document.getElementById("storyList");
+  listEl.innerHTML = STORIES.map((st, i) => `
+    <button class="pill-btn ${i === sIdx ? "active" : ""}" data-sidx="${i}" type="button">${st.title}</button>
+  `).join("");
+  listEl.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => {
+      sIdx = Number(b.dataset.sidx);
+      stopStoryAudio();
+      document.getElementById("sFeedback").textContent = "";
+      renderStoryUI();
+    });
+  });
+
+  const st = STORIES[sIdx];
+  document.getElementById("storyBookBox").innerHTML = st.paras.map(p => `<p>${p}</p>`).join("");
+  document.getElementById("storyAudioBar").style.display = sMode === "listen" ? "flex" : "none";
+}
+
+function stopStoryAudio() {
+  storyAudio.pause();
+  storyAudio.currentTime = 0;
+  sAudioPlaying = false;
+  document.getElementById("storyPlayBtn").textContent = "▶ 동화 들려주기";
+  document.getElementById("storyAudioStatus").textContent = "재생 버튼을 누르면 다정하게 읽어줘요!";
+}
+
+document.querySelectorAll("[data-smode]").forEach(b => {
+  b.addEventListener("click", () => {
+    sMode = b.dataset.smode;
+    document.querySelectorAll("[data-smode]").forEach(x => x.classList.toggle("active", x === b));
+    if (sMode === "read") stopStoryAudio();
+    renderStoryUI();
+  });
+});
+
+document.getElementById("storyFontBtn").addEventListener("click", () => {
+  const box = document.getElementById("storyBookBox");
+  const big = box.classList.toggle("large-font");
+  document.getElementById("storyFontBtn").textContent = big ? "글씨 보통" : "글씨 크게";
+});
+
+document.getElementById("storyPlayBtn").addEventListener("click", () => {
+  if (sAudioPlaying) {
+    stopStoryAudio();
+    return;
+  }
+  const st = STORIES[sIdx];
+  storyAudio.src = st.audio;
+  storyAudio.currentTime = 0;
+  storyAudio.play().then(() => {
+    sAudioPlaying = true;
+    document.getElementById("storyPlayBtn").textContent = "⏸ 멈추기";
+    document.getElementById("storyAudioStatus").textContent = "동화를 읽어주고 있어요...";
+  }).catch(() => {});
+});
+
+storyAudio.addEventListener("ended", () => {
+  stopStoryAudio();
+  if (!sRewarded[sIdx]) {
+    sRewarded[sIdx] = true;
+    addStar(2);
+    playChime(true);
+    document.getElementById("sFeedback").textContent = "동화 한 편 끝까지 들었어요! ⭐ +2";
+  }
+});
+
+document.getElementById("storyDoneBtn").addEventListener("click", () => {
+  if (!sRewarded[sIdx]) {
+    sRewarded[sIdx] = true;
+    addStar(2);
+    playChime(true);
+    document.getElementById("sFeedback").textContent = "우와, 동화 읽기 완료! ⭐ +2";
+  } else {
+    document.getElementById("sFeedback").textContent = "이미 ⭐을 받은 동화예요! 다른 동화도 읽어 볼까요?";
+  }
+});
+
+// ======================== 5. ENGLISH ========================
+const EN_DECK = [
+  { emoji: "🍎", en: "Apple", ko: "사과", audio: "audio/en_0.mp3" },
+  { emoji: "🍌", en: "Banana", ko: "바나나", audio: "audio/en_1.mp3" },
+  { emoji: "🐘", en: "Elephant", ko: "코끼리", audio: "audio/en_2.mp3" },
+  { emoji: "🌈", en: "Rainbow", ko: "무지개", audio: "audio/en_3.mp3" },
+  { emoji: "📚", en: "Library", ko: "도서관", audio: "audio/en_4.mp3" },
+  { emoji: "🍓", en: "Strawberry", ko: "딸기", audio: "audio/en_5.mp3" },
+  { emoji: "🦋", en: "Butterfly", ko: "나비", audio: "audio/en_6.mp3" },
+  { emoji: "🦕", en: "Dinosaur", ko: "공룡", audio: "audio/en_7.mp3" },
+  { emoji: "☂️", en: "Umbrella", ko: "우산", audio: "audio/en_8.mp3" },
+  { emoji: "🏥", en: "Hospital", ko: "병원", audio: "audio/en_9.mp3" },
+  { emoji: "🌅", en: "Tomorrow", ko: "내일", audio: "audio/en_10.mp3" },
+  { emoji: "🧭", en: "Adventure", ko: "모험", audio: "audio/en_11.mp3" }
+];
+
+const EN_SENTENCES = [
+  { emoji: "☀️", q: "'좋은 아침이에요!'는 영어로?", ans: "Good morning!", opts: ["Good morning!", "Good night!", "Thank you!", "I am sorry."] },
+  { emoji: "🌙", q: "'잘 자요!'는 영어로?", ans: "Good night!", opts: ["Good night!", "Good morning!", "Excuse me!", "Look at me!"] },
+  { emoji: "🙏", q: "'고맙습니다!'는 영어로?", ans: "Thank you!", opts: ["Thank you!", "See you!", "How are you?", "Excuse me!"] },
+  { emoji: "😊", q: "'만나서 반가워요!'는 영어로?", ans: "Nice to meet you.", opts: ["Nice to meet you.", "Happy birthday!", "I am hungry.", "Open the door."] },
+  { emoji: "🍎", q: "'나는 사과를 좋아해요'는?", ans: "I like apples.", opts: ["I like apples.", "I have a book.", "Open the door.", "It is raining."] },
+  { emoji: "👋", q: "'내일 또 만나요!'는?", ans: "See you tomorrow!", opts: ["See you tomorrow!", "What is your name?", "Happy birthday!", "Nice to meet you."] },
+  { emoji: "🎂", q: "'생일 축하해요!'는 영어로?", ans: "Happy birthday!", opts: ["Happy birthday!", "I am sorry.", "Thank you!", "Good job!"] },
+  { emoji: "📛", q: "'이름이 뭐예요?'는 영어로?", ans: "What is your name?", opts: ["What is your name?", "How old are you?", "Where is my bag?", "Who are you?"] },
+  { emoji: "💧", q: "'물 좀 주세요'는 영어로?", ans: "Water, please.", opts: ["Water, please.", "Stand up, please.", "Look outside.", "Let's go home."] },
+  { emoji: "🏫", q: "'학교에 가자!'는 영어로?", ans: "Let's go to school!", opts: ["Let's go to school!", "Go to sleep!", "Wash your hands!", "Close your eyes!"] },
+  { emoji: "👍", q: "'참 잘했어요!'는 영어로?", ans: "Good job!", opts: ["Good job!", "I am tired.", "Don't worry.", "See you later!"] },
+  { emoji: "🧼", q: "'손을 씻으세요'는 영어로?", ans: "Wash your hands.", opts: ["Wash your hands.", "Brush your teeth.", "Put on your shoes.", "Eat your lunch."] }
+];
+
+let eMode = "word", eCurrent = null, eSolved = false;
+
+function renderEnglishDeck() {
+  const deck = document.getElementById("eDeck");
+  deck.innerHTML = EN_DECK.map((w, idx) => `
+    <button class="deck-item" type="button" data-idx="${idx}">
+      <span class="em">${w.emoji}</span>
+      <span class="lb">${w.en}</span>
+    </button>
+  `).join("");
+  deck.querySelectorAll(".deck-item").forEach(b => {
+    b.addEventListener("click", () => {
+      const item = EN_DECK[Number(b.dataset.idx)];
+      playWordFile(item.audio, item.en, "en-US");
+    });
+  });
+}
+
+function nextEnglish() {
+  eSolved = false;
+  document.getElementById("eFeedback").textContent = "";
+  const grid = document.getElementById("eChoices");
+  const speakBtn = document.getElementById("eSpeakBtn");
+
+  if (eMode === "word") {
+    const item = pickFromBag("en_word", EN_DECK);
+    const distractors = shuffle(EN_DECK.filter(x => x.en !== item.en)).slice(0, 3).map(x => x.en);
+    const opts = shuffle([item.en, ...distractors]);
+    eCurrent = { audio: item.audio, text: item.en };
+    speakBtn.style.display = "inline-flex";
+    document.getElementById("eEmoji").textContent = item.emoji;
+    document.getElementById("eQuestion").textContent = `"${item.ko}"는 영어로 무엇일까요?`;
+    document.getElementById("eHint").textContent = "영어 발음 듣기를 눌러 소리로도 들어 보세요!";
+    renderChoices(grid, opts, item.en, (ok) => {
+      if (ok && !eSolved) { eSolved = true; addStar(1); document.getElementById("eFeedback").textContent = `Great! ${item.en} ⭐ +1`; playWordFile(item.audio, item.en, "en-US"); }
+      else if (!ok) document.getElementById("eFeedback").textContent = "조금만 더 생각해 볼까요?";
+    });
+  } else {
+    const item = pickFromBag("en_sent", EN_SENTENCES);
+    eCurrent = { audio: null, text: item.ans };
+    speakBtn.style.display = "none";
+    document.getElementById("eEmoji").textContent = item.emoji;
+    document.getElementById("eQuestion").textContent = item.q;
+    document.getElementById("eHint").textContent = "알맞은 영어 문장을 골라 보세요!";
+    renderChoices(grid, shuffle(item.opts), item.ans, (ok) => {
+      if (ok && !eSolved) { eSolved = true; addStar(1); document.getElementById("eFeedback").textContent = "Awesome! ⭐ +1"; }
+      else if (!ok) document.getElementById("eFeedback").textContent = "다시 한 번 읽어 볼까요?";
+    });
+  }
+}
+
+document.querySelectorAll("[data-emode]").forEach(b => {
+  b.addEventListener("click", () => {
+    eMode = b.dataset.emode;
+    document.querySelectorAll("[data-emode]").forEach(x => x.classList.toggle("active", x === b));
+    nextEnglish();
+  });
+});
+document.getElementById("eNextBtn").addEventListener("click", nextEnglish);
+document.getElementById("eSpeakBtn").addEventListener("click", () => eCurrent && playWordFile(eCurrent.audio, eCurrent.text, "en-US"));
+
+// ======================== 6. ROOM DECORATING & STAR SHOP ========================
+const SHOP_ITEMS = [
+  {
+    id: "fairy_heart", name: "하트 요정핑", price: 3, size: 78, isChar: true,
+    lines: ["다은아 안녕? 💖", "오늘도 반짝반짝!", "우리 같이 놀자~", "주판 진짜 잘한다!"],
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="28" fill="#FFD1E6"/><path d="M25 32 Q50 10 75 32 Q68 48 50 44 Q32 48 25 32Z" fill="#FF5FA2"/><circle cx="40" cy="54" r="4" fill="#2D1B2E"/><circle cx="60" cy="54" r="4" fill="#2D1B2E"/><circle cx="34" cy="60" r="4" fill="#FF8AB8" opacity="0.7"/><circle cx="66" cy="60" r="4" fill="#FF8AB8" opacity="0.7"/><path d="M45 62 Q50 67 55 62" stroke="#2D1B2E" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M50 12 L54 20 L62 20 L56 25 L58 32 L50 28 L42 32 L44 25 L38 20 L46 20 Z" fill="#FFE066"/><ellipse cx="18" cy="56" rx="10" ry="6" fill="#FFF0F7" opacity="0.85"/><ellipse cx="82" cy="56" rx="10" ry="6" fill="#FFF0F7" opacity="0.85"/></svg>`
+  },
+  {
+    id: "fairy_star", name: "반짝 요정핑", price: 4, size: 78, isChar: true,
+    lines: ["다은아 안녕! ⭐", "별 모으기 최고!", "반야월초 파이팅🏫", "반짝반짝 빛나자!"],
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="28" fill="#FFF2B2"/><path d="M24 34 Q50 8 76 34 Q68 50 50 45 Q32 50 24 34Z" fill="#FFB703"/><circle cx="40" cy="55" r="4" fill="#2B2118"/><circle cx="60" cy="55" r="4" fill="#2B2118"/><path d="M45 63 Q50 68 55 63" stroke="#2B2118" stroke-width="2.5" fill="none" stroke-linecap="round"/><polygon points="50,8 55,18 66,19 58,27 60,37 50,32 40,37 42,27 34,19 45,18" fill="#8ECAE6"/><ellipse cx="18" cy="55" rx="9" ry="6" fill="#E0F7FF" opacity="0.9"/><ellipse cx="82" cy="55" rx="9" ry="6" fill="#E0F7FF" opacity="0.9"/></svg>`
+  },
+  {
+    id: "fairy_ribbon", name: "리본 요정핑", price: 4, size: 78, isChar: true,
+    lines: ["다은아 반가워🎀", "방 너무 예쁘다!", "한자도 짱이야!", "예쁜 리본 선물~"],
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="27" fill="#E8DAFF"/><path d="M25 36 Q50 14 75 36 Q66 48 50 44 Q34 48 25 36Z" fill="#9D4EDD"/><path d="M32 22 L48 30 L32 38 Z M68 22 L52 30 L68 38 Z" fill="#FF6B9E"/><circle cx="50" cy="30" r="5" fill="#FF3D7F"/><circle cx="40" cy="56" r="4" fill="#24153B"/><circle cx="60" cy="56" r="4" fill="#24153B"/><path d="M45 64 Q50 68 55 64" stroke="#24153B" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "fairy_cloud", name: "구름 요정핑", price: 4, size: 78, isChar: true,
+    lines: ["몽실몽실 안녕☁️", "잘 때는 ASMR🌙", "포근한 기분이야!", "다은이 사랑해~"],
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="27" fill="#E0F7FF"/><path d="M22 38 Q35 14 50 26 Q65 14 78 38 Q65 46 50 43 Q35 46 22 38Z" fill="#72EFDD"/><circle cx="40" cy="55" r="4" fill="#183A4A"/><circle cx="60" cy="55" r="4" fill="#183A4A"/><path d="M45 63 Q50 67 55 63" stroke="#183A4A" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "mon_spark", name: "찌릿 전기쥐", price: 3, size: 78, isChar: true,
+    lines: ["다은아 안녕! ⚡", "찌릿찌릿 파이팅!", "구구단 천재다!", "달리기 시합할래?"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M26 38 L16 12 L38 28 Z" fill="#FFD60A"/><path d="M74 38 L84 12 L62 28 Z" fill="#FFD60A"/><path d="M16 12 L24 18 L20 23 Z" fill="#222"/><path d="M84 12 L76 18 L80 23 Z" fill="#222"/><ellipse cx="50" cy="58" rx="30" ry="27" fill="#FFD60A"/><circle cx="38" cy="53" r="4.5" fill="#222"/><circle cx="62" cy="53" r="4.5" fill="#222"/><circle cx="30" cy="61" r="6" fill="#FF4D4D"/><circle cx="70" cy="61" r="6" fill="#FF4D4D"/><path d="M45 61 Q50 66 55 61" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "mon_flame", name: "아기 불꽃룡", price: 5, size: 80, isChar: true,
+    lines: ["다은아 안녕🔥", "용기 뿜뿜!", "어려운 문제도 쓱싹!", "으라차차~"],
+    svg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="58" rx="28" ry="27" fill="#FF7B3D"/><ellipse cx="50" cy="68" rx="18" ry="15" fill="#FFE5B4"/><circle cx="39" cy="51" r="4.5" fill="#222"/><circle cx="61" cy="51" r="4.5" fill="#222"/><path d="M44 60 Q50 66 56 60" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M76 68 Q92 58 86 40 Q80 48 76 56" stroke="#FF7B3D" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M86 24 Q94 34 86 43 Q78 34 86 24Z" fill="#FFD166"/></svg>`
+  },
+  {
+    id: "mon_leaf", name: "새싹 거북이", price: 4, size: 78, isChar: true,
+    lines: ["안녕 다은아🌱", "천천히 생각하자!", "초록잎 기분 좋아~", "오늘 물 마셨어?"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M50 18 Q62 8 64 22 Q54 26 50 18Z" fill="#52B788"/><path d="M50 18 Q38 8 36 22 Q46 26 50 18Z" fill="#40916C"/><ellipse cx="50" cy="58" rx="29" ry="26" fill="#74C69D"/><circle cx="39" cy="54" r="4.5" fill="#1B4332"/><circle cx="61" cy="54" r="4.5" fill="#1B4332"/><path d="M44 63 Q50 68 56 63" stroke="#1B4332" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "mon_water", name: "물방울 개굴", price: 4, size: 78, isChar: true,
+    lines: ["개굴개굴 안녕💧", "시원한 하루!", "영어 발음 멋져!", "첨벙첨벙 신난다~"],
+    svg: `<svg viewBox="0 0 100 100"><circle cx="34" cy="36" r="11" fill="#48CAE4"/><circle cx="66" cy="36" r="11" fill="#48CAE4"/><circle cx="34" cy="36" r="5" fill="#222"/><circle cx="66" cy="36" r="5" fill="#222"/><ellipse cx="50" cy="60" rx="30" ry="24" fill="#48CAE4"/><ellipse cx="50" cy="66" rx="20" ry="14" fill="#CAF0F8"/><path d="M42 62 Q50 69 58 62" stroke="#023E8A" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "furn_bed", name: "구름 침대", price: 5, size: 118, isChar: false,
+    svg: `<svg viewBox="0 0 120 90"><rect x="10" y="38" width="100" height="36" rx="14" fill="#FFB5D8"/><rect x="14" y="28" width="32" height="22" rx="10" fill="#FFFFFF"/><rect x="10" y="54" width="100" height="22" rx="10" fill="#FF75B5"/><circle cx="20" cy="78" r="5" fill="#A05A3C"/><circle cx="100" cy="78" r="5" fill="#A05A3C"/></svg>`
+  },
+  {
+    id: "furn_sofa", name: "고양이 소파", price: 5, size: 112, isChar: false,
+    svg: `<svg viewBox="0 0 120 90"><path d="M22 36 L30 16 L44 32 Z M98 36 L90 16 L76 32 Z" fill="#FDE68A"/><rect x="16" y="32" width="88" height="40" rx="18" fill="#FCD34D"/><rect x="26" y="48" width="68" height="22" rx="10" fill="#F59E0B"/><circle cx="26" cy="76" r="5" fill="#78350F"/><circle cx="94" cy="76" r="5" fill="#78350F"/></svg>`
+  },
+  {
+    id: "furn_piano", name: "미니 피아노", price: 6, size: 105, isChar: false,
+    svg: `<svg viewBox="0 0 120 100"><rect x="16" y="24" width="88" height="58" rx="10" fill="#FF8AB8"/><rect x="22" y="48" width="76" height="20" rx="4" fill="#FFFFFF"/><rect x="30" y="48" width="8" height="12" fill="#2D1B2E"/><rect x="44" y="48" width="8" height="12" fill="#2D1B2E"/><rect x="64" y="48" width="8" height="12" fill="#2D1B2E"/><rect x="78" y="48" width="8" height="12" fill="#2D1B2E"/><rect x="24" y="82" width="10" height="10" fill="#A05A3C"/><rect x="86" y="82" width="10" height="10" fill="#A05A3C"/></svg>`
+  },
+  {
+    id: "furn_shelf", name: "2단 책장", price: 3, size: 96, isChar: false,
+    svg: `<svg viewBox="0 0 100 110"><rect x="16" y="14" width="68" height="82" rx="8" fill="#D4A373"/><rect x="22" y="22" width="56" height="30" rx="4" fill="#FAEDCD"/><rect x="22" y="58" width="56" height="30" rx="4" fill="#FAEDCD"/><rect x="26" y="28" width="10" height="24" fill="#E76F51"/><rect x="38" y="30" width="10" height="22" fill="#2A9D8F"/><rect x="50" y="26" width="10" height="26" fill="#E9C46A"/><rect x="30" y="64" width="12" height="24" fill="#8ECAE6"/><rect x="45" y="66" width="12" height="22" fill="#FFB5D8"/></svg>`
+  },
+  {
+    id: "furn_cake", name: "딸기 케이크", price: 2, size: 68, isChar: false,
+    svg: `<svg viewBox="0 0 90 90"><ellipse cx="45" cy="72" rx="34" ry="8" fill="#E5E7EB"/><rect x="20" y="42" width="50" height="28" rx="8" fill="#FFE5EC"/><path d="M20 46 Q32 56 45 46 Q58 56 70 46 L70 40 L20 40 Z" fill="#FF8FAB"/><circle cx="45" cy="30" r="8" fill="#EF233C"/><path d="M43 20 L47 20 L45 24 Z" fill="#52B788"/></svg>`
+  },
+  {
+    id: "furn_lamp", name: "별빛 스탠드", price: 2, size: 74, isChar: false,
+    svg: `<svg viewBox="0 0 80 100"><polygon points="40,14 66,46 14,46" fill="#FFE066"/><rect x="37" y="46" width="6" height="34" fill="#9C6644"/><ellipse cx="40" cy="82" rx="18" ry="6" fill="#7F5539"/></svg>`
+  },
+  {
+    id: "furn_plant", name: "분홍 꽃화분", price: 2, size: 70, isChar: false,
+    svg: `<svg viewBox="0 0 80 100"><polygon points="24,56 56,56 50,86 30,86" fill="#E07A5F"/><path d="M40 56 L40 32" stroke="#52B788" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="24" r="10" fill="#FF85A1"/><circle cx="40" cy="24" r="4" fill="#FFE066"/><ellipse cx="28" cy="44" rx="10" ry="5" fill="#74C69D" transform="rotate(-25 28 44)"/><ellipse cx="52" cy="44" rx="10" ry="5" fill="#74C69D" transform="rotate(25 52 44)"/></svg>`
+  },
+  {
+    id: "furn_rug", name: "무지개 러그", price: 3, size: 120, isChar: false,
+    svg: `<svg viewBox="0 0 140 70"><ellipse cx="70" cy="35" rx="64" ry="26" fill="#FFADAD"/><ellipse cx="70" cy="35" rx="50" ry="20" fill="#FFD6A5"/><ellipse cx="70" cy="35" rx="36" ry="14" fill="#CAFFBF"/><ellipse cx="70" cy="35" rx="20" ry="8" fill="#9BF6FF"/></svg>`
+  }
+];
+
+const ROOM_BGS = [
+  { id: "sunny", name: "햇살 방", price: 0, cls: "bg-sunny" },
+  { id: "cloud", name: "구름 성", price: 6, cls: "bg-cloud" },
+  { id: "star", name: "별빛 숲", price: 10, cls: "bg-star" },
+  { id: "ocean", name: "바다 왕국", price: 10, cls: "bg-ocean" }
+];
+
+let ownedIds = ["fairy_heart", "furn_lamp"];
+let ownedBgs = ["sunny"];
+let currentBg = "sunny";
+let placedItems = [
+  { id: "fairy_heart", x: 36, y: 64, scale: 1, flip: false },
+  { id: "furn_lamp", x: 76, y: 58, scale: 1, flip: false }
+];
+let roamOn = true;
+let activeShopPick = "fairy_heart";
+let selectedPlacedIdx = -1;
+
+// Hydrate from localStorage first, then server DB (window.initialData) if available
+try {
+  const o = JSON.parse(localStorage.getItem("daeun_room_owned") || "null");
+  if (Array.isArray(o)) ownedIds = o;
+  const ob = JSON.parse(localStorage.getItem("daeun_room_bgs") || "null");
+  if (Array.isArray(ob)) ownedBgs = ob;
+  currentBg = localStorage.getItem("daeun_room_bg") || "sunny";
+  const p = JSON.parse(localStorage.getItem("daeun_room_placed") || "null");
+  if (Array.isArray(p)) placedItems = p;
+} catch (e) {}
+
+if (window.initialData && window.initialData.state) {
+  const s = window.initialData.state;
+  if (typeof s.stars === "number" && s.stars >= stars) stars = s.stars;
+  if (Array.isArray(s.ownedIds) && s.ownedIds.length) ownedIds = s.ownedIds;
+  if (Array.isArray(s.ownedBgs) && s.ownedBgs.length) ownedBgs = s.ownedBgs;
+  if (s.currentBg) currentBg = s.currentBg;
+  if (Array.isArray(s.placedItems)) placedItems = s.placedItems;
+  if (typeof s.roamOn === "boolean") roamOn = s.roamOn;
+  saveStars(true);
+}
+
+function saveRoomState() {
+  try {
+    localStorage.setItem("daeun_room_owned", JSON.stringify(ownedIds));
+    localStorage.setItem("daeun_room_bgs", JSON.stringify(ownedBgs));
+    localStorage.setItem("daeun_room_bg", currentBg);
+    localStorage.setItem("daeun_room_placed", JSON.stringify(placedItems));
+  } catch (e) {}
+  queueDbSave();
+}
+
+function showSpeechBubble(el, item) {
+  if (!item || !item.lines || !item.lines.length) return;
+  el.querySelectorAll(".speech-bubble").forEach(b => b.remove());
+  const msg = item.lines[Math.floor(Math.random() * item.lines.length)];
+  const b = document.createElement("div");
+  b.className = "speech-bubble";
+  b.textContent = msg;
+  el.appendChild(b);
+  setTimeout(() => { if (b.parentNode) b.remove(); }, 3200);
+}
+
+function renderRoomBgs() {
+  const box = document.getElementById("bgButtons");
+  box.innerHTML = ROOM_BGS.map(bg => {
+    const owned = ownedBgs.includes(bg.id);
+    const active = currentBg === bg.id;
+    return `<button class="pill-btn ${active ? "active" : ""}" data-bg="${bg.id}" type="button">
+      ${bg.name}${owned ? "" : ` (${bg.price}⭐)`}
+    </button>`;
+  }).join("");
+  box.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => {
+      const bg = ROOM_BGS.find(x => x.id === b.dataset.bg);
+      if (!ownedBgs.includes(bg.id)) {
+        if (stars < bg.price) {
+          document.getElementById("roomGuide").textContent = `별이 ${bg.price - stars}개 더 필요해요! 퀴즈를 풀어 보세요 ⭐`;
+          playChime(false); return;
+        }
+        stars -= bg.price; saveStars();
+        ownedBgs.push(bg.id);
+        playChime(true);
+      }
+      currentBg = bg.id;
+      saveRoomState();
+      renderRoomBgs();
+      renderRoomStage();
+    });
+  });
+}
+
+function renderShop() {
+  const grid = document.getElementById("shopGrid");
+  grid.innerHTML = SHOP_ITEMS.map(item => {
+    const owned = ownedIds.includes(item.id);
+    const picked = activeShopPick === item.id;
+    return `
+      <button class="shop-card ${owned ? "owned" : ""} ${picked ? "picked" : ""}" data-id="${item.id}" type="button">
+        <div class="shop-thumb">${item.svg}</div>
+        <div class="shop-name">${item.name}</div>
+        <div class="shop-price">${owned ? (picked ? "놓기 선택됨" : "보유 중") : `⭐ ${item.price}`}</div>
+      </button>
+    `;
+  }).join("");
+
+  grid.querySelectorAll(".shop-card").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const item = SHOP_ITEMS.find(x => x.id === btn.dataset.id);
+      if (!ownedIds.includes(item.id)) {
+        if (stars < item.price) {
+          document.getElementById("roomGuide").textContent = `별이 ${item.price - stars}개 모자라요! 문제 풀고 별을 모아 봐요 ⭐`;
+          playChime(false); return;
+        }
+        stars -= item.price; saveStars();
+        ownedIds.push(item.id);
+        playChime(true);
+        document.getElementById("roomGuide").textContent = `${item.name}을 샀어요! 방 안을 톡 눌러 놓아 보세요!`;
+      } else {
+        document.getElementById("roomGuide").textContent = `${item.name} 선택! 방 안의 원하는 곳을 톡 눌러 놓아 보세요!`;
+      }
+      activeShopPick = item.id;
+      saveRoomState();
+      renderShop();
+    });
+  });
+}
+
+function renderRoomStage() {
+  const stage = document.getElementById("roomStage");
+  const bgObj = ROOM_BGS.find(x => x.id === currentBg) || ROOM_BGS[0];
+  stage.className = `room-stage ${bgObj.cls}`;
+  stage.querySelectorAll(".placed-item").forEach(el => el.remove());
+
+  const roamBtn = document.getElementById("roomRoamBtn");
+  roamBtn.classList.toggle("active", roamOn);
+  roamBtn.textContent = roamOn ? "🚶 산책 ON" : "🛑 산책 OFF";
+
+  placedItems.forEach((p, idx) => {
+    const item = SHOP_ITEMS.find(x => x.id === p.id);
+    if (!item) return;
+    const el = document.createElement("div");
+    el.className = "placed-item" + (item.isChar ? " is-char" : "") + (p.flip ? " flipped" : "") + (idx === selectedPlacedIdx ? " selected" : "");
+    el.dataset.idx = String(idx);
+    const w = (item.size || 78) * (p.scale || 1);
+    el.style.width = w + "px";
+    el.style.height = w + "px";
+    el.style.left = p.x + "%";
+    el.style.top = p.y + "%";
+    el.style.zIndex = String(10 + idx);
+    el.innerHTML = `<div class="item-art">${item.svg}</div>`;
+
+    let dragging = false, moved = false;
+    el.addEventListener("pointerdown", (ev) => {
+      ev.stopPropagation();
+      selectedPlacedIdx = idx;
+      dragging = true; moved = false;
+      el.classList.add("dragging");
+      el.setPointerCapture(ev.pointerId);
+      stage.querySelectorAll(".placed-item").forEach((n, ni) => n.classList.toggle("selected", ni === idx));
+    });
+    el.addEventListener("pointermove", (ev) => {
+      if (!dragging) return;
+      moved = true;
+      const rect = stage.getBoundingClientRect();
+      const nx = Math.max(8, Math.min(92, ((ev.clientX - rect.left) / rect.width) * 100));
+      const ny = Math.max(12, Math.min(90, ((ev.clientY - rect.top) / rect.height) * 100));
+      placedItems[idx].x = Math.round(nx * 10) / 10;
+      placedItems[idx].y = Math.round(ny * 10) / 10;
+      el.style.left = placedItems[idx].x + "%";
+      el.style.top = placedItems[idx].y + "%";
+    });
+    el.addEventListener("pointerup", () => {
+      if (!dragging) return;
+      dragging = false;
+      el.classList.remove("dragging");
+      if (!moved && item.isChar) showSpeechBubble(el, item);
+      saveRoomState();
+    });
+    stage.appendChild(el);
+  });
+}
+
+// Auto-roaming & spontaneous speech bubbles!
+setInterval(() => {
+  const stage = document.getElementById("roomStage");
+  if (!document.getElementById("panel-room").classList.contains("active")) return;
+  const charEls = [...stage.querySelectorAll(".placed-item.is-char")];
+  if (!charEls.length) return;
+
+  // Random speech bubble
+  const talkEl = charEls[Math.floor(Math.random() * charEls.length)];
+  const talkIdx = Number(talkEl.dataset.idx);
+  const talkItem = placedItems[talkIdx] && SHOP_ITEMS.find(x => x.id === placedItems[talkIdx].id);
+  if (talkItem) showSpeechBubble(talkEl, talkItem);
+
+  // Random walk when roamOn
+  if (roamOn) {
+    const walkEl = charEls[Math.floor(Math.random() * charEls.length)];
+    if (!walkEl.classList.contains("dragging")) {
+      const wi = Number(walkEl.dataset.idx);
+      const cur = placedItems[wi];
+      if (cur) {
+        const dx = (Math.random() - 0.5) * 24;
+        const dy = (Math.random() - 0.5) * 14;
+        const nx = Math.max(10, Math.min(90, cur.x + dx));
+        const ny = Math.max(46, Math.min(86, cur.y + dy));
+        cur.flip = dx < -1 ? true : dx > 1 ? false : cur.flip;
+        cur.x = Math.round(nx * 10) / 10;
+        cur.y = Math.round(ny * 10) / 10;
+        walkEl.classList.toggle("flipped", !!cur.flip);
+        walkEl.style.left = cur.x + "%";
+        walkEl.style.top = cur.y + "%";
+        saveRoomState();
+      }
+    }
+  }
+}, 3200);
+
+document.getElementById("roomStage").addEventListener("click", (ev) => {
+  if (ev.target.closest(".placed-item")) return;
+  if (!activeShopPick || !ownedIds.includes(activeShopPick)) return;
+  const stage = document.getElementById("roomStage");
+  const rect = stage.getBoundingClientRect();
+  const x = Math.round(((ev.clientX - rect.left) / rect.width) * 1000) / 10;
+  const y = Math.round(((ev.clientY - rect.top) / rect.height) * 1000) / 10;
+  placedItems.push({ id: activeShopPick, x, y, scale: 1, flip: false });
+  selectedPlacedIdx = placedItems.length - 1;
+  playBeadClick();
+  saveRoomState();
+  renderRoomStage();
+});
+
+document.getElementById("roomRoamBtn").addEventListener("click", () => {
+  roamOn = !roamOn;
+  saveRoomState();
+  renderRoomStage();
+});
+document.getElementById("roomFlipBtn").addEventListener("click", () => {
+  if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
+  placedItems[selectedPlacedIdx].flip = !placedItems[selectedPlacedIdx].flip;
+  saveRoomState(); renderRoomStage();
+});
+document.getElementById("roomFrontBtn").addEventListener("click", () => {
+  if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
+  const picked = placedItems.splice(selectedPlacedIdx, 1)[0];
+  placedItems.push(picked);
+  selectedPlacedIdx = placedItems.length - 1;
+  saveRoomState(); renderRoomStage();
+});
+document.getElementById("roomBiggerBtn").addEventListener("click", () => {
+  if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
+  placedItems[selectedPlacedIdx].scale = Math.min(1.7, (placedItems[selectedPlacedIdx].scale || 1) + 0.15);
+  saveRoomState(); renderRoomStage();
+});
+document.getElementById("roomSmallerBtn").addEventListener("click", () => {
+  if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
+  placedItems[selectedPlacedIdx].scale = Math.max(0.6, (placedItems[selectedPlacedIdx].scale || 1) - 0.15);
+  saveRoomState(); renderRoomStage();
+});
+document.getElementById("roomDupBtn").addEventListener("click", () => {
+  if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
+  const src = placedItems[selectedPlacedIdx];
+  placedItems.push({ id: src.id, x: Math.min(88, src.x + 8), y: Math.min(86, src.y + 6), scale: src.scale || 1, flip: !!src.flip });
+  selectedPlacedIdx = placedItems.length - 1;
+  playBeadClick();
+  saveRoomState(); renderRoomStage();
+});
+document.getElementById("roomRemoveBtn").addEventListener("click", () => {
+  if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
+  placedItems.splice(selectedPlacedIdx, 1);
+  selectedPlacedIdx = -1;
+  saveRoomState(); renderRoomStage();
+});
+document.getElementById("roomClearBtn").addEventListener("click", () => {
+  placedItems = [];
+  selectedPlacedIdx = -1;
+  saveRoomState(); renderRoomStage();
+});
+
+// ======================== 7. SLEEP ASMR ========================
+const audioEl = document.getElementById("audioPlayer");
+let currentTrack = "lullaby", isPlaying = false, timerMinutes = 30, remainingSec = 0, timerInterval = null;
+let noiseCtx = null, noiseGain = null, noiseNode = null;
+
+function startPinkNoise() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  stopPinkNoise();
+  noiseCtx = new AC();
+  const bufferSize = noiseCtx.sampleRate * 3;
+  const buffer = noiseCtx.createBuffer(1, bufferSize, noiseCtx.sampleRate);
+  const output = buffer.getChannelData(0);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for (let i = 0; i < bufferSize; i++) {
+    const white = Math.random() * 2 - 1;
+    b0 = 0.99886*b0 + white*0.0555179;
+    b1 = 0.99332*b1 + white*0.0750759;
+    b2 = 0.96900*b2 + white*0.1538520;
+    b3 = 0.86650*b3 + white*0.3104856;
+    b4 = 0.55000*b4 + white*0.5329522;
+    b5 = -0.7616*b5 - white*0.0168980;
+    output[i] = (b0+b1+b2+b3+b4+b5+b6 + white*0.5362) * 0.04;
+    b6 = white * 0.115926;
+  }
+  noiseNode = noiseCtx.createBufferSource();
+  noiseNode.buffer = buffer; noiseNode.loop = true;
+  noiseGain = noiseCtx.createGain();
+  noiseGain.gain.value = Number(document.getElementById("volRange").value) / 100;
+  noiseNode.connect(noiseGain); noiseGain.connect(noiseCtx.destination);
+  noiseNode.start(0);
+}
+function stopPinkNoise() {
+  if (noiseNode) { try { noiseNode.stop(); } catch (e) {} noiseNode = null; }
+  if (noiseCtx) { try { noiseCtx.close(); } catch (e) {} noiseCtx = null; }
+}
+function applyVolume() {
+  const v = Number(document.getElementById("volRange").value) / 100;
+  audioEl.volume = v;
+  if (noiseGain) noiseGain.gain.value = v;
+}
+function startSleepPlayback() {
+  applyVolume();
+  if (currentTrack === "pink") {
+    audioEl.pause(); startPinkNoise();
+  } else {
+    stopPinkNoise();
+    audioEl.src = currentTrack === "lullaby" ? "lullaby.mp3" : "asmr-rain.mp3";
+    audioEl.play().catch(() => {});
+  }
+  isPlaying = true;
+  document.getElementById("sleepPlayBtn").textContent = "⏸ 일시정지";
+  startTimer();
+}
+function stopSleepPlayback() {
+  audioEl.pause(); stopPinkNoise();
+  isPlaying = false;
+  document.getElementById("sleepPlayBtn").textContent = "▶ 재생하기";
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  document.getElementById("timerDisplay").textContent = "대기 중";
+}
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  if (timerMinutes <= 0) { document.getElementById("timerDisplay").textContent = "계속 재생"; return; }
+  remainingSec = timerMinutes * 60;
+  updateTimerLabel();
+  timerInterval = setInterval(() => {
+    remainingSec -= 1;
+    if (remainingSec <= 10 && remainingSec > 0) {
+      const fade = remainingSec / 10;
+      const base = Number(document.getElementById("volRange").value) / 100;
+      audioEl.volume = base * fade;
+      if (noiseGain) noiseGain.gain.value = base * fade;
+    }
+    if (remainingSec <= 0) { stopSleepPlayback(); return; }
+    updateTimerLabel();
+  }, 1000);
+}
+function updateTimerLabel() {
+  const m = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+  const s = String(remainingSec % 60).padStart(2, "0");
+  document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+}
+
+document.querySelectorAll("#trackList .track-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentTrack = btn.dataset.track;
+    document.querySelectorAll("#trackList .track-btn").forEach(b => {
+      const on = b === btn;
+      b.classList.toggle("active", on);
+      b.querySelector(".track-badge").textContent = on ? "선택됨" : "";
+    });
+    if (isPlaying) startSleepPlayback();
+  });
+});
+document.getElementById("sleepPlayBtn").addEventListener("click", () => isPlaying ? stopSleepPlayback() : startSleepPlayback());
+document.getElementById("volRange").addEventListener("input", applyVolume);
+document.querySelectorAll("#timerRow .pill-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    timerMinutes = Number(btn.dataset.min);
+    document.querySelectorAll("#timerRow .pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+    if (isPlaying) startTimer();
+  });
+});
+document.getElementById("dimToggleBtn").addEventListener("click", () => {
+  const on = document.body.classList.toggle("dimmed-screen");
+  document.getElementById("dimToggleBtn").textContent = on ? "☀️ 화면 밝게" : "🕯️ 화면 어둡게";
+});
+
+// ======================== INIT ========================
+renderHangulDeck();
+renderHanjaDeck();
+renderEnglishDeck();
+buildAbacus();
+nextHangul();
+nextMath();
+nextHanja();
+nextClock();
+renderStoryUI();
+nextEnglish();
+renderRoomBgs();
+renderShop();
+renderRoomStage();
+
+if (fsDb) {
+  fsDb.collection("daeun_playground").doc("main").get().then((doc) => {
+    if (!doc.exists) return;
+    const s = doc.data() || {};
+    if (typeof s.stars === "number") stars = s.stars;
+    if (Array.isArray(s.ownedIds) && s.ownedIds.length) ownedIds = s.ownedIds;
+    if (Array.isArray(s.ownedBgs) && s.ownedBgs.length) ownedBgs = s.ownedBgs;
+    if (s.currentBg) currentBg = s.currentBg;
+    if (Array.isArray(s.placedItems)) placedItems = s.placedItems;
+    if (typeof s.roamOn === "boolean") roamOn = s.roamOn;
+    saveStars(true);
+    try {
+      localStorage.setItem("daeun_room_owned", JSON.stringify(ownedIds));
+      localStorage.setItem("daeun_room_bgs", JSON.stringify(ownedBgs));
+      localStorage.setItem("daeun_room_bg", currentBg);
+      localStorage.setItem("daeun_room_placed", JSON.stringify(placedItems));
+    } catch (e) {}
+    renderRoomBgs();
+    renderShop();
+    renderRoomStage();
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>
