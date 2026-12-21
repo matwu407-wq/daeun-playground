@@ -1067,21 +1067,21 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
     </div>
   </section>
 
-  <!-- 11. GAME -->
+  <!-- 11. GAME (100% 공부용 게임 3종) -->
   <section class="panel" id="panel-game">
     <div class="card">
       <div class="game-subtabs">
-        <button class="pill-btn active" data-gmode="memory">🃏 같은 그림 짝꿍</button>
+        <button class="pill-btn active" data-gmode="memory">📚 한자·영어 짝꿍 찾기</button>
         <button class="pill-btn" data-gmode="balloon">🎈 정답 풍선 팡팡</button>
-        <button class="pill-btn" data-gmode="catpop">🐾 쏙쏙 고양이 터치</button>
+        <button class="pill-btn" data-gmode="catpop">⚡ 스피드 정답 쏙쏙</button>
       </div>
 
       <div id="game-memory">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-          <div style="font-size:15px;font-weight:700;">카드를 두 장씩 뒤집어 똑같은 짝꿍 6쌍을 찾아보세요! (클리어 시 ⭐ +1)</div>
+          <div style="font-size:15px;font-weight:700;">영어·한자 카드와 알맞은 뜻 짝꿍 6쌍을 맞춰보세요! (클리어 시 ⭐ +1)</div>
           <div style="display:flex;align-items:center;gap:10px;">
             <span id="memMoves" style="font-weight:700;color:var(--muted);">시도 0번</span>
-            <button class="btn btn-primary" id="memResetBtn" type="button">🔄 새 게임</button>
+            <button class="btn btn-primary" id="memResetBtn" type="button">🔄 새 문제</button>
           </div>
         </div>
         <div class="game-memory-grid" id="memGrid"></div>
@@ -1102,7 +1102,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
 
       <div id="game-catpop" style="display:none;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-          <div style="font-size:14.5px;font-weight:700;">🐱(+1점) 👑(+2점)만 톡톡! 💤구름(-1점)은 피하세요 · 25초 안에 12점 이상 ⭐ +1!</div>
+          <div style="font-family:'Jua','Pretendard',sans-serif;font-size:20px;color:#B45309;" id="spdQuestion">시작을 누르면 문제가 나와요!</div>
           <div style="display:flex;align-items:center;gap:10px;">
             <span id="catScore" style="font-weight:800;color:#E05A8E;">점수 0</span>
             <span id="catTime" style="font-weight:800;color:#0284C7;">25초</span>
@@ -1251,6 +1251,19 @@ document.querySelectorAll(".nav-btn").forEach(btn => {
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
     document.body.classList.toggle("sleep-mode", tab === "sleep");
     document.getElementById("brandBadge").textContent = tab === "sleep" ? "🌙" : "🐣";
+    if (tab === "hangul" && typeof nextHangul === "function") nextHangul();
+    else if (tab === "dictation" && typeof DICTATION_LIST !== "undefined") {
+      dictIdx = Math.floor(Math.random() * DICTATION_LIST.length);
+      renderDictation();
+      setTimeout(resizeDictCanvas, 60);
+    }
+    else if (tab === "math" && typeof nextMath === "function") nextMath();
+    else if (tab === "hanja" && typeof nextHanja === "function") nextHanja();
+    else if (tab === "english" && typeof nextEnglish === "function") nextEnglish();
+    else if (tab === "game" && typeof initMemoryGame === "function") {
+      initMemoryGame();
+      makeBalloonRound();
+    }
   });
 });
 
@@ -3033,7 +3046,7 @@ const DICTATION_LIST = [
   { text: "오늘도 즐거운 하루예요", audio: "audio/dict_14.mp3" },
   { text: "내일은 더 잘할 거예요", audio: "audio/dict_15.mp3" }
 ];
-let dictIdx = 0;
+let dictIdx = Math.floor(Math.random() * DICTATION_LIST.length);
 let dictHintOn = false;
 let dictDone = {};
 const dictAudio = new Audio();
@@ -3224,40 +3237,67 @@ if (fsDb) {
   }).catch(() => {});
 }
 
-// ======================== GAME MODE (3 MINI GAMES) ========================
-const MEM_POOL = ["🐱","🐶","🐰","🦊","🍓","🌟","🦄","🧸","🍎","🐸","🦋","🎀"];
+// ======================== GAME MODE (3 STUDY MINI GAMES) ========================
+const STUDY_PAIRS = [
+  { id: "p1", a: "木", b: "나무 목" },
+  { id: "p2", a: "火", b: "불 화" },
+  { id: "p3", a: "水", b: "물 수" },
+  { id: "p4", a: "山", b: "뫼 산" },
+  { id: "p5", a: "日", b: "날 일" },
+  { id: "p6", a: "月", b: "달 월" },
+  { id: "p7", a: "大", b: "큰 대" },
+  { id: "p8", a: "小", b: "작을 소" },
+  { id: "p9", a: "CAT", b: "고양이" },
+  { id: "p10", a: "DOG", b: "강아지" },
+  { id: "p11", a: "APPLE", b: "사과" },
+  { id: "p12", a: "STAR", b: "별" },
+  { id: "p13", a: "MOON", b: "달" },
+  { id: "p14", a: "BOOK", b: "책" },
+  { id: "p15", a: "3+4", b: "7" },
+  { id: "p16", a: "2×5", b: "10" },
+  { id: "p17", a: "6+8", b: "14" },
+  { id: "p18", a: "3×6", b: "18" }
+];
 let memCards = [], memOpen = [], memLock = false, memMoves = 0, memMatched = 0;
 
 function initMemoryGame() {
-  const picks = [...MEM_POOL].sort(() => Math.random() - 0.5).slice(0, 6);
-  memCards = [...picks, ...picks].sort(() => Math.random() - 0.5);
+  const picks = [...STUDY_PAIRS].sort(() => Math.random() - 0.5).slice(0, 6);
+  const deck = [];
+  picks.forEach(p => {
+    deck.push({ id: p.id, label: p.a });
+    deck.push({ id: p.id, label: p.b });
+  });
+  memCards = deck.sort(() => Math.random() - 0.5);
   memOpen = []; memLock = false; memMoves = 0; memMatched = 0;
   document.getElementById("memMoves").textContent = "시도 0번";
   document.getElementById("memMsg").textContent = "";
   const grid = document.getElementById("memGrid");
   grid.innerHTML = "";
-  memCards.forEach((emo, idx) => {
+  memCards.forEach((card, idx) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "mem-card";
+    btn.style.fontSize = "17px";
+    btn.style.fontWeight = "800";
+    btn.style.padding = "4px";
     btn.textContent = "❓";
     btn.addEventListener("click", () => {
       if (memLock || btn.classList.contains("open") || btn.classList.contains("matched")) return;
       playBeadClick();
       btn.classList.add("open");
-      btn.textContent = emo;
-      memOpen.push({ idx, emo, btn });
+      btn.textContent = card.label;
+      memOpen.push({ idx, card, btn });
       if (memOpen.length === 2) {
         memMoves++;
         document.getElementById("memMoves").textContent = `시도 ${memMoves}번`;
         const [a, b] = memOpen;
-        if (a.emo === b.emo) {
+        if (a.card.id === b.card.id) {
           a.btn.classList.add("matched"); b.btn.classList.add("matched");
           memOpen = []; memMatched++;
           playChime(true);
           if (memMatched === 6) {
             addStar(1);
-            document.getElementById("memMsg").textContent = `🎉 짝꿍 6쌍 모두 성공! ⭐ 별 +1개 받았어요!`;
+            document.getElementById("memMsg").textContent = `🎉 공부 짝꿍 6쌍 모두 성공! ⭐ 별 +1개 받았어요!`;
           }
         } else {
           memLock = true;
@@ -3265,7 +3305,7 @@ function initMemoryGame() {
             a.btn.classList.remove("open"); b.btn.classList.remove("open");
             a.btn.textContent = "❓"; b.btn.textContent = "❓";
             memOpen = []; memLock = false;
-          }, 650);
+          }, 700);
         }
       }
     });
@@ -3281,19 +3321,19 @@ function makeBalloonRound() {
   stage.innerHTML = "";
   const type = Math.random();
   let q = "", ans = "", opts = new Set();
-  if (type < 0.45) {
+  if (type < 0.35) {
     const a = 2 + Math.floor(Math.random() * 14);
     const b = 1 + Math.floor(Math.random() * 9);
     q = `${a} + ${b} = ?`; ans = String(a + b);
     opts.add(ans);
     while (opts.size < 4) opts.add(String(Math.max(1, (a + b) + Math.floor(Math.random() * 7) - 3)));
-  } else if (type < 0.78) {
-    const a = 2 + Math.floor(Math.random() * 6);
+  } else if (type < 0.65) {
+    const a = 2 + Math.floor(Math.random() * 7);
     const b = 2 + Math.floor(Math.random() * 8);
     q = `${a} × ${b} = ?`; ans = String(a * b);
     opts.add(ans);
     while (opts.size < 4) opts.add(String(Math.max(2, (a * b) + Math.floor(Math.random() * 9) - 4)));
-  } else {
+  } else if (type < 0.85) {
     const pairs = [
       ["고양이", "CAT"], ["강아지", "DOG"], ["사과", "APPLE"], ["별", "STAR"],
       ["달", "MOON"], ["토끼", "RABBIT"], ["우유", "MILK"], ["책", "BOOK"]
@@ -3302,6 +3342,15 @@ function makeBalloonRound() {
     q = `'${p[0]}' 영어 풍선을 터뜨려요!`; ans = p[1];
     opts.add(ans);
     while (opts.size < 4) opts.add(pairs[Math.floor(Math.random() * pairs.length)][1]);
+  } else {
+    const hPairs = [
+      ["나무 목", "木"], ["불 화", "火"], ["물 수", "水"], ["뫼 산", "山"],
+      ["날 일", "日"], ["달 월", "月"], ["큰 대", "大"], ["작을 소", "小"]
+    ];
+    const p = hPairs[Math.floor(Math.random() * hPairs.length)];
+    q = `'${p[0]}' 한자 풍선을 터뜨려요!`; ans = p[1];
+    opts.add(ans);
+    while (opts.size < 4) opts.add(hPairs[Math.floor(Math.random() * hPairs.length)][1]);
   }
   balAnswer = ans;
   document.getElementById("balQuestion").textContent = q;
@@ -3343,63 +3392,92 @@ function makeBalloonRound() {
   });
 }
 
-let catTimer = null, catSpawnTimer = null, catTimeLeft = 25, catPts = 0, catActive = false;
+let catTimer = null, catTimeLeft = 25, catPts = 0, catActive = false, spdAns = "";
+function renderSpeedBoard() {
+  const grid = document.getElementById("catGrid");
+  grid.innerHTML = "";
+  const r = Math.random();
+  let q = "", ans = "", pool = [];
+  if (r < 0.4) {
+    const a = 3 + Math.floor(Math.random() * 12);
+    const b = 2 + Math.floor(Math.random() * 9);
+    q = `⚡ ${a} + ${b} = ?`; ans = String(a + b);
+    const s = new Set([ans]);
+    while (s.size < 9) s.add(String(Math.max(1, (a + b) + Math.floor(Math.random() * 11) - 5)));
+    pool = [...s].sort(() => Math.random() - 0.5);
+  } else if (r < 0.7) {
+    const hList = [
+      ["나무 목", "木"], ["불 화", "火"], ["물 수", "水"], ["뫼 산", "山"],
+      ["날 일", "日"], ["달 월", "月"], ["큰 대", "大"], ["사람 인", "人"], ["입 구", "口"]
+    ];
+    const target = hList[Math.floor(Math.random() * hList.length)];
+    q = `⚡ '${target[0]}' 한자는?`; ans = target[1];
+    pool = hList.map(x => x[1]).sort(() => Math.random() - 0.5);
+  } else {
+    const eList = [
+      ["고양이", "CAT"], ["강아지", "DOG"], ["사과", "APPLE"], ["별", "STAR"],
+      ["달", "MOON"], ["책", "BOOK"], ["우유", "MILK"], ["해", "SUN"], ["물", "WATER"]
+    ];
+    const target = eList[Math.floor(Math.random() * eList.length)];
+    q = `⚡ '${target[0]}' 영어는?`; ans = target[1];
+    pool = eList.map(x => x[1]).sort(() => Math.random() - 0.5);
+  }
+  spdAns = ans;
+  document.getElementById("spdQuestion").textContent = q;
+  pool.forEach(txt => {
+    const cell = document.createElement("div");
+    cell.className = "mole-hole has-cat";
+    cell.style.fontSize = txt.length > 3 ? "18px" : "28px";
+    cell.style.fontWeight = "800";
+    cell.textContent = txt;
+    cell.addEventListener("click", () => {
+      if (!catActive) return;
+      if (txt === spdAns) {
+        catPts += 2;
+        playChime(true);
+        document.getElementById("catScore").textContent = `점수 ${catPts}`;
+        renderSpeedBoard();
+      } else {
+        catPts = Math.max(0, catPts - 1);
+        playChime(false);
+        cell.style.opacity = "0.35";
+        document.getElementById("catScore").textContent = `점수 ${catPts}`;
+      }
+    });
+    grid.appendChild(cell);
+  });
+}
 function renderCatGridEmpty() {
   const grid = document.getElementById("catGrid");
   grid.innerHTML = "";
   for (let i = 0; i < 9; i++) {
     const hole = document.createElement("div");
     hole.className = "mole-hole";
-    hole.dataset.kind = "";
-    hole.textContent = "📦";
-    hole.addEventListener("click", () => {
-      if (!catActive || !hole.dataset.kind) return;
-      const k = hole.dataset.kind;
-      hole.dataset.kind = "";
-      hole.className = "mole-hole";
-      hole.textContent = "📦";
-      if (k === "cat") { catPts += 1; playChime(true); }
-      else if (k === "gold") { catPts += 2; playChime(true); }
-      else if (k === "sleep") { catPts = Math.max(0, catPts - 1); playChime(false); }
-      document.getElementById("catScore").textContent = `점수 ${catPts}`;
-    });
+    hole.style.fontSize = "24px";
+    hole.textContent = "❓";
     grid.appendChild(hole);
   }
 }
 function startCatPop() {
   if (catTimer) clearInterval(catTimer);
-  if (catSpawnTimer) clearInterval(catSpawnTimer);
   catTimeLeft = 25; catPts = 0; catActive = true;
   document.getElementById("catScore").textContent = "점수 0";
   document.getElementById("catTime").textContent = "25초";
-  document.getElementById("catMsg").textContent = "";
-  renderCatGridEmpty();
-  const holes = () => Array.from(document.getElementById("catGrid").children);
-  catSpawnTimer = setInterval(() => {
-    if (!catActive) return;
-    const hs = holes();
-    hs.forEach(h => { h.dataset.kind = ""; h.className = "mole-hole"; h.textContent = "📦"; });
-    const count = 1 + Math.floor(Math.random() * 2);
-    for (let c = 0; c < count; c++) {
-      const h = hs[Math.floor(Math.random() * hs.length)];
-      const r = Math.random();
-      if (r < 0.62) { h.dataset.kind = "cat"; h.className = "mole-hole has-cat"; h.textContent = "🐱"; }
-      else if (r < 0.82) { h.dataset.kind = "gold"; h.className = "mole-hole has-gold"; h.textContent = "👑"; }
-      else { h.dataset.kind = "sleep"; h.className = "mole-hole has-sleep"; h.textContent = "💤"; }
-    }
-  }, 850);
+  document.getElementById("catMsg").textContent = "25초 안에 10점 넘으면 ⭐ +1!";
+  renderSpeedBoard();
   catTimer = setInterval(() => {
     catTimeLeft--;
     document.getElementById("catTime").textContent = `${catTimeLeft}초`;
     if (catTimeLeft <= 0) {
-      clearInterval(catTimer); clearInterval(catSpawnTimer);
+      clearInterval(catTimer);
       catActive = false;
-      holes().forEach(h => { h.dataset.kind = ""; h.className = "mole-hole"; h.textContent = "📦"; });
-      if (catPts >= 12) {
+      renderCatGridEmpty();
+      document.getElementById("spdQuestion").textContent = "시간 종료! 다시 도전해 볼까요?";
+      if (catPts >= 10) {
         addStar(1);
-        document.getElementById("catMsg").textContent = `🐾 ${catPts}점 대성공! ⭐ 별 +1개 받았어요!`;
+        document.getElementById("catMsg").textContent = `⚡ ${catPts}점 대성공! ⭐ 별 +1개 받았어요!`;
       } else {
-        document.getElementById("catMsg").textContent = `아쉽다 ${catPts}점! 12점 넘으면 ⭐ 별을 받아요!`;
+        document.getElementById("catMsg").textContent = `아쉽다 ${catPts}점! 10점 넘으면 ⭐ 별을 받아요!`;
       }
     }
   }, 1000);
