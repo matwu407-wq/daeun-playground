@@ -340,6 +340,35 @@ body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
   touch-action: none;
   user-select: none;
 }
+.room-stage::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 62%;
+  height: 5px;
+  background: rgba(255,255,255,0.52);
+  pointer-events: none;
+  z-index: 1;
+}
+.room-stage.night-mode::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 55, 0.45);
+  pointer-events: none;
+  z-index: 40;
+}
+.room-stage.night-mode .placed-item { filter: drop-shadow(0 0 10px rgba(255, 235, 160, 0.55)); }
+@keyframes heartFloat {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+  100% { opacity: 0; transform: translate(-50%, -46px) scale(1.25); }
+}
+.room-heart {
+  position: absolute;
+  font-size: 20px;
+  pointer-events: none;
+  z-index: 60;
+  animation: heartFloat 0.9s ease-out forwards;
+}
 .room-stage.bg-sunny {
   background: linear-gradient(180deg, #FFEFE0 0%, #FFF8EC 62%, #EAD2B5 62%, #DFBE99 100%);
 }
@@ -395,8 +424,24 @@ body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
 
 @keyframes floatBob {
   0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
-  50% { transform: translate(-50%, -50%) translateY(-6px); }
+  50% { transform: translate(-50%, -50%) translateY(-4px); }
 }
+@keyframes legWalkA {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(12deg); }
+}
+@keyframes legWalkB {
+  0%, 100% { transform: rotate(12deg); }
+  50% { transform: rotate(-10deg); }
+}
+@keyframes tailWag {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(12deg); }
+}
+.char-leg-a { transform-box: fill-box; transform-origin: 50% 10%; animation: legWalkA 0.7s ease-in-out infinite; }
+.char-leg-b { transform-box: fill-box; transform-origin: 50% 10%; animation: legWalkB 0.7s ease-in-out infinite; }
+.char-tail  { transform-box: fill-box; transform-origin: 15% 80%; animation: tailWag 1.1s ease-in-out infinite; }
+.placed-item.is-char .item-art { filter: drop-shadow(0 5px 6px rgba(35, 22, 48, 0.22)); }
 @keyframes bubblePop {
   0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
   15% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
@@ -852,6 +897,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
           <span style="font-size:13px;color:var(--muted);" id="roomGuide">캐릭터를 톡 누르면 말을 걸어요! 상점에서 친구를 골라 방 안을 눌러 놓아 보세요.</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="pill-btn active" id="roomRoamBtn" type="button">🚶 산책 ON</button>
+            <button class="pill-btn" id="roomNightBtn" type="button">🌙 밤불 끄기</button>
             <button class="pill-btn" id="roomFlipBtn" type="button">↔️ 뒤집기</button>
             <button class="pill-btn" id="roomFrontBtn" type="button">⬆️ 앞으로</button>
             <button class="pill-btn" id="roomSmallerBtn" type="button">작게</button>
@@ -2430,51 +2476,82 @@ const CHAR_BODIES = {
   fairy_cloud:  { type:"fairy", body:"#38BDF8", belly:"#E0F7FF", accent:"#72EFDD" },
   fairy_mint:   { type:"fairy", body:"#2DD4BF", belly:"#ECFDF5", accent:"#34D399" },
   fairy_peach:  { type:"fairy", body:"#FB7185", belly:"#FFF1F2", accent:"#FDA4AF" },
-  cat_cheese:   { type:"cat",   body:"#FBBF24", belly:"#FFFBEB", tail:"#F59E0B" },
-  cat_calico:   { type:"cat",   body:"#FFFDF9", belly:"#FFF7ED", tail:"#F97316", stroke:"#CBD5E1" },
-  cat_russian:  { type:"cat",   body:"#CBD5E1", belly:"#F1F5F9", tail:"#94A3B8" },
-  cat_tuxedo:   { type:"cat",   body:"#1E293B", belly:"#FFFFFF", tail:"#1E293B" },
-  cat_white:    { type:"cat",   body:"#FFFFFF", belly:"#FFF1F2", tail:"#F1F5F9", stroke:"#CBD5E1" },
-  char_cat:     { type:"cat",   body:"#E0C3FC", belly:"#FAF5FF", tail:"#CDB4DB" },
+  cat_cheese:   { type:"quad",  body:"#FBBF24", belly:"#FFFBEB", tail:"#F59E0B", shade:"#D97706" },
+  cat_calico:   { type:"quad",  body:"#FFFDF9", belly:"#FFF7ED", tail:"#F97316", shade:"#E2E8F0", stroke:"#CBD5E1" },
+  cat_russian:  { type:"quad",  body:"#CBD5E1", belly:"#F1F5F9", tail:"#94A3B8", shade:"#94A3B8" },
+  cat_tuxedo:   { type:"quad",  body:"#1E293B", belly:"#FFFFFF", tail:"#1E293B", shade:"#0F172A" },
+  cat_white:    { type:"quad",  body:"#FFFFFF", belly:"#FFF1F2", tail:"#E2E8F0", shade:"#E2E8F0", stroke:"#CBD5E1" },
+  char_cat:     { type:"quad",  body:"#E0C3FC", belly:"#FAF5FF", tail:"#CDB4DB", shade:"#B79CED" },
   char_robot:   { type:"robot", body:"#93C5FD", stroke:"#3B82F6", screen:"#1E293B", accent:"#38BDF8" },
   char_robot_pipi: { type:"robot", body:"#FBCFE8", stroke:"#EC4899", screen:"#312E81", accent:"#67E8F9" },
-  mon_flame:    { type:"dino",  body:"#FF7B3D", belly:"#FFE5B4", tail:"#FF7B3D" },
-  char_dino:    { type:"dino",  body:"#74C69D", belly:"#D8F3DC", tail:"#52B788" },
-  char_dino_dodo:{ type:"dino", body:"#A7F3D0", belly:"#ECFDF5", tail:"#34D399" },
+  mon_flame:    { type:"quad",  body:"#FF7B3D", belly:"#FFE5B4", tail:"#FF7B3D", shade:"#DC581E" },
+  char_dino:    { type:"quad",  body:"#74C69D", belly:"#D8F3DC", tail:"#52B788", shade:"#40916C" },
+  char_dino_dodo:{ type:"quad", body:"#A7F3D0", belly:"#ECFDF5", tail:"#34D399", shade:"#10B981" },
   mon_spark:    { type:"animal",body:"#FFD60A", belly:"#FFFBEB", tail:"#D97706" },
-  mon_leaf:     { type:"animal",body:"#74C69D", belly:"#D8F3DC" },
+  mon_leaf:     { type:"quad",  body:"#74C69D", belly:"#D8F3DC", tail:"#52B788", shade:"#40916C" },
   mon_water:    { type:"animal",body:"#48CAE4", belly:"#CAF0F8" },
-  char_unicorn: { type:"animal",body:"#FFFFFF", belly:"#FFE4F1", tail:"#FF99C8", stroke:"#F4C2D7" },
+  char_unicorn: { type:"quad",  body:"#FFFFFF", belly:"#FFE4F1", tail:"#FF99C8", shade:"#FBCFE8", stroke:"#F4C2D7" },
   char_penguin: { type:"animal",body:"#3A5A78", belly:"#FFFFFF" },
   char_chick:   { type:"animal",body:"#FFE066", belly:"#FFFBEB" },
-  char_squirrel:{ type:"animal",body:"#DDA15E", belly:"#FEFAE0", tail:"#BC6C25" },
+  char_squirrel:{ type:"quad",  body:"#DDA15E", belly:"#FEFAE0", tail:"#BC6C25", shade:"#BC6C25" },
   char_macaron: { type:"animal",body:"#FF8FAB", belly:"#FFF0F5" },
-  char_moon_rabbit:{ type:"animal",body:"#FFF7ED", belly:"#FFE4E6", tail:"#FFFFFF", stroke:"#FDBA74" },
+  char_moon_rabbit:{ type:"quad", body:"#FFF7ED", belly:"#FFE4E6", tail:"#FFFFFF", shade:"#FED7AA", stroke:"#FDBA74" },
   char_panda_momo: { type:"animal",body:"#334155", belly:"#FFFFFF" },
-  char_fox_ruru:{ type:"animal",body:"#FB923C", belly:"#FFF7ED", tail:"#F97316" },
+  char_fox_ruru:{ type:"quad",  body:"#FB923C", belly:"#FFF7ED", tail:"#F97316", shade:"#EA580C" },
   char_owl_hoho:{ type:"animal",body:"#B08968", belly:"#FDE68A" }
 };
 
 function buildFullBodyCharSvg(item) {
   const inner = item.svg.replace(/^<svg[^>]*>/i, "").replace(/<\/svg>\s*$/i, "");
   const c = CHAR_BODIES[item.id] || { type: "animal", body: "#FDE68A", belly: "#FFFBEB" };
+  const gid = "g_" + item.id;
   const st = c.stroke ? ` stroke="${c.stroke}" stroke-width="2.2"` : "";
+  const gradDef = `<defs>
+    <radialGradient id="${gid}" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="${c.body}" stop-opacity="1"/>
+      <stop offset="100%" stop-color="${c.shade || c.body}" stop-opacity="1"/>
+    </radialGradient>
+  </defs>`;
+
+  if (c.type === "quad") {
+    return `<svg viewBox="0 0 132 126">
+      ${gradDef}
+      <ellipse cx="70" cy="117" rx="44" ry="7" fill="rgba(25,18,40,0.16)"/>
+      <path class="char-tail" d="M98 84 Q124 72 118 48" stroke="${c.tail || c.body}" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <ellipse class="char-leg-b" cx="56" cy="105" rx="7.5" ry="12" fill="${c.shade || c.body}"${st}/>
+      <ellipse class="char-leg-a" cx="98" cy="105" rx="7.5" ry="12" fill="${c.shade || c.body}"${st}/>
+      <ellipse cx="76" cy="86" rx="34" ry="21" fill="${c.body}"${st}/>
+      <ellipse cx="76" cy="86" rx="34" ry="21" fill="url(#${gid})"/>
+      <ellipse cx="72" cy="95" rx="22" ry="10" fill="${c.belly}" opacity="0.92"/>
+      <ellipse cx="64" cy="76" rx="18" ry="6" fill="#FFFFFF" opacity="0.32" transform="rotate(-8 64 76)"/>
+      <ellipse class="char-leg-a" cx="48" cy="108" rx="8" ry="12" fill="${c.body}"${st}/>
+      <ellipse class="char-leg-b" cx="90" cy="108" rx="8" ry="12" fill="${c.body}"${st}/>
+      <ellipse cx="48" cy="117" rx="6" ry="3.5" fill="${c.belly}"/>
+      <ellipse cx="90" cy="117" rx="6" ry="3.5" fill="${c.belly}"/>
+      <g transform="translate(-4, 2) scale(0.92)">${inner}</g>
+    </svg>`;
+  }
+
   let bodySvg = "";
   if (c.type === "fairy") {
     bodySvg = `
+      <ellipse cx="50" cy="129" rx="28" ry="6" fill="rgba(25,18,40,0.15)"/>
       <ellipse cx="22" cy="92" rx="11" ry="7" fill="#FFF" opacity="0.75" transform="rotate(-18 22 92)"/>
       <ellipse cx="78" cy="92" rx="11" ry="7" fill="#FFF" opacity="0.75" transform="rotate(18 78 92)"/>
-      <ellipse cx="38" cy="124" rx="6" ry="9" fill="${c.belly}"/>
-      <ellipse cx="62" cy="124" rx="6" ry="9" fill="${c.belly}"/>
-      <path d="M36 78 Q50 72 64 78 L72 118 Q50 126 28 118 Z" fill="${c.body}"/>
+      <ellipse class="char-leg-a" cx="38" cy="122" rx="6" ry="9" fill="${c.belly}"/>
+      <ellipse class="char-leg-b" cx="62" cy="122" rx="6" ry="9" fill="${c.belly}"/>
+      <path d="M36 78 Q50 72 64 78 L72 116 Q50 124 28 116 Z" fill="${c.body}"/>
+      <path d="M36 78 Q50 72 64 78 L72 116 Q50 124 28 116 Z" fill="url(#${gid})"/>
       <ellipse cx="30" cy="94" rx="6" ry="11" fill="${c.belly}" transform="rotate(24 30 94)"/>
       <ellipse cx="70" cy="94" rx="6" ry="11" fill="${c.belly}" transform="rotate(-24 70 94)"/>
       <circle cx="50" cy="93" r="5" fill="${c.accent}"/>
     `;
   } else if (c.type === "robot") {
     bodySvg = `
-      <rect x="35" y="114" width="10" height="16" rx="5" fill="${c.stroke}"/>
-      <rect x="55" y="114" width="10" height="16" rx="5" fill="${c.stroke}"/>
+      <ellipse cx="50" cy="130" rx="28" ry="6" fill="rgba(25,18,40,0.15)"/>
+      <rect class="char-leg-a" x="35" y="114" width="10" height="15" rx="5" fill="${c.stroke}"/>
+      <rect class="char-leg-b" x="55" y="114" width="10" height="15" rx="5" fill="${c.stroke}"/>
       <rect x="21" y="84" width="10" height="24" rx="5" fill="${c.body}" stroke="${c.stroke}" stroke-width="2"/>
       <rect x="69" y="84" width="10" height="24" rx="5" fill="${c.body}" stroke="${c.stroke}" stroke-width="2"/>
       <rect x="30" y="76" width="40" height="40" rx="12" fill="${c.body}" stroke="${c.stroke}" stroke-width="2.5"/>
@@ -2484,19 +2561,21 @@ function buildFullBodyCharSvg(item) {
     `;
   } else {
     const tailSvg = c.tail
-      ? `<path d="M70 106 Q92 98 86 76" stroke="${c.tail}" stroke-width="9" fill="none" stroke-linecap="round"/>`
+      ? `<path class="char-tail" d="M70 106 Q92 98 86 76" stroke="${c.tail}" stroke-width="9" fill="none" stroke-linecap="round"/>`
       : "";
     bodySvg = `
+      <ellipse cx="50" cy="129" rx="28" ry="6" fill="rgba(25,18,40,0.15)"/>
       ${tailSvg}
-      <ellipse cx="38" cy="122" rx="8" ry="10" fill="${c.body}"${st}/>
-      <ellipse cx="62" cy="122" rx="8" ry="10" fill="${c.body}"${st}/>
+      <ellipse class="char-leg-a" cx="38" cy="120" rx="8" ry="10" fill="${c.body}"${st}/>
+      <ellipse class="char-leg-b" cx="62" cy="120" rx="8" ry="10" fill="${c.body}"${st}/>
       <ellipse cx="29" cy="96" rx="7" ry="12" fill="${c.body}"${st} transform="rotate(26 29 96)"/>
       <ellipse cx="71" cy="96" rx="7" ry="12" fill="${c.body}"${st} transform="rotate(-26 71 96)"/>
       <ellipse cx="50" cy="98" rx="23" ry="24" fill="${c.body}"${st}/>
+      <ellipse cx="50" cy="98" rx="23" ry="24" fill="url(#${gid})"/>
       <ellipse cx="50" cy="101" rx="14" ry="15" fill="${c.belly}"/>
     `;
   }
-  return `<svg viewBox="0 0 100 136">${bodySvg}<g>${inner}</g></svg>`;
+  return `<svg viewBox="0 0 100 136">${gradDef}${bodySvg}<g>${inner}</g></svg>`;
 }
 
 function renderShop() {
@@ -2558,9 +2637,10 @@ function renderRoomStage() {
     const el = document.createElement("div");
     el.className = "placed-item" + (item.isChar ? " is-char" : "") + (p.flip ? " flipped" : "") + (idx === selectedPlacedIdx ? " selected" : "");
     el.dataset.idx = String(idx);
-    const w = (item.size || 78) * (p.scale || 1);
-    el.style.width = w + "px";
-    el.style.height = (item.isChar ? Math.round(w * 1.36) : w) + "px";
+    const isQuad = CHAR_BODIES[item.id] && CHAR_BODIES[item.id].type === "quad";
+    const w = (item.size || 78) * (p.scale || 1) * (isQuad ? 1.18 : 1);
+    el.style.width = Math.round(w) + "px";
+    el.style.height = (item.isChar ? Math.round(w * (isQuad ? 0.96 : 1.36)) : Math.round(w)) + "px";
     el.style.left = p.x + "%";
     el.style.top = p.y + "%";
     el.style.zIndex = String(10 + idx);
@@ -2590,7 +2670,16 @@ function renderRoomStage() {
       if (!dragging) return;
       dragging = false;
       el.classList.remove("dragging");
-      if (!moved && item.isChar) showSpeechBubble(el, item);
+      if (!moved && item.isChar) {
+        showSpeechBubble(el, item);
+        const h = document.createElement("div");
+        h.className = "room-heart";
+        h.textContent = ["💖","✨","🐾","⭐"][Math.floor(Math.random()*4)];
+        h.style.left = placedItems[idx].x + "%";
+        h.style.top = Math.max(8, placedItems[idx].y - 6) + "%";
+        stage.appendChild(h);
+        setTimeout(() => h.remove(), 920);
+      }
       saveRoomState();
     });
     stage.appendChild(el);
@@ -2651,6 +2740,13 @@ document.getElementById("roomRoamBtn").addEventListener("click", () => {
   roamOn = !roamOn;
   saveRoomState();
   renderRoomStage();
+});
+document.getElementById("roomNightBtn").addEventListener("click", () => {
+  const stage = document.getElementById("roomStage");
+  const on = stage.classList.toggle("night-mode");
+  const btn = document.getElementById("roomNightBtn");
+  btn.classList.toggle("active", on);
+  btn.textContent = on ? "☀️ 낮불 켜기" : "🌙 밤불 끄기";
 });
 document.getElementById("roomFlipBtn").addEventListener("click", () => {
   if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
