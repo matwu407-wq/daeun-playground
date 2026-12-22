@@ -794,6 +794,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
       <div class="star-pill">
         <span>⭐ 모은 별</span>
         <span class="star-count" id="starCount">0</span>
+        <span id="dbSyncBadge" title="저장 상태" style="font-size:13px;line-height:1;cursor:default;">☁️</span>
       </div>
       <button class="btn" id="parentStarBtn" style="min-height:38px;padding:0 12px;font-size:13px;background:#FFF3CD;color:#7C4D00;border:2px solid #FDE68A;">🔑 부모님 별</button>
     </div>
@@ -1537,32 +1538,198 @@ try {
   }
 } catch (e) {}
 
-function queueDbSave() {
+// ---- 로컬 저장 메타데이터 (daeun_updated_at / daeun_dirty) ----
+const DB_LS_UPDATED = "daeun_updated_at";
+const DB_LS_DIRTY = "daeun_dirty";
+function lsGetSafe(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSetSafe(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function parseTs(ts) { const t = Date.parse(ts || ""); return isNaN(t) ? 0 : t; }
+
+let dbRev = lsGetSafe(DB_LS_DIRTY) === "1" ? 1 : 0;  // 로컬 변경 번호
+let dbSavedRev = 0;          // DB에 저장 완료된 변경 번호
+let dbSavingPromise = null;  // 진행 중인 저장 Promise
+let dbUrgentFlush = false;   // pagehide/visibilitychange 등 즉시 전송 요청
+let dbLoadGate = null;       // 초기 원격 병합 완료를 기다리는 Promise
+let dbStatus = "idle";       // idle | pending | saving | saved | error
+
+function setDbStatus(status) {
+  dbStatus = status;
+  const el = document.getElementById("dbSyncBadge");
+  if (!el) return;
+  const map = {
+    idle:    { text: "☁️", title: "저장 대기", color: "#64748B" },
+    pending: { text: "⏳", title: "저장 대기 중...", color: "#B45309" },
+    saving:  { text: "⏳", title: "저장 중...", color: "#B45309" },
+    saved:   { text: "✅", title: "저장 완료", color: "#15803D" },
+    error:   { text: "⚠️", title: "저장 실패 (기기에 임시 저장됨)", color: "#DC2626" }
+  };
+  const m = map[status] || map.idle;
+  el.textContent = m.text;
+  el.title = m.title;
+  el.style.color = m.color;
+}
+
+// 로컬 상태(별/방/학습)가 바뀔 때마다 호출: 미저장 표시와 로컬 수정 시각을 즉시 기록
+function markLocalDirty() {
+  lsSetSafe(DB_LS_UPDATED, new Date().toISOString());
+  lsSetSafe(DB_LS_DIRTY, "1");
+  dbRev++;
+  setDbStatus("pending");
+}
+
+function buildDbPayload() {
+  const raw = {
+    stars,
+    ownedIds,
+    ownedBgs,
+    currentBg,
+    placedItems,
+    roamOn,
+    dailyMission,
+    wrongNotes,
+    thoughtLog,
+    dictDone,
+    updatedAt: new Date().toISOString()
+  };
+  // Firestore는 undefined 값을 거부하므로 JSON 직렬화로 undefined 키/값을 제거한다.
+  const payload = JSON.parse(JSON.stringify(raw));
+  if (typeof payload.stars !== "number" || !isFinite(payload.stars)) payload.stars = 0;
+  if (!Array.isArray(payload.ownedIds)) payload.ownedIds = [];
+  if (!Array.isArray(payload.ownedBgs)) payload.ownedBgs = [];
+  if (!Array.isArray(payload.placedItems)) payload.placedItems = [];
+  if (typeof payload.currentBg !== "string") payload.currentBg = "sunny";
+  if (typeof payload.roamOn !== "boolean") payload.roamOn = true;
+  if (!payload.dailyMission || typeof payload.dailyMission !== "object") payload.dailyMission = null;
+  if (!Array.isArray(payload.wrongNotes)) payload.wrongNotes = [];
+  if (!Array.isArray(payload.thoughtLog)) payload.thoughtLog = [];
+  if (!payload.dictDone || typeof payload.dictDone !== "object") payload.dictDone = {};
+  if (typeof payload.updatedAt !== "string") payload.updatedAt = new Date().toISOString();
+  return payload;
+}
+
+async function sendDbPayload(payload) {
+  if (!fsDb) throw new Error("Firestore를 사용할 수 없습니다");
+  await fsDb.collection("daeun_playground").doc("main").set(payload);
+  return { updatedAt: payload.updatedAt };
+}
+
+function waitForDbLoadGate() {
+  if (!dbLoadGate) return Promise.resolve();
+  return new Promise((resolve) => {
+    let done = false;
+    const release = () => { if (done) return; done = true; clearTimeout(t); resolve(); };
+    const t = setTimeout(release, 8000);
+    dbLoadGate.then(release, release);
+  });
+}
+
+// 로컬 변경 내용을 DB로 보낸다. 대기 중이던 변경이 모두 저장될 때까지 반복.
+// 성공하면 true, 실패하면 false (daeun_dirty="1" 유지 → 다음 기회에 재전송)
+function flushDbSave(urgent = false) {
+  if (dbSaveTimer) { clearTimeout(dbSaveTimer); dbSaveTimer = null; }
+  if (urgent) dbUrgentFlush = true;
+  if (dbSavingPromise) return dbSavingPromise;
+  dbSavingPromise = (async () => {
+    try {
+      await waitForDbLoadGate();
+      while (dbRev > dbSavedRev) {
+        const rev = dbRev;
+        const payload = buildDbPayload();
+        dbUrgentFlush = false;
+        lsSetSafe(DB_LS_UPDATED, payload.updatedAt);
+        setDbStatus("saving");
+        let result;
+        try {
+          result = await sendDbPayload(payload);
+        } catch (err) {
+          console.warn("[DB] 저장 실패 — 기기에 임시 저장됨:", err);
+          setDbStatus("error");
+          return false;
+        }
+        dbSavedRev = rev;
+        if (dbRev === rev) {
+          lsSetSafe(DB_LS_DIRTY, "0");
+          if (result && result.updatedAt) lsSetSafe(DB_LS_UPDATED, result.updatedAt);
+          setDbStatus("saved");
+        }
+      }
+      return true;
+    } finally {
+      dbSavingPromise = null;
+    }
+  })();
+  return dbSavingPromise;
+}
+
+function queueDbSave(immediate = false) {
+  if (immediate) return flushDbSave();
   if (dbSaveTimer) clearTimeout(dbSaveTimer);
   dbSaveTimer = setTimeout(() => {
-    if (!fsDb) return;
-    fsDb.collection("daeun_playground").doc("main").set({
-      stars,
-      ownedIds,
-      ownedBgs,
-      currentBg,
-      placedItems,
-      roamOn,
-      dailyMission,
-      wrongNotes,
-      thoughtLog,
-      dictDone,
-      updatedAt: new Date().toISOString()
-    }).catch(() => {});
+    dbSaveTimer = null;
+    flushDbSave();
   }, 250);
+  return null;
 }
+
+// 로컬 우선 병합/원격 채택에 공용으로 쓰이는 상태 반영
+function applyRemoteState(s, remoteUpdatedAt, rerender = false) {
+  if (!s || typeof s !== "object") return;
+  if (typeof s.stars === "number") stars = s.stars;
+  if (Array.isArray(s.ownedIds) && s.ownedIds.length) ownedIds = s.ownedIds;
+  if (Array.isArray(s.ownedBgs) && s.ownedBgs.length) ownedBgs = s.ownedBgs;
+  if (s.currentBg) currentBg = s.currentBg;
+  if (Array.isArray(s.placedItems)) placedItems = s.placedItems;
+  if (typeof s.roamOn === "boolean") roamOn = s.roamOn;
+  applyLearningState(s, false);
+  saveStars(true);
+  try {
+    localStorage.setItem("daeun_room_owned", JSON.stringify(ownedIds));
+    localStorage.setItem("daeun_room_bgs", JSON.stringify(ownedBgs));
+    localStorage.setItem("daeun_room_bg", currentBg);
+    localStorage.setItem("daeun_room_placed", JSON.stringify(placedItems));
+    if (remoteUpdatedAt) localStorage.setItem(DB_LS_UPDATED, remoteUpdatedAt);
+    localStorage.setItem(DB_LS_DIRTY, "0");
+  } catch (e) {}
+  dbRev = dbSavedRev;
+  setDbStatus("saved");
+  if (rerender) {
+    renderRoomBgs();
+    renderShop();
+    renderRoomStage();
+    refreshLearningUI();
+  }
+}
+
+// 로컬에 미저장 변경이 있거나 로컬이 더 최신이면 로컬을 유지하고 DB로 역동기화
+function keepLocalAndPush() {
+  if (lsGetSafe(DB_LS_DIRTY) !== "1") lsSetSafe(DB_LS_DIRTY, "1");
+  if (dbRev <= dbSavedRev) dbRev = dbSavedRev + 1;
+  starEl.textContent = stars;
+  setDbStatus("pending");
+  return flushDbSave();
+}
+
+// 탭/앱을 숨기거나 끌 때 대기 중인 저장을 즉시 전송
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && (dbSaveTimer || lsGetSafe(DB_LS_DIRTY) === "1" || dbRev > dbSavedRev)) {
+    flushDbSave(true);
+  }
+});
+window.addEventListener("pagehide", () => {
+  if (dbSaveTimer || lsGetSafe(DB_LS_DIRTY) === "1" || dbRev > dbSavedRev) {
+    flushDbSave(true);
+  }
+});
+window.addEventListener("online", () => {
+  if (lsGetSafe(DB_LS_DIRTY) === "1" && dbRev > dbSavedRev) flushDbSave();
+});
 
 try { stars = Number(localStorage.getItem("daeun_stars") || "0"); } catch (e) {}
 const starEl = document.getElementById("starCount");
 function saveStars(skipDb = false) {
   starEl.textContent = stars;
   try { localStorage.setItem("daeun_stars", String(stars)); } catch (e) {}
-  if (!skipDb) queueDbSave();
+  if (!skipDb) { markLocalDirty(); queueDbSave(); }
 }
 function addStar(n = 1) { stars += n; saveStars(); }
 starEl.textContent = stars;
@@ -2995,24 +3162,26 @@ try {
 
 if (window.initialData && window.initialData.state) {
   const s = window.initialData.state;
-  if (typeof s.stars === "number" && s.stars >= stars) stars = s.stars;
-  if (Array.isArray(s.ownedIds) && s.ownedIds.length) ownedIds = s.ownedIds;
-  if (Array.isArray(s.ownedBgs) && s.ownedBgs.length) ownedBgs = s.ownedBgs;
-  if (s.currentBg) currentBg = s.currentBg;
-  if (Array.isArray(s.placedItems)) placedItems = s.placedItems;
-  if (typeof s.roamOn === "boolean") roamOn = s.roamOn;
-  applyLearningState(s, false);
-  saveStars(true);
+  const remoteUpdatedAt = (typeof s.updatedAt === "string" && s.updatedAt) ? s.updatedAt : null;
+  const localUpdatedAt = lsGetSafe(DB_LS_UPDATED);
+  const localDirty = lsGetSafe(DB_LS_DIRTY) === "1" || dbRev > dbSavedRev;
+  const localNewer = !!(localUpdatedAt && remoteUpdatedAt && parseTs(localUpdatedAt) > parseTs(remoteUpdatedAt));
+  if (!localDirty && !localNewer) {
+    applyRemoteState(s, remoteUpdatedAt, false);
+  } else {
+    keepLocalAndPush();
+  }
 }
 
-function saveRoomState() {
+function saveRoomState(immediate = false) {
   try {
     localStorage.setItem("daeun_room_owned", JSON.stringify(ownedIds));
     localStorage.setItem("daeun_room_bgs", JSON.stringify(ownedBgs));
     localStorage.setItem("daeun_room_bg", currentBg);
     localStorage.setItem("daeun_room_placed", JSON.stringify(placedItems));
   } catch (e) {}
-  queueDbSave();
+  markLocalDirty();
+  if (immediate) flushDbSave(); else queueDbSave();
 }
 
 function showSpeechBubble(el, item) {
@@ -3048,7 +3217,7 @@ function renderRoomBgs() {
         playChime(true);
       }
       currentBg = bg.id;
-      saveRoomState();
+      saveRoomState(true);
       renderRoomBgs();
       renderRoomStage();
     });
@@ -3210,7 +3379,7 @@ function renderShop() {
         document.getElementById("roomGuide").textContent = `${item.name} 선택! 방 안의 원하는 곳을 톡 눌러 놓아 보세요!`;
       }
       activeShopPick = item.id;
-      saveRoomState();
+      saveRoomState(true);
       renderShop();
     });
   });
@@ -3593,6 +3762,7 @@ function saveLearningState() {
   try {
     localStorage.setItem("daeun_learn_v1", JSON.stringify({ dailyMission, wrongNotes, thoughtLog, dictDone }));
   } catch (e) {}
+  markLocalDirty();
   queueDbSave();
   refreshLearningUI();
 }
@@ -4834,11 +5004,29 @@ document.getElementById("parentUnlockBtn").addEventListener("click", () => {
     document.getElementById("parentLockErr").textContent = "비밀번호가 맞지 않아요!";
   }
 });
+let giftRequestSeq = 0;
 window.giftStars = (delta) => {
   stars = Math.max(0, stars + delta);
   saveStars();
   document.getElementById("parentCurStars").textContent = stars;
-  document.getElementById("parentGiftMsg").textContent = `적용 완료! 현재 ⭐ ${stars}개 (DB에 저장됩니다)`;
+  const msgEl = document.getElementById("parentGiftMsg");
+  const seq = ++giftRequestSeq;
+  msgEl.style.color = "#B45309";
+  msgEl.textContent = `⏳ 저장 중... (⭐ ${stars}개)`;
+  flushDbSave().then((ok) => {
+    if (seq !== giftRequestSeq) return;
+    if (ok) {
+      msgEl.style.color = "#15803D";
+      msgEl.textContent = `✅ 저장 완료! 현재 ⭐ ${stars}개`;
+    } else {
+      msgEl.style.color = "#B45309";
+      msgEl.textContent = `⚠️ 기기에 임시 저장됨 (네트워크 확인 후 다시 열면 동기화됩니다)`;
+    }
+  }).catch(() => {
+    if (seq !== giftRequestSeq) return;
+    msgEl.style.color = "#B45309";
+    msgEl.textContent = `⚠️ 기기에 임시 저장됨 (네트워크 확인 후 다시 열면 동기화됩니다)`;
+  });
 };
 window.giftCustomStars = () => {
   const v = parseInt(document.getElementById("customStarInput").value, 10);
@@ -4846,28 +5034,32 @@ window.giftCustomStars = () => {
 };
 
 if (fsDb) {
-  fsDb.collection("daeun_playground").doc("main").get().then((doc) => {
-    if (!doc.exists) return;
-    const s = doc.data() || {};
-    if (typeof s.stars === "number") stars = s.stars;
-    if (Array.isArray(s.ownedIds) && s.ownedIds.length) ownedIds = s.ownedIds;
-    if (Array.isArray(s.ownedBgs) && s.ownedBgs.length) ownedBgs = s.ownedBgs;
-    if (s.currentBg) currentBg = s.currentBg;
-    if (Array.isArray(s.placedItems)) placedItems = s.placedItems;
-    if (typeof s.roamOn === "boolean") roamOn = s.roamOn;
-    applyLearningState(s, false);
-    saveStars(true);
-    try {
-      localStorage.setItem("daeun_room_owned", JSON.stringify(ownedIds));
-      localStorage.setItem("daeun_room_bgs", JSON.stringify(ownedBgs));
-      localStorage.setItem("daeun_room_bg", currentBg);
-      localStorage.setItem("daeun_room_placed", JSON.stringify(placedItems));
-    } catch (e) {}
-    renderRoomBgs();
-    renderShop();
-    renderRoomStage();
-    refreshLearningUI();
-  }).catch(() => {});
+  const loadPromise = fsDb.collection("daeun_playground").doc("main").get().then((doc) => {
+    const remote = doc.exists ? (doc.data() || {}) : null;
+    const remoteUpdatedAt = (remote && typeof remote.updatedAt === "string" && remote.updatedAt) ? remote.updatedAt : null;
+    const localUpdatedAt = lsGetSafe(DB_LS_UPDATED);
+    const localDirty = lsGetSafe(DB_LS_DIRTY) === "1" || dbRev > dbSavedRev;
+    const localNewer = !!(localUpdatedAt && remoteUpdatedAt && parseTs(localUpdatedAt) > parseTs(remoteUpdatedAt));
+    if (remote && !localDirty && !localNewer) {
+      // 원격이 최신(또는 같음)이고 로컬에 미저장 변경이 없음 → 원격 채택
+      applyRemoteState(remote, remoteUpdatedAt, true);
+    } else if (!remote && !localDirty && !localNewer) {
+      // 아직 원격 문서가 없고 로컬도 깨끗함 → 기존처럼 로컬 상태 유지
+      setDbStatus("saved");
+    } else {
+      // 로컬 최신 상태 유지 + Firestore로 역동기화
+      renderRoomBgs();
+      renderShop();
+      renderRoomStage();
+      refreshLearningUI();
+      keepLocalAndPush();
+    }
+  }).catch((err) => {
+    console.warn("[DB] 원격 불러오기 실패 — 로컬 상태를 유지합니다:", err);
+    if (lsGetSafe(DB_LS_DIRTY) === "1") setDbStatus("pending");
+  });
+  dbLoadGate = loadPromise;
+  if (lsGetSafe(DB_LS_DIRTY) === "1" && dbRev > dbSavedRev) flushDbSave();
 }
 
 // ======================== GAME MODE (3 STUDY MINI GAMES) ========================
