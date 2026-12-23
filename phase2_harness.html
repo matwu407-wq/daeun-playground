@@ -71,7 +71,7 @@
     } else if (step === "meet") {
       ev("activateTab('mission');");
       await sleep(150);
-      ev("""
+      ev(`
         (function(){
           wrongNotes = [
             { id: 'dictation::받아쓰기 2번: 들려주는 문장을 그대로 써 보세요::친구와 놀아요', type: 'dictation', emoji: '✏️', prompt: '받아쓰기 2번: 들려주는 문장을 그대로 써 보세요', answer: '친구와 놀아요', audio: 'audio/dict_1.mp3', hint: '천천히 다시 들어 보세요', count: 2, ts: Date.now() },
@@ -86,7 +86,7 @@
           const r = el.getBoundingClientRect();
           document.scrollingElement.scrollTop = Math.max(0, document.scrollingElement.scrollTop + r.top - 90);
         })()
-      """);
+      `);
       await sleep(200);
       out.badge = fd.getElementById("wrongBadge").textContent;
       out.header = (fd.getElementById("wrongReview").textContent || "").slice(0, 80);
@@ -102,7 +102,7 @@
       await sleep(100);
       out.toggles = fd.querySelectorAll("#pmTabToggles [data-pmtabtoggle]").length;
     } else if (step === "parent_summary") {
-      ev("""
+      ev(`
         recordMission('math'); recordMission('math'); recordMission('hangul'); recordMission('science');
         (function(){
           const d = lastNDates(7);
@@ -111,7 +111,7 @@
           studyHistory[d[d.length - 1]] = { solved: 4, byType: { math: 2, hangul: 1, science: 1 }, flowers: 0 };
           saveHistory();
         })();
-      """);
+      `);
       fd.getElementById("parentStarBtn").click();
       fd.getElementById("parentLockA").value = "0908";
       fd.getElementById("parentUnlockBtn").click();
