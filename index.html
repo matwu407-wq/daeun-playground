@@ -2041,6 +2041,7 @@ document.querySelectorAll(".nav-btn").forEach(btn => {
       makeBalloonRound();
       if (typeof resetReviewGame === "function") resetReviewGame();
     }
+    else if (tab === "room" && typeof renderRoomStage === "function") renderRoomStage();
   });
 });
 
@@ -4055,7 +4056,7 @@ function moveItemToRoom(idx, room) {
   renderRoomTabs();
   renderRoomStage();
   const item = SHOP_ITEMS.find(x => x.id === p.id);
-  showToast(`${item ? item.name : "아이템"}을 ${target}번방으로 옮겼어요!`);
+  showToast(`🏠 ${item ? item.name : "아이템"} → ${target}번방으로 옮겼어요!`);
   return true;
 }
 
