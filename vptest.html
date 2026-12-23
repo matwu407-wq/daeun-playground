@@ -161,6 +161,8 @@
 
   async function runOne(w, h) {
     return new Promise((resolve) => {
+      // 이전 프레임이 남긴 로컬 저장(산책 이동 등)을 지워 새 프레임이 '로컬 최신 → 되쏘기'를 하지 않게 한다
+      try { Object.keys(localStorage).filter(k => k.indexOf("daeun") === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
       const f = document.createElement("iframe");
       f.width = String(w); f.height = String(h);
       f.dataset.w = String(w);
@@ -170,6 +172,9 @@
       let fired = false;
       f.addEventListener("load", () => {
         if (fired) return; fired = true;
+        const fw0 = f.contentWindow;
+        // load 직후 바로 Firestore 쓰기 차단 (get().then 보다 먼저)
+        try { fw0.eval("fsDb = null; try { sendDbPayload = async (p) => ({ updatedAt: p.updatedAt }); } catch(e) {}"); } catch (e) { log("early block fail " + e); }
         (async () => {
           const fw = f.contentWindow;
           // 원격 상태 병합이 끝날 때까지 대기
@@ -181,9 +186,8 @@
               const st = fw.eval("typeof dbStatus !== 'undefined' ? dbStatus : 'x'");
               if (c >= 94 && (st === "saved" || st === "idle" || st === "pending")) { ready = true; break; }
             } catch (e) {}
-            await new Promise(r => setTimeout(r, 150));
+            await new Promise(r => setTimeout(r, 60));
           }
-          // 실데이터 쓰기 차단
           try { fw.eval("fsDb = null; try { sendDbPayload = async (p) => ({ updatedAt: p.updatedAt }); } catch(e) {}"); } catch (e) { log("block fail " + e); }
           try { fw.document.querySelector('.nav-btn[data-tab="room"]').click(); } catch (e) { log("tab fail " + e); }
           await new Promise(r => setTimeout(r, 500));
@@ -230,6 +234,7 @@
     };
     window.__state.summary = summary;
     resultEl.textContent = JSON.stringify(summary);
+    try { Object.keys(localStorage).filter(k => k.indexOf("daeun") === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
     window.__state.done = true;
   })();
 })();
