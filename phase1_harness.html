@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다은이 놀이터 1단계 검증 하네스 (임시)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #e9ecf2; }
+  #frameWrap { display: flex; justify-content: center; }
+  iframe { border: 0; background: #FFF9EE; display: block; }
+</style>
+</head>
+<body>
+<div id="frameWrap"><iframe id="app"></iframe></div>
+<script>
+(function () {
+  const qs = new URLSearchParams(location.search);
+  const step = qs.get("step") || "home";
+  const v = qs.get("v") || String(Date.now());
+  const wpx = Number(qs.get("w") || 1100);
+  const hpx = Number(qs.get("h") || 950);
+  const frame = document.getElementById("app");
+  frame.style.width = wpx + "px";
+  frame.style.height = hpx + "px";
+  window.__state = { done: false, step: step, result: null };
+  try { Object.keys(localStorage).filter(k => k.indexOf("daeun") === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+
+  function block(fw) {
+    try { fw.eval("fsDb = null; try { sendDbPayload = async (p) => ({ updatedAt: p.updatedAt }); } catch (e) {}"); } catch (e) {}
+  }
+
+  async function waitReady(fw) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < 12000) {
+      try {
+        const st = fw.eval("typeof dbStatus !== 'undefined' ? dbStatus : 'x'");
+        const hm = fw.eval("typeof homeMode !== 'undefined' ? homeMode : null");
+        if (hm !== null && (st === "saved" || st === "idle")) return true;
+      } catch (e) {}
+      await new Promise(r => setTimeout(r, 80));
+    }
+    return false;
+  }
+
+  async function run(fw, fd) {
+    const ev = (js) => fw.eval(js);
+    const clickTab = (tab) => { const b = fd.querySelector('.home-tab-btn[data-tab="' + tab + '"]'); if (b) b.click(); };
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const out = {};
+    if (step === "home") {
+      out.homeMode = ev("homeMode"); out.activeTab = ev("activeTab");
+      out.groups = [...fd.querySelectorAll(".home-group-card h2")].map(e => e.textContent);
+      out.groupBtns = fd.querySelectorAll(".home-tab-btn").length;
+      out.fullNavHidden = fd.getElementById("fullNavWrap").hidden;
+      out.mission = fd.getElementById("homeMissionSub").textContent;
+      out.missionText = fd.getElementById("homeMissionText").textContent;
+    } else if (step === "home_all") {
+      fd.getElementById("homeAllToggle").click();
+      await sleep(150);
+      out.fullNavHidden = fd.getElementById("fullNavWrap").hidden;
+      out.toggleText = fd.getElementById("homeAllToggle").textContent;
+      out.navBtnCount = fd.querySelectorAll("#fullNav .nav-btn").length;
+      out.navHeight = Math.round(fd.getElementById("fullNav").getBoundingClientRect().height);
+    } else if (step === "math_basic") {
+      clickTab("math"); await sleep(250);
+      out.mLevel = ev("mLevel"); out.mMode = ev("mMode");
+      out.question = fd.getElementById("mQuestion").textContent;
+      out.basicPills = [...fd.querySelectorAll("#mBasicModes .pill-btn")].map(b => b.textContent.trim() + (b.classList.contains("active") ? "*" : ""));
+      out.challengeDisplay = fd.getElementById("mChallengeModes").style.display;
+    } else if (step === "math_challenge") {
+      clickTab("math"); await sleep(150);
+      fd.querySelector('[data-mlevel="challenge"]').click(); await sleep(250);
+      out.mLevel = ev("mLevel"); out.mMode = ev("mMode");
+      out.question = fd.getElementById("mQuestion").textContent;
+      out.challengePills = [...fd.querySelectorAll("#mChallengeModes .pill-btn")].map(b => b.textContent.trim() + (b.classList.contains("active") ? "*" : ""));
+      out.basicDisplay = fd.getElementById("mBasicModes").style.display;
+      out.desc = fd.getElementById("mLevelDesc").textContent;
+    } else if (step === "clock_basic") {
+      clickTab("clock"); await sleep(250);
+      out.cLevel = ev("cLevel"); out.cMode = ev("cMode");
+      out.question = fd.getElementById("cQuestion").textContent;
+      out.basicPills = [...fd.querySelectorAll("#cBasicModes .pill-btn")].map(b => b.textContent.trim() + (b.classList.contains("active") ? "*" : ""));
+      out.challengeDisplay = fd.getElementById("cChallengeModes").style.display;
+      out.answer = fd.getElementById("cChoices").textContent.replace(/\s+/g, " ").trim();
+    } else if (step === "clock_challenge") {
+      clickTab("clock"); await sleep(150);
+      fd.querySelector('[data-clevel="challenge"]').click(); await sleep(250);
+      out.cLevel = ev("cLevel"); out.cMode = ev("cMode");
+      out.question = fd.getElementById("cQuestion").textContent;
+      out.challengePills = [...fd.querySelectorAll("#cChallengeModes .pill-btn")].map(b => b.textContent.trim() + (b.classList.contains("active") ? "*" : ""));
+      out.basicDisplay = fd.getElementById("cBasicModes").style.display;
+      out.answer = fd.getElementById("cChoices").textContent.replace(/\s+/g, " ").trim();
+      out.desc = fd.getElementById("cLevelDesc").textContent;
+    } else if (step === "garden_hangul") {
+      clickTab("hangul"); await sleep(150);
+      ev("kSetLevel('2')");
+      for (let i = 0; i < 7; i++) { ev("startKChallenge('vowel'); hSubmitChoice(hCurrent.answer);"); }
+      ev("startKChallenge('vowel'); (function(){ var bad = hCurrent.options.find(function(o){ return o !== hCurrent.answer; }); hSubmitChoice(bad); })();");
+      await sleep(200);
+      out.garden = JSON.parse(ev("JSON.stringify(garden)"));
+      out.flowerCount = fd.getElementById("hFlowerCount").textContent;
+      out.gardenNext = fd.getElementById("hGardenNext").textContent;
+      out.fill = fd.getElementById("hGardenFill").style.width;
+      out.plot = fd.getElementById("hGardenPlot").textContent;
+      out.stars = ev("stars");
+      out.feedback = fd.getElementById("hFeedback").textContent;
+      out.reason = fd.getElementById("hReason").textContent;
+      out.zeroResetShown = /0연속|초기화/.test(fd.body.textContent);
+      const gb = fd.getElementById("hGardenBox"); const r = gb.getBoundingClientRect();
+      fd.scrollingElement.scrollTop = Math.max(0, fd.scrollingElement.scrollTop + r.top - 60);
+    } else if (step === "garden_math") {
+      clickTab("math"); await sleep(150);
+      ev("mSetLevel('basic')");
+      for (let i = 0; i < 7; i++) { ev("nextMath(); mSubmitAnswer(mCurrent.answer);"); }
+      await sleep(200);
+      out.garden = JSON.parse(ev("JSON.stringify(garden)"));
+      out.flowerCount = fd.getElementById("mFlowerCount").textContent;
+      out.fill = fd.getElementById("mGardenFill").style.width;
+      out.plot = fd.getElementById("mGardenPlot").textContent;
+      out.question = fd.getElementById("mQuestion").textContent;
+      out.feedback = fd.getElementById("mFeedback").textContent;
+      out.stars = ev("stars");
+    } else if (step === "dictation_wrong") {
+      clickTab("dictation"); await sleep(200);
+      ev("dictIdx = 0; renderDictation();");
+      await sleep(150);
+      fd.getElementById("dictInput").value = "학교 갑니다";
+      fd.getElementById("dictCheckBtn").click();
+      await sleep(250);
+      out.feedback = fd.getElementById("dictFeedback").textContent;
+      out.cls = fd.getElementById("dictFeedback").className;
+      out.wrongNotes = JSON.parse(ev("JSON.stringify(wrongNotes)"));
+      out.stars = ev("stars");
+      const fb = fd.getElementById("dictFeedback"); const r = fb.getBoundingClientRect();
+      fd.scrollingElement.scrollTop = Math.max(0, fd.scrollingElement.scrollTop + r.top - 380);
+    } else if (step === "dictation_ok") {
+      clickTab("dictation"); await sleep(200);
+      ev("dictIdx = 0; renderDictation();");
+      await sleep(100);
+      fd.getElementById("dictInput").value = "학교 갑니다";
+      fd.getElementById("dictCheckBtn").click();
+      await sleep(200);
+      const wrongFb = fd.getElementById("dictFeedback").textContent;
+      fd.getElementById("dictInput").value = "학교에 갑니다";
+      fd.getElementById("dictCheckBtn").click();
+      await sleep(350);
+      out.wrongFeedback = wrongFb;
+      out.feedback = fd.getElementById("dictFeedback").textContent;
+      out.cls = fd.getElementById("dictFeedback").className;
+      out.answerBox = fd.getElementById("dictAnswerText").textContent;
+      out.answerShown = fd.getElementById("dictAnswerBox").classList.contains("show");
+      out.wrongNotesLen = ev("wrongNotes.length");
+      out.stars = ev("stars");
+      out.dictDone = JSON.parse(ev("JSON.stringify(dictDone)"));
+      out.dictStarred = JSON.parse(ev("JSON.stringify(dictStarred)"));
+      out.dirty = localStorage.getItem("daeun_dirty");
+      const fb = fd.getElementById("dictFeedback"); const r = fb.getBoundingClientRect();
+      fd.scrollingElement.scrollTop = Math.max(0, fd.scrollingElement.scrollTop + r.top - 400);
+    } else if (step === "canvas") {
+      clickTab("dictation"); await sleep(250);
+      ev("dictIdx = 0; renderDictation();");
+      await sleep(150);
+      const c = fd.getElementById("dictCanvas");
+      const wrap = c.parentElement;
+      const cs = fw.getComputedStyle(c), ws = fw.getComputedStyle(wrap);
+      out.canvasTouchAction = cs.touchAction;
+      out.canvasOverscroll = cs.overscrollBehavior;
+      out.wrapTouchAction = ws.touchAction;
+      out.wrapOverscroll = ws.overscrollBehavior;
+      const r = c.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      function mkTouch(x, y) { return new fw.Touch({ identifier: 11, target: c, clientX: x, clientY: y, pageX: x, pageY: y }); }
+      let startCanceled = false, moveCanceled = false;
+      try {
+        const ts = new fw.TouchEvent("touchstart", { bubbles: true, cancelable: true, touches: [mkTouch(cx - 120, cy)], targetTouches: [mkTouch(cx - 120, cy)], changedTouches: [mkTouch(cx - 120, cy)] });
+        c.dispatchEvent(ts); startCanceled = ts.defaultPrevented;
+        for (let i = 0; i <= 30; i++) {
+          const x = cx - 120 + i * 8;
+          const y = cy + Math.sin(i / 2.2) * 28;
+          const tm = new fw.TouchEvent("touchmove", { bubbles: true, cancelable: true, touches: [mkTouch(x, y)], targetTouches: [mkTouch(x, y)], changedTouches: [mkTouch(x, y)] });
+          c.dispatchEvent(tm); moveCanceled = moveCanceled || tm.defaultPrevented;
+        }
+        const te = new fw.TouchEvent("touchend", { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [mkTouch(cx + 120, cy)] });
+        c.dispatchEvent(te);
+      } catch (e) { out.touchError = String(e); }
+      await sleep(100);
+      out.touchStartPrevented = startCanceled;
+      out.touchMovePrevented = moveCanceled;
+      out.canvasHasInk = ev("canvasHasInk()");
+      const wr = wrap.getBoundingClientRect();
+      fd.scrollingElement.scrollTop = Math.max(0, fd.scrollingElement.scrollTop + wr.top - 140);
+    } else if (step === "speak_buttons") {
+      out.buttons = [...fd.querySelectorAll(".speak-btn")].map(b => ({ id: b.id, text: b.textContent.trim(), h: Math.round(b.getBoundingClientRect().height), visible: b.getBoundingClientRect().width > 0 }));
+    }
+    return out;
+  }
+
+  frame.addEventListener("load", async () => {
+    const fw = frame.contentWindow, fd = frame.contentDocument;
+    block(fw);
+    const ready = await waitReady(fw);
+    block(fw);
+    await new Promise(r => setTimeout(r, 150));
+    try { window.__state.result = Object.assign({ ready: ready }, await run(fw, fd)); }
+    catch (e) { window.__state.result = { error: String(e && e.stack || e), ready: ready }; }
+    window.__state.done = true;
+    try { Object.keys(localStorage).filter(k => k.indexOf("daeun") === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  });
+  frame.src = "index.html?v=" + encodeURIComponent(v);
+})();
+</script>
+</body>
+</html>

@@ -198,12 +198,13 @@ body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
   font-family: 'Jua', 'Pretendard', sans-serif; font-size: 15.5px; cursor: pointer;
 }
 .speak-btn {
-  min-height: 42px; padding: 0 14px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-  font-size: 14px; font-weight: 700;
-  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--ink);
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 14.5px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   cursor: pointer; margin-top: 10px;
 }
+.speak-btn:active { transform: scale(0.97); }
 
 .mini-deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
 .deck-item {
@@ -450,9 +451,9 @@ body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
 .room-tab.active small { color: rgba(255,255,255,0.92); }
 .dict-canvas-wrap {
   position: relative; background: #FFFDF8; border: 2px dashed #E5D7BD; border-radius: 18px;
-  overflow: hidden; touch-action: none; margin: 10px 0;
+  overflow: hidden; touch-action: none; overscroll-behavior: contain; margin: 10px 0;
 }
-.dict-canvas-wrap canvas { display: block; width: 100%; height: 190px; cursor: crosshair; }
+.dict-canvas-wrap canvas { display: block; width: 100%; height: 190px; cursor: crosshair; touch-action: none; overscroll-behavior: contain; }
 .dict-hint-overlay {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-family: 'Jua', 'Pretendard', sans-serif; font-size: 32px; color: rgba(45, 36, 30, 0.13);
@@ -843,10 +844,11 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
 .dict-layout .dict-main { grid-column: 1 / -1; }
 .dict-canvas-wrap {
   position: relative; background: #FFFDF8; border: 2px dashed #E5D7BD; border-radius: 18px;
-  overflow: hidden; touch-action: none; margin: 12px 0;
+  overflow: hidden; touch-action: none; overscroll-behavior: contain; margin: 12px 0;
 }
 .dict-canvas-wrap canvas {
   display: block; width: 100%; height: 300px; cursor: crosshair; background-color: #FFFDF8;
+  touch-action: none; overscroll-behavior: contain; user-select: none; -webkit-user-select: none;
   background-image:
     linear-gradient(to right, rgba(231, 111, 81, 0.16) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(231, 111, 81, 0.16) 1px, transparent 1px);
@@ -1020,9 +1022,76 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
 .k-word-card.placed { background: #FFF0EB; border-color: var(--hangul); }
 .k-card-tools { display: flex; gap: 8px; flex-wrap: wrap; }
 .k-card-tools .btn { min-height: 44px; padding: 0 14px; }
+
+/* ================= HOME HUB (1단계 메뉴 정리) ================= */
+.home-hub { display: block; }
+body.home-mode .panel { display: none; }
+body:not(.home-mode) .home-hub { display: none; }
+.tab-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.tab-bar[hidden] { display: none; }
+.tab-bar-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 18px; color: var(--ink); }
+.home-mission { margin-bottom: 14px; }
+.home-mission-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.home-mission-emoji { font-size: 34px; }
+.home-mission-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 20px; }
+.home-mission-text { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.home-mission-head .btn { margin-left: auto; }
+.home-mission-sub { font-size: 13px; font-weight: 700; color: #B45309; }
+.home-groups { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 760px) { .home-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.home-group-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; box-shadow: var(--shadow);
+}
+.home-group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.home-group-emoji { font-size: 30px; }
+.home-group-card h2 { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 20px; margin: 0; }
+.home-group-card p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.home-group-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.home-tab-btn {
+  min-height: 56px; padding: 6px 8px; border-radius: 16px;
+  border: 2px solid var(--border); background: var(--surface-soft); color: var(--ink);
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.home-tab-btn span { font-size: 20px; }
+.home-tab-btn:active { transform: scale(0.97); }
+.home-tab-btn.active { border-color: var(--hangul); background: #FFF0EB; color: #B84225; }
+.home-all-toggle {
+  width: 100%; min-height: 48px; margin-top: 14px; border-radius: 16px;
+  border: 2px dashed var(--border); background: var(--surface); color: var(--ink);
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 15.5px; cursor: pointer;
+}
+.home-all { margin-top: 10px; }
+
+/* ================= FLOWER GARDEN (누적 꽃밭) ================= */
+.garden-box {
+  margin-top: 14px; padding: 12px 14px; border-radius: 16px;
+  background: #F4FBF2; border: 1.5px solid #BFE3B4;
+}
+.garden-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.garden-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 17px; color: #2F6B2F; }
+.garden-count { font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #2F6B2F; font-size: 14px; }
+.garden-plot { display: flex; flex-wrap: wrap; gap: 3px; min-height: 34px; align-items: center; margin: 6px 0; font-size: 24px; line-height: 1; }
+.garden-empty { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.garden-bar { height: 12px; border-radius: 999px; background: #E3F1DE; overflow: hidden; }
+.garden-bar-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #86EFAC, #22C55E); transition: width 0.35s ease; }
+.garden-next { margin-top: 5px; font-size: 12.5px; font-weight: 700; color: #3F6B3A; }
+.garden-bloom { animation: gardenBloom 0.6s ease; }
+@keyframes gardenBloom { 0% { transform: scale(0.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+/* ================= CHOICE COOLDOWN & GENTLE HINT ================= */
+.choice-btn:disabled { cursor: default; }
+.choice-btn.cooldown { opacity: 0.55; }
+.choice-btn.wrong:disabled { opacity: 1; }
+.hint-warm { animation: hintNudge 0.45s ease; }
+@keyframes hintNudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 </style>
 </head>
-<body>
+<body class="home-mode">
 <div class="wrap">
   <header class="topbar">
     <div class="brand">
@@ -1042,26 +1111,82 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
     </div>
   </header>
 
-  <nav class="nav-grid" aria-label="놀이 메뉴">
-    <button class="nav-btn active" data-tab="hangul">🔤 한글</button>
-    <button class="nav-btn" data-tab="dictation">✏️ 받아쓰기</button>
-    <button class="nav-btn" data-tab="math">🔢 숫자·곱셈</button>
-    <button class="nav-btn" data-tab="abacus">🧮 주판</button>
-    <button class="nav-btn" data-tab="hanja">🀄 한자</button>
-    <button class="nav-btn" data-tab="clock">⏰ 시계</button>
-    <button class="nav-btn" data-tab="story">📖 동화</button>
-    <button class="nav-btn" data-tab="english">🍎 영어</button>
-    <button class="nav-btn" data-tab="brain">🧩 두뇌퍼즐</button>
-    <button class="nav-btn" data-tab="court">⚖️ 생각법정</button>
-    <button class="nav-btn" data-tab="science">🔬 과학상식</button>
-    <button class="nav-btn" data-tab="mission">📅 오늘의 미션</button>
-    <button class="nav-btn" data-tab="game">🎮 게임</button>
-    <button class="nav-btn" data-tab="room">🎀 방 꾸미기</button>
-    <button class="nav-btn" data-tab="sleep">🌙 ASMR</button>
-  </nav>
+  <div class="tab-bar" id="tabBar" hidden>
+    <button class="btn" id="homeBackBtn" type="button">🏠 홈</button>
+    <span class="tab-bar-title" id="tabBarTitle"></span>
+  </div>
+
+  <section class="home-hub" id="homeHub" aria-label="홈">
+    <div class="card home-mission" id="homeMissionCard">
+      <div class="home-mission-head">
+        <span class="home-mission-emoji">📅</span>
+        <div>
+          <div class="home-mission-title">오늘의 미션</div>
+          <div class="home-mission-text" id="homeMissionText">오늘의 미션을 시작해 볼까요?</div>
+        </div>
+        <button class="btn btn-primary" id="homeMissionGo" type="button">미션 하러 가기 ➜</button>
+      </div>
+      <div class="mission-bar"><div class="mission-bar-fill" id="homeMissionFill"></div></div>
+      <div class="home-mission-sub" id="homeMissionSub">오늘의 미션을 불러오는 중...</div>
+    </div>
+
+    <div class="home-groups">
+      <article class="home-group-card" data-group="basic">
+        <div class="home-group-head"><span class="home-group-emoji">📚</span><div><h2>기초공부</h2><p>한글·받아쓰기·숫자·주판·한자·시계·영어</p></div></div>
+        <div class="home-group-btns">
+          <button class="home-tab-btn" data-tab="hangul" type="button"><span>🔤</span>한글</button>
+          <button class="home-tab-btn" data-tab="dictation" type="button"><span>✏️</span>받아쓰기</button>
+          <button class="home-tab-btn" data-tab="math" type="button"><span>🔢</span>숫자</button>
+          <button class="home-tab-btn" data-tab="abacus" type="button"><span>🧮</span>주판</button>
+          <button class="home-tab-btn" data-tab="hanja" type="button"><span>🀄</span>한자</button>
+          <button class="home-tab-btn" data-tab="clock" type="button"><span>⏰</span>시계</button>
+          <button class="home-tab-btn" data-tab="english" type="button"><span>🍎</span>영어</button>
+        </div>
+      </article>
+      <article class="home-group-card" data-group="think">
+        <div class="home-group-head"><span class="home-group-emoji">🧭</span><div><h2>생각·탐험</h2><p>동화·두뇌퍼즐·생각법정·과학상식·게임</p></div></div>
+        <div class="home-group-btns">
+          <button class="home-tab-btn" data-tab="story" type="button"><span>📖</span>동화</button>
+          <button class="home-tab-btn" data-tab="brain" type="button"><span>🧩</span>두뇌퍼즐</button>
+          <button class="home-tab-btn" data-tab="court" type="button"><span>⚖️</span>생각법정</button>
+          <button class="home-tab-btn" data-tab="science" type="button"><span>🔬</span>과학상식</button>
+          <button class="home-tab-btn" data-tab="game" type="button"><span>🎮</span>게임</button>
+        </div>
+      </article>
+      <article class="home-group-card" data-group="room">
+        <div class="home-group-head"><span class="home-group-emoji">🏠</span><div><h2>내 방</h2><p>오늘의 미션·방 꾸미기·잠자기 ASMR</p></div></div>
+        <div class="home-group-btns">
+          <button class="home-tab-btn" data-tab="mission" type="button"><span>📅</span>미션</button>
+          <button class="home-tab-btn" data-tab="room" type="button"><span>🎀</span>방 꾸미기</button>
+          <button class="home-tab-btn" data-tab="sleep" type="button"><span>🌙</span>ASMR</button>
+        </div>
+      </article>
+    </div>
+
+    <button class="home-all-toggle" id="homeAllToggle" type="button" aria-expanded="false" aria-controls="fullNavWrap">전체 보기 ▾</button>
+    <div class="home-all" id="fullNavWrap" hidden>
+      <nav class="nav-grid" id="fullNav" aria-label="놀이 메뉴">
+        <button class="nav-btn" data-tab="hangul">🔤 한글</button>
+        <button class="nav-btn" data-tab="dictation">✏️ 받아쓰기</button>
+        <button class="nav-btn" data-tab="math">🔢 숫자·곱셈</button>
+        <button class="nav-btn" data-tab="abacus">🧮 주판</button>
+        <button class="nav-btn" data-tab="hanja">🀄 한자</button>
+        <button class="nav-btn" data-tab="clock">⏰ 시계</button>
+        <button class="nav-btn" data-tab="story">📖 동화</button>
+        <button class="nav-btn" data-tab="english">🍎 영어</button>
+        <button class="nav-btn" data-tab="brain">🧩 두뇌퍼즐</button>
+        <button class="nav-btn" data-tab="court">⚖️ 생각법정</button>
+        <button class="nav-btn" data-tab="science">🔬 과학상식</button>
+        <button class="nav-btn" data-tab="mission">📅 오늘의 미션</button>
+        <button class="nav-btn" data-tab="game">🎮 게임</button>
+        <button class="nav-btn" data-tab="room">🎀 방 꾸미기</button>
+        <button class="nav-btn" data-tab="sleep">🌙 ASMR</button>
+      </nav>
+    </div>
+  </section>
 
   <!-- 1. HANGUL -->
-  <section class="panel active" id="panel-hangul">
+  <section class="panel" id="panel-hangul">
     <div class="split-grid">
       <div class="card">
         <div class="klevel-row" role="tablist" aria-label="한글 단계 선택">
@@ -1081,7 +1206,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
           <div class="k-story" id="hStory" style="display:none;"></div>
           <p class="question-text" id="hQuestion">이 그림의 이름은?</p>
           <p class="question-hint" id="hHint">알맞은 글자를 톡 눌러 보세요!</p>
-          <button class="speak-btn" id="hSpeakBtn" type="button">🔊 소리 듣기</button>
+          <button class="speak-btn" id="hSpeakBtn" type="button">🔊 읽어주기</button>
         </div>
         <div class="choices-grid" id="hChoices"></div>
         <div class="k-card-area" id="hCardArea" style="display:none;">
@@ -1097,6 +1222,12 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
           <span class="feedback-msg" id="hFeedback"></span>
           <button class="next-btn" id="hNextBtn" type="button">다음 문제 ➜</button>
         </div>
+        <div class="garden-box" id="hGardenBox" aria-live="polite">
+          <div class="garden-head"><span class="garden-title">🌷 내 꽃밭</span><span class="garden-count" id="hFlowerCount">0송이</span></div>
+          <div class="garden-plot" id="hGardenPlot"><span class="garden-empty">문제를 맞히면 꽃이 피어요!</span></div>
+          <div class="garden-bar"><div class="garden-bar-fill" id="hGardenFill"></div></div>
+          <div class="garden-next" id="hGardenNext">5문제 더 맞히면 꽃 1송이 · ⭐ +2 보너스!</div>
+        </div>
       </div>
 
       <div class="card">
@@ -1110,16 +1241,25 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
   <section class="panel" id="panel-math">
     <div class="split-grid">
       <div class="card">
-        <div class="mode-pills">
-          <button class="pill-btn active" data-mmode="two">두 자리 덧셈·뺄셈</button>
+        <div class="klevel-row" role="tablist" aria-label="숫자 난이도 선택">
+          <button class="klevel-btn active" type="button" data-mlevel="basic">기본<small>예비 초1</small></button>
+          <button class="klevel-btn" type="button" data-mlevel="challenge">🔥 도전<small>초2</small></button>
+        </div>
+        <p class="klevel-desc" id="mLevelDesc">기본 예비 초1: 한 자리 덧셈·뺄셈과 세 수 계산을 차근차근 연습해요.</p>
+        <div class="mode-pills" id="mBasicModes">
+          <button class="pill-btn active" data-mmode="addsub1">한 자리 덧셈·뺄셈</button>
           <button class="pill-btn" data-mmode="three">세 수 계산</button>
+        </div>
+        <div class="mode-pills" id="mChallengeModes" style="display:none;">
+          <button class="pill-btn" data-mmode="two">두 자리 받아올림·내림</button>
           <button class="pill-btn" data-mmode="gugu_low">구구단 (2~5단)</button>
           <button class="pill-btn" data-mmode="gugu_high">구구단 (6~9단)</button>
         </div>
         <div class="prompt-stage">
           <span class="big-emoji" id="mEmoji">✏️</span>
-          <p class="question-text" id="mQuestion">27 + 15 = ?</p>
-          <p class="question-hint" id="mHint">머리로 암산하거나 주판 탭에서 놓아 봐도 좋아요!</p>
+          <p class="question-text" id="mQuestion">3 + 4 = ?</p>
+          <p class="question-hint" id="mHint">손가락으로 하나씩 세어 봐도 좋아요!</p>
+          <button class="speak-btn" id="mSpeakBtn" type="button">🔊 읽어주기</button>
         </div>
         <div class="choices-grid" id="mChoices"></div>
         <div class="feedback-bar">
@@ -1131,11 +1271,13 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
       <div class="card">
         <h2 class="section-label">🌟 오늘의 셈·곱셈 실력</h2>
         <p style="margin:0 0 12px;font-size:14px;color:var(--muted);line-height:1.5;">
-          두 자리 받아올림·받아내림, 세 수 계산, 그리고 2단부터 9단까지 구구단을 풀면 ⭐을 모아서 방 꾸미기 친구들을 살 수 있어요!
+          기본에서는 한 자리 덧셈·뺄셈과 세 수 계산, 🔥 도전에서는 두 자리 받아올림·내림과 2~9단 구구단을 풀어요! 맞히면 ⭐을 모아서 방 꾸미기 친구들을 살 수 있어요.
         </p>
-        <div style="background:var(--surface-soft);border-radius:16px;padding:16px;text-align:center;">
-          <div style="font-size:13px;color:var(--muted);">숫자·곱셈 연속 정답</div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:800;color:var(--math);margin-top:4px;" id="mStreak">0연속</div>
+        <div class="garden-box" id="mGardenBox" aria-live="polite">
+          <div class="garden-head"><span class="garden-title">🌷 내 꽃밭</span><span class="garden-count" id="mFlowerCount">0송이</span></div>
+          <div class="garden-plot" id="mGardenPlot"><span class="garden-empty">문제를 맞히면 꽃이 피어요!</span></div>
+          <div class="garden-bar"><div class="garden-bar-fill" id="mGardenFill"></div></div>
+          <div class="garden-next" id="mGardenNext">5문제 더 맞히면 꽃 1송이 · ⭐ +2 보너스!</div>
         </div>
       </div>
     </div>
@@ -1195,6 +1337,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
           <span class="big-hanja" id="jChar">山</span>
           <p class="question-text" id="jQuestion">이 한자의 뜻과 음은?</p>
           <p class="question-hint" id="jHint">초등 1학년(8급) 필수 한자예요!</p>
+          <button class="speak-btn" id="jSpeakBtn" type="button">🔊 읽어주기</button>
         </div>
         <div class="choices-grid" id="jChoices"></div>
         <div class="feedback-bar">
@@ -1204,7 +1347,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
       </div>
 
       <div class="card">
-        <h2 class="section-label">🀄 눌러서 익히는 8급·기초 한자 63자</h2>
+        <h2 class="section-label" id="hanjaDeckTitle">🀄 눌러서 익히는 8급·기초 한자</h2>
         <div class="hanja-detail-box" id="hanjaDetail">
           <div style="font-family:'Hahmlet',serif;font-size:40px;font-weight:800;color:var(--hanja);" id="hdChar">一</div>
           <div>
@@ -1221,16 +1364,24 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
   <section class="panel" id="panel-clock">
     <div class="split-grid">
       <div class="card">
-        <div class="mode-pills">
+        <div class="klevel-row" role="tablist" aria-label="시계 난이도 선택">
+          <button class="klevel-btn active" type="button" data-clevel="basic">기본<small>정각·30분</small></button>
+          <button class="klevel-btn" type="button" data-clevel="challenge">🔥 도전<small>5분 단위</small></button>
+        </div>
+        <p class="klevel-desc" id="cLevelDesc">기본: 정각과 30분(반)을 읽고, 자유 시계로 마음껏 돌려 보아요.</p>
+        <div class="mode-pills" id="cBasicModes">
           <button class="pill-btn active" data-cmode="hour">정각 (몇 시)</button>
           <button class="pill-btn" data-cmode="half">30분 (몇 시 반)</button>
-          <button class="pill-btn" data-cmode="five">5분 단위</button>
           <button class="pill-btn" data-cmode="free">자유 시계 돌리기</button>
+        </div>
+        <div class="mode-pills" id="cChallengeModes" style="display:none;">
+          <button class="pill-btn" data-cmode="five">5분 단위</button>
         </div>
         <div class="prompt-stage">
           <div class="clock-svg-wrap" id="clockSvgWrap"></div>
           <p class="question-text" id="cQuestion">지금 시계는 몇 시 몇 분일까요?</p>
           <p class="question-hint" id="cHint">빨간 짧은 바늘이 시, 파란 긴 바늘이 분이에요!</p>
+          <button class="speak-btn" id="cSpeakBtn" type="button">🔊 읽어주기</button>
           <div id="clockFreeBtns" style="display:none;margin-top:12px;gap:8px;justify-content:center;flex-wrap:wrap;">
             <button class="pill-btn" id="cAddHourBtn" type="button">+ 1시간</button>
             <button class="pill-btn" id="cAdd30Btn" type="button">+ 30분</button>
@@ -1270,7 +1421,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
         </div>
 
         <div id="storyAudioBar" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <button class="next-btn" id="storyPlayBtn" type="button" style="background:var(--story);">▶ 동화 들려주기</button>
+          <button class="speak-btn" id="storyPlayBtn" type="button">🔊 읽어주기</button>
           <span style="font-size:13px;color:var(--muted);" id="storyAudioStatus">재생 버튼을 누르면 다정하게 읽어줘요!</span>
         </div>
 
@@ -1305,7 +1456,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
           <span class="big-emoji" id="eEmoji">🐘</span>
           <p class="question-text" id="eQuestion">"코끼리"는 영어로?</p>
           <p class="question-hint" id="eHint">발음 듣기 버튼을 눌러 소리를 들어 보세요!</p>
-          <button class="speak-btn" id="eSpeakBtn" type="button">🔊 영어 발음 듣기</button>
+          <button class="speak-btn" id="eSpeakBtn" type="button">🔊 읽어주기</button>
         </div>
         <div class="choices-grid" id="eChoices"></div>
         <div class="feedback-bar">
@@ -1334,7 +1485,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
           <b>키보드로 입력해서 자동 채점</b>도 돼요! 아래 입력칸에 쓴 뒤 [✅ 글자 입력 자동 채점]을 누르면 저절로 채점해 줘요.
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <button class="btn btn-primary" id="dictPlayBtn" type="button">🔊 문제 듣기</button>
+          <button class="speak-btn" id="dictPlayBtn" type="button">🔊 읽어주기</button>
           <button class="btn" id="dictSlowBtn" type="button" style="background:#FFF0EB;color:#B44123;">🐢 천천히 듣기</button>
           <button class="btn" id="dictPrevBtn" type="button" style="background:#F3EDE2;">◀ 이전</button>
           <button class="btn" id="dictNextBtn" type="button" style="background:#F3EDE2;">다음 ▶</button>
@@ -1371,12 +1522,12 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
             <button class="btn" id="dictRevealBtn" type="button" style="background:#FFF6E0;color:#92400E;">💡 정답 보기</button>
           </div>
         </div>
-        <div class="feedback" id="dictFeedback" style="margin-top:10px;"></div>
+        <div class="feedback" id="dictFeedback" style="margin-top:10px;" role="status" aria-live="polite"></div>
       </div>
 
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <h2 class="section-label" style="margin:0;">📋 40개 받아쓰기 급수표</h2>
+          <h2 class="section-label" id="dictListTitle" style="margin:0;">📋 받아쓰기 급수표</h2>
           <span class="badge" id="dictDoneCount">0 / 40 완료</span>
         </div>
         <div class="mini-deck" id="dictList" style="grid-template-columns:repeat(auto-fill,minmax(118px,1fr));"></div>
@@ -1728,7 +1879,7 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
 
       <div id="game-memory">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-          <div style="font-size:15px;font-weight:700;">영어·한자 카드와 알맞은 뜻 짝꿍 6쌍을 맞춰보세요! (클리어 시 ⭐ +1)</div>
+          <div style="font-size:15px;font-weight:700;">영어·한자 카드와 알맞은 뜻 짝꿍 <span id="memPairCount">6</span>쌍을 맞춰보세요! (클리어 시 ⭐ +1)</div>
           <div style="display:flex;align-items:center;gap:10px;">
             <span id="memMoves" style="font-weight:700;color:var(--muted);">시도 0번</span>
             <button class="btn btn-primary" id="memResetBtn" type="button">🔄 새 문제</button>
@@ -1850,6 +2001,8 @@ let dailyMission = null;   // { date, counts, bonusGiven, pool }
 let wrongNotes = [];       // [{ id, type, emoji, prompt, answer, options, hint, audio, svg, count, ts }]
 let thoughtLog = [];       // [{ date, topicId, emoji, title, choice, reason, ts }]
 let dictDone = {};         // { [dictIdx]: true } — completed dictation sentences
+let dictStarred = {};      // { [dictIdx]: true } — 받아쓰기 문장별 별 지급 기록 (중복 지급 방지, 저장됨)
+let garden = { count: 0, flowers: 0 };   // 누적 꽃밭 — 문제를 맞힌 누적 횟수(깎이지 않음), 5번마다 꽃 1송이
 
 try {
   if (typeof firebase !== "undefined" && firebase.initializeApp) {
@@ -1917,6 +2070,8 @@ function buildDbPayload() {
     wrongNotes,
     thoughtLog,
     dictDone,
+    dictStarred,
+    garden,
     petCare,
     updatedAt: new Date().toISOString()
   };
@@ -1932,6 +2087,8 @@ function buildDbPayload() {
   if (!Array.isArray(payload.wrongNotes)) payload.wrongNotes = [];
   if (!Array.isArray(payload.thoughtLog)) payload.thoughtLog = [];
   if (!payload.dictDone || typeof payload.dictDone !== "object") payload.dictDone = {};
+  if (!payload.dictStarred || typeof payload.dictStarred !== "object" || Array.isArray(payload.dictStarred)) payload.dictStarred = {};
+  if (!payload.garden || typeof payload.garden !== "object" || Array.isArray(payload.garden)) payload.garden = { count: 0, flowers: 0 };
   if (!payload.petCare || typeof payload.petCare !== "object" || Array.isArray(payload.petCare)) payload.petCare = {};
   if (!payload.roomBgs || typeof payload.roomBgs !== "object" || Array.isArray(payload.roomBgs)) payload.roomBgs = normalizedRoomBgs();
   if (typeof payload.updatedAt !== "string") payload.updatedAt = new Date().toISOString();
@@ -2151,44 +2308,160 @@ function shuffle(arr) {
   return a;
 }
 
-// Tabs
-document.querySelectorAll(".nav-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const tab = btn.dataset.tab;
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
-    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
-    document.body.classList.toggle("sleep-mode", tab === "sleep");
-    document.getElementById("brandBadge").textContent = tab === "sleep" ? "🌙" : "🐣";
-    if (tab === "hangul" && typeof nextHangul === "function") nextHangul();
-    else if (tab === "dictation" && typeof DICTATION_LIST !== "undefined") {
-      dictIdx = Math.floor(Math.random() * DICTATION_LIST.length);
-      renderDictation();
-      setTimeout(resizeDictCanvas, 60);
-    }
-    else if (tab === "math" && typeof nextMath === "function") nextMath();
-    else if (tab === "hanja" && typeof nextHanja === "function") nextHanja();
-    else if (tab === "english" && typeof nextEnglish === "function") nextEnglish();
-    else if (tab === "brain" && typeof nextBrain === "function") nextBrain();
-    else if (tab === "science" && typeof nextScience === "function") nextScience();
-    else if (tab === "court" && typeof enterCourtTab === "function") enterCourtTab();
-    else if (tab === "mission" && typeof refreshLearningUI === "function") refreshLearningUI();
-    else if (tab === "game" && typeof initMemoryGame === "function") {
-      initMemoryGame();
-      makeBalloonRound();
-      if (typeof resetReviewGame === "function") resetReviewGame();
-    }
-    else if (tab === "room" && typeof renderRoomStage === "function") renderRoomStage();
-  });
-});
+// Tabs & Home hub (1단계 정리: 홈 = 오늘의 미션 + 큰 그룹 카드 3개 + 전체 보기 토글)
+const TAB_LABELS = {
+  hangul: "🔤 한글", dictation: "✏️ 받아쓰기", math: "🔢 숫자·곱셈", abacus: "🧮 주판",
+  hanja: "🀄 한자", clock: "⏰ 시계", story: "📖 동화", english: "🍎 영어",
+  brain: "🧩 두뇌퍼즐", court: "⚖️ 생각법정", science: "🔬 과학상식", mission: "📅 오늘의 미션",
+  game: "🎮 게임", room: "🎀 방 꾸미기", sleep: "🌙 ASMR"
+};
+let homeMode = true;
+let activeTab = "home";
 
+function renderHomeHub() {
+  if (typeof missionState !== "function") return;
+  if (typeof ensureDailyMission === "function") ensureDailyMission();
+  const ms = missionState();
+  const pct = ms.total ? Math.round((ms.done / ms.total) * 100) : 0;
+  const sub = document.getElementById("homeMissionSub");
+  if (sub) sub.textContent = `오늘의 미션 ${ms.done} / ${ms.total} 완료` + (ms.done >= ms.total ? " 🎉" : "");
+  const fill = document.getElementById("homeMissionFill");
+  if (fill) fill.style.width = `${pct}%`;
+  const text = document.getElementById("homeMissionText");
+  if (text) {
+    const nextRow = ms.rows.find(r => !r.isDone);
+    text.textContent = nextRow
+      ? `다음 미션: ${nextRow.label} (${nextRow.cur} / ${nextRow.target})`
+      : "오늘의 미션을 모두 끝냈어요! 내일도 새로운 미션이 기다려요 🎉";
+  }
+}
+
+function toggleHomeAll(force) {
+  const wrap = document.getElementById("fullNavWrap");
+  const btn = document.getElementById("homeAllToggle");
+  if (!wrap) return false;
+  const open = typeof force === "boolean" ? force : !!wrap.hidden;
+  wrap.hidden = !open;
+  if (btn) {
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.textContent = open ? "접기 ▴" : "전체 보기 ▾";
+  }
+  return open;
+}
+
+function goHome() {
+  homeMode = true;
+  activeTab = "home";
+  if (document.body && document.body.classList) document.body.classList.add("home-mode");
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn, .home-tab-btn").forEach(b => b.classList.remove("active"));
+  const hub = document.getElementById("homeHub");
+  if (hub) hub.style.display = "";
+  const bar = document.getElementById("tabBar");
+  if (bar) bar.hidden = true;
+  if (document.body && document.body.classList) document.body.classList.toggle("sleep-mode", false);
+  const badge = document.getElementById("brandBadge");
+  if (badge) badge.textContent = "🐣";
+  renderHomeHub();
+  if (typeof window.scrollTo === "function") { try { window.scrollTo(0, 0); } catch (e) {} }
+}
+
+function activateTab(tab) {
+  if (!tab) return;
+  const panel = document.getElementById("panel-" + tab);
+  if (!panel) return;
+  homeMode = false;
+  activeTab = tab;
+  if (document.body && document.body.classList) document.body.classList.remove("home-mode");
+  document.querySelectorAll(".nav-btn, .home-tab-btn").forEach(b => b.classList.toggle("active", b.dataset && b.dataset.tab === tab));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
+  if (document.body && document.body.classList) document.body.classList.toggle("sleep-mode", tab === "sleep");
+  const badge = document.getElementById("brandBadge");
+  if (badge) badge.textContent = tab === "sleep" ? "🌙" : "🐣";
+  const hub = document.getElementById("homeHub");
+  if (hub) hub.style.display = "none";
+  const bar = document.getElementById("tabBar");
+  if (bar) bar.hidden = false;
+  const titleEl = document.getElementById("tabBarTitle");
+  if (titleEl) titleEl.textContent = TAB_LABELS[tab] || tab;
+  if (tab === "hangul" && typeof nextHangul === "function") nextHangul();
+  else if (tab === "dictation" && typeof DICTATION_LIST !== "undefined") {
+    dictIdx = Math.floor(Math.random() * DICTATION_LIST.length);
+    renderDictation();
+    setTimeout(resizeDictCanvas, 60);
+  }
+  else if (tab === "math" && typeof nextMath === "function") nextMath();
+  else if (tab === "hanja" && typeof nextHanja === "function") nextHanja();
+  else if (tab === "english" && typeof nextEnglish === "function") nextEnglish();
+  else if (tab === "brain" && typeof nextBrain === "function") nextBrain();
+  else if (tab === "science" && typeof nextScience === "function") nextScience();
+  else if (tab === "court" && typeof enterCourtTab === "function") enterCourtTab();
+  else if (tab === "mission" && typeof refreshLearningUI === "function") refreshLearningUI();
+  else if (tab === "game" && typeof initMemoryGame === "function") {
+    initMemoryGame();
+    makeBalloonRound();
+    if (typeof resetReviewGame === "function") resetReviewGame();
+  }
+  else if (tab === "room" && typeof renderRoomStage === "function") renderRoomStage();
+  if (typeof window.scrollTo === "function") { try { window.scrollTo(0, 0); } catch (e) {} }
+}
+
+function initHomeHub() {
+  document.querySelectorAll(".nav-btn, .home-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+  });
+  const toggle = document.getElementById("homeAllToggle");
+  if (toggle) toggle.addEventListener("click", () => toggleHomeAll());
+  const back = document.getElementById("homeBackBtn");
+  if (back) back.addEventListener("click", goHome);
+  const go = document.getElementById("homeMissionGo");
+  if (go) go.addEventListener("click", () => activateTab("mission"));
+  toggleHomeAll(false);
+  goHome();
+}
+
+// 오답 선택 직후 0.8~1초 쿨타임으로 무지성 연타를 막고, 다정한 힌트를 보여 준다.
+const CHOICE_COOLDOWN_MS = 900;
+function nudgeHintFor(choicesId) {
+  const hintId = String(choicesId || "").replace(/Choices$/, "Hint");
+  if (!hintId || hintId === choicesId) return;
+  const el = document.getElementById(hintId);
+  if (!el) return;
+  if (!el.textContent) el.textContent = "💡 천천히 다시 생각해 보고 골라 보세요!";
+  if (el.classList) {
+    el.classList.remove("hint-warm");
+    if (typeof el.offsetWidth === "number") { try { void el.offsetWidth; } catch (e) {} }
+    el.classList.add("hint-warm");
+  }
+}
 function renderChoices(container, opts, answer, onPick) {
   container.innerHTML = opts.map(o => `<button class="choice-btn" type="button">${o}</button>`).join("");
-  container.querySelectorAll(".choice-btn").forEach(btn => {
+  const buttons = container.querySelectorAll ? container.querySelectorAll(".choice-btn") : [];
+  let cooling = false;
+  buttons.forEach(btn => {
     btn.addEventListener("click", () => {
+      if (cooling || btn.disabled) return;
+      if (btn.classList && btn.classList.contains("wrong")) return;
       const ok = btn.textContent === answer;
       btn.classList.add(ok ? "correct" : "wrong");
       playChime(ok);
       onPick(ok, btn);
+      if (ok) {
+        buttons.forEach(b => { b.disabled = true; });
+        return;
+      }
+      cooling = true;
+      nudgeHintFor(container.id);
+      buttons.forEach(b => {
+        if (!b.classList.contains("correct")) { b.disabled = true; b.classList.add("cooldown"); }
+      });
+      setTimeout(() => {
+        cooling = false;
+        buttons.forEach(b => {
+          b.classList.remove("cooldown");
+          if (!b.classList.contains("wrong")) b.disabled = false;
+        });
+      }, CHOICE_COOLDOWN_MS);
     });
   });
 }
@@ -2283,7 +2556,6 @@ function pickFromBag(key, arr) {
 }
 
 let hMode = "word", hCurrent = null, hSolved = false, hWrongThis = false;
-let hStreak = 0;
 let hCards = null;
 let hType = null;
 let kLevel = "2";
@@ -2606,13 +2878,14 @@ function hideHangulExtras() {
 
 function kAwardCorrect() {
   hSolved = true;
-  hStreak++;
   let reward = 1;
   const notes = [];
   if (kLevel === "3") { reward += 1; notes.push("3단계 보너스"); }
-  if (hStreak % 5 === 0) { reward += 2; notes.push("🔥 " + hStreak + "문제 연속 정답 보너스"); }
+  // 누적 꽃밭: 오답으로 깎이지 않고, 5문제 맞힐 때마다 꽃 1송이 + 별 보너스 +2
+  if (addGardenCorrect()) { reward += 2; notes.push("🌷 꽃 1송이 피었어요! 보너스 +2"); }
   addStar(reward);
   playChime(true);
+  renderGarden();
   return { reward: reward, text: "정답! ⭐ +" + reward + (notes.length ? " (" + notes.join(" · ") + ")" : "") };
 }
 
@@ -2657,9 +2930,8 @@ function hSubmitChoice(choice) {
     quizCorrect("hangul", hCurrent.emoji, hCurrent.prompt, hCurrent.answer, hCurrent.options, hWrongThis);
     return true;
   }
-  hStreak = 0;
   hWrongThis = true;
-  document.getElementById("hFeedback").textContent = "아직이에요. 이유를 읽고 다시 골라 볼까요?";
+  document.getElementById("hFeedback").textContent = "괜찮아요! 꽃밭은 그대로 남아 있어요. 이유를 읽고 다시 골라 볼까요?";
   setHangulReason("💡 " + (hCurrent.why || "천천히 다시 생각해 보세요!"), false);
   quizWrong("hangul", hCurrent.emoji, hCurrent.prompt, hCurrent.answer, hCurrent.options, hCurrent.why || "천천히 다시 생각해 보세요!");
   return false;
@@ -2711,9 +2983,8 @@ function kCardPick(idx) {
     quizCorrect("hangul", hCurrent.emoji, hCurrent.prompt, hCurrent.answer, hCurrent.options, hWrongThis);
     return true;
   }
-  hStreak = 0;
   hWrongThis = true;
-  document.getElementById("hFeedback").textContent = "아직 순서가 어색해요. 카드를 다시 놓아 볼까요?";
+  document.getElementById("hFeedback").textContent = "괜찮아요! 꽃밭은 그대로 남아 있어요. 아직 순서가 어색해요. 카드를 다시 놓아 볼까요?";
   setHangulReason("💡 " + (hCurrent.why || "카드 순서를 바꿔 보세요!"), false);
   quizWrong("hangul", hCurrent.emoji, hCurrent.prompt, hCurrent.answer, hCurrent.options, hCurrent.why || "카드 순서를 바꿔 보세요!");
   return false;
@@ -2932,14 +3203,75 @@ document.getElementById("hCardResetBtn").addEventListener("click", kCardReset);
 kSetLevel(kLevel);
 
 // ======================== 2. MATH & GUGUDAN ========================
-let mMode = "two", mStreak = 0, mSolved = false;
+// 1단계 정리: 기본(예비 초1)에는 한 자리 덧셈·뺄셈과 세 수 계산만,
+// 초2 수준(두 자리 받아올림·내림, 구구단 2~9단)은 🔥 도전 단계로 분리한다.
+let mLevel = "basic";
+let mMode = "addsub1", mSolved = false, mWrongThis = false, mCurrent = null;
+try {
+  const savedMLevel = localStorage.getItem("daeun_mlevel");
+  if (savedMLevel === "basic" || savedMLevel === "challenge") mLevel = savedMLevel;
+} catch (e) {}
+const M_LEVEL_MODES = { basic: ["addsub1", "three"], challenge: ["two", "gugu_low", "gugu_high"] };
+const M_LEVEL_DESC = {
+  basic: "기본 예비 초1: 한 자리 덧셈·뺄셈과 세 수 계산을 차근차근 연습해요.",
+  challenge: "🔥 도전 초2: 두 자리 받아올림·내림과 2~9단 구구단에 도전해요!"
+};
+if (M_LEVEL_MODES[mLevel].indexOf(mMode) === -1) mMode = M_LEVEL_MODES[mLevel][0];
+
+function mSetLevel(level) {
+  level = String(level);
+  if (level !== "basic" && level !== "challenge") level = "basic";
+  mLevel = level;
+  try { localStorage.setItem("daeun_mlevel", level); } catch (e) {}
+  if (M_LEVEL_MODES[mLevel].indexOf(mMode) === -1) mMode = M_LEVEL_MODES[mLevel][0];
+  document.querySelectorAll("[data-mlevel]").forEach(b => b.classList.toggle("active", b.dataset.mlevel === mLevel));
+  document.querySelectorAll("[data-mmode]").forEach(b => b.classList.toggle("active", b.dataset.mmode === mMode));
+  const basicBox = document.getElementById("mBasicModes");
+  if (basicBox) basicBox.style.display = mLevel === "basic" ? "" : "none";
+  const chalBox = document.getElementById("mChallengeModes");
+  if (chalBox) chalBox.style.display = mLevel === "challenge" ? "" : "none";
+  const desc = document.getElementById("mLevelDesc");
+  if (desc) desc.textContent = M_LEVEL_DESC[mLevel];
+}
+
+function speakMathText(qText) {
+  return String(qText || "").replace(/\+/g, " 더하기 ").replace(/×/g, " 곱하기 ").replace(/-/g, " 빼기 ").replace(/=/g, " 는 ").replace(/\?/g, " ").replace(/\s+/g, " ").trim();
+}
 
 function nextMath() {
   mSolved = false;
+  mWrongThis = false;
   document.getElementById("mFeedback").textContent = "";
-  let ans = 0, qText = "", emoji = "✏️", hint = "머리로 암산하거나 주판 탭에서 놓아 봐도 좋아요!";
+  let ans = 0, qText = "", emoji = "✏️", hint = "손가락으로 하나씩 세어 봐도 좋아요!";
+  if (M_LEVEL_MODES[mLevel].indexOf(mMode) === -1) mMode = M_LEVEL_MODES[mLevel][0];
 
-  if (mMode === "two") {
+  if (mMode === "addsub1") {
+    // 예비 초1 기본: 한 자리 수끼리, 받아올림·받아내림 없이 (합은 10까지)
+    if (Math.random() < 0.5) {
+      const a = 1 + Math.floor(Math.random() * 9);
+      const b = 1 + Math.floor(Math.random() * Math.max(1, 10 - a));
+      ans = a + b; qText = `${a} + ${b} = ?`;
+    } else {
+      const a = 2 + Math.floor(Math.random() * 8);
+      const b = 1 + Math.floor(Math.random() * (a - 1));
+      ans = a - b; qText = `${a} - ${b} = ?`;
+    }
+  } else if (mMode === "three") {
+    const a = 2 + Math.floor(Math.random() * 5);
+    const b = 2 + Math.floor(Math.random() * 5);
+    const c = 1 + Math.floor(Math.random() * 4);
+    ans = a + b + c; qText = `${a} + ${b} + ${c} = ?`;
+  } else if (mMode === "gugu_low") {
+    const dan = 2 + Math.floor(Math.random() * 4); // 2~5단
+    const n = 1 + Math.floor(Math.random() * 9);
+    ans = dan * n; qText = `${dan} × ${n} = ?`;
+    emoji = "✖️"; hint = `${dan}을 ${n}번 더하면 얼마일까요?`;
+  } else if (mMode === "gugu_high") {
+    const dan = 6 + Math.floor(Math.random() * 4); // 6~9단
+    const n = 1 + Math.floor(Math.random() * 9);
+    ans = dan * n; qText = `${dan} × ${n} = ?`;
+    emoji = "🚀"; hint = `${dan}단 구구단을 떠올려 보세요!`;
+  } else { // two: 두 자리 받아올림·받아내림 (도전)
     const isAdd = Math.random() < 0.55;
     if (isAdd) {
       const a = 15 + Math.floor(Math.random() * 50);
@@ -2950,21 +3282,7 @@ function nextMath() {
       const b = 13 + Math.floor(Math.random() * (a - 15));
       ans = a - b; qText = `${a} - ${b} = ?`;
     }
-  } else if (mMode === "three") {
-    const a = 3 + Math.floor(Math.random() * 9);
-    const b = 3 + Math.floor(Math.random() * 9);
-    const c = 2 + Math.floor(Math.random() * 8);
-    ans = a + b + c; qText = `${a} + ${b} + ${c} = ?`;
-  } else if (mMode === "gugu_low") {
-    const dan = 2 + Math.floor(Math.random() * 4); // 2~5단
-    const n = 1 + Math.floor(Math.random() * 9);
-    ans = dan * n; qText = `${dan} × ${n} = ?`;
-    emoji = "✖️"; hint = `${dan}을 ${n}번 더하면 얼마일까요?`;
-  } else {
-    const dan = 6 + Math.floor(Math.random() * 4); // 6~9단
-    const n = 1 + Math.floor(Math.random() * 9);
-    ans = dan * n; qText = `${dan} × ${n} = ?`;
-    emoji = "🚀"; hint = `${dan}단 구구단을 떠올려 보세요!`;
+    emoji = "🔥"; hint = "일의 자리부터 차근차근 계산해 보세요!";
   }
 
   document.getElementById("mEmoji").textContent = emoji;
@@ -2979,24 +3297,40 @@ function nextMath() {
   }
 
   const opts = shuffle([...cand]).map(String);
-  let mWrongThis = false;
-  renderChoices(document.getElementById("mChoices"), opts, String(ans), (ok) => {
-    if (ok && !mSolved) {
-      mSolved = true; mStreak += 1;
-      document.getElementById("mStreak").textContent = `${mStreak}연속`;
-      addStar(1);
-      document.getElementById("mFeedback").textContent = "와! 정말 잘 푸네요! ⭐ +1";
-      quizCorrect("math", emoji, qText, String(ans), opts, mWrongThis);
-    } else if (!ok && !mSolved) {
-      mWrongThis = true;
-      mStreak = 0;
-      document.getElementById("mStreak").textContent = "0연속";
-      document.getElementById("mFeedback").textContent = "천천히 다시 한 번 계산해 볼까요?";
-      quizWrong("math", emoji, qText, String(ans), opts, hint);
-    }
+  mCurrent = { emoji: emoji, qText: qText, answer: String(ans), options: opts, hint: hint };
+  renderChoices(document.getElementById("mChoices"), opts, String(ans), (ok, btn) => {
+    mSubmitAnswer(btn ? btn.textContent : "");
   });
 }
 
+function mSubmitAnswer(choice) {
+  if (!mCurrent || mSolved) return null;
+  const ok = String(choice) === String(mCurrent.answer);
+  if (ok) {
+    mSolved = true;
+    let reward = 1;
+    const notes = [];
+    if (addGardenCorrect()) { reward += 2; notes.push("🌷 꽃 1송이 피었어요! 보너스 +2"); }
+    addStar(reward);
+    renderGarden();
+    document.getElementById("mFeedback").textContent = "와! 정말 잘 푸네요! ⭐ +" + reward + (notes.length ? " (" + notes.join(" · ") + ")" : "");
+    quizCorrect("math", mCurrent.emoji, mCurrent.qText, mCurrent.answer, mCurrent.options, mWrongThis);
+    return true;
+  }
+  mWrongThis = true;
+  // 틀려도 꽃밭은 그대로! 0으로 리셋하지 않는다.
+  document.getElementById("mFeedback").textContent = "괜찮아요! 꽃밭은 그대로 남아 있어요. 천천히 다시 계산해 볼까요?";
+  document.getElementById("mHint").textContent = mCurrent.hint;
+  quizWrong("math", mCurrent.emoji, mCurrent.qText, mCurrent.answer, mCurrent.options, mCurrent.hint);
+  return false;
+}
+
+document.querySelectorAll("[data-mlevel]").forEach(b => {
+  b.addEventListener("click", () => {
+    mSetLevel(b.dataset.mlevel);
+    nextMath();
+  });
+});
 document.querySelectorAll("[data-mmode]").forEach(b => {
   b.addEventListener("click", () => {
     mMode = b.dataset.mmode;
@@ -3005,6 +3339,9 @@ document.querySelectorAll("[data-mmode]").forEach(b => {
   });
 });
 document.getElementById("mNextBtn").addEventListener("click", nextMath);
+document.getElementById("mSpeakBtn").addEventListener("click", () => {
+  speakKorean(speakMathText(document.getElementById("mQuestion").textContent));
+});
 
 // ======================== 3. ABACUS (초급 커리큘럼 + 정답 알려줘) ========================
 const ROD_LABELS = ["천", "백", "십", "일"];
@@ -3317,6 +3654,8 @@ let jMode = "meaning", jSolved = false;
 
 function renderHanjaDeck() {
   const deck = document.getElementById("jDeck");
+  const title = document.getElementById("hanjaDeckTitle");
+  if (title) title.textContent = `🀄 눌러서 익히는 8급·기초 한자 ${HANJA_LIST.length}자`;
   deck.innerHTML = HANJA_LIST.map((h, i) => `
     <button class="deck-item" type="button" data-jidx="${i}">
       <span class="hj">${h.c}</span>
@@ -3390,9 +3729,40 @@ document.querySelectorAll("[data-jmode]").forEach(b => {
   });
 });
 document.getElementById("jNextBtn").addEventListener("click", nextHanja);
+document.getElementById("jSpeakBtn").addEventListener("click", () => {
+  speakKorean(document.getElementById("jQuestion").textContent);
+});
 
 // ======================== 4-B. CLOCK ========================
+// 1단계 정리: 기본(정각·30분·자유)과 🔥 도전(5분 단위) 분리
+let cLevel = "basic";
 let cMode = "hour", cHour = 3, cMin = 0, cSolved = false;
+try {
+  const savedCLevel = localStorage.getItem("daeun_clevel");
+  if (savedCLevel === "basic" || savedCLevel === "challenge") cLevel = savedCLevel;
+} catch (e) {}
+const C_LEVEL_MODES = { basic: ["hour", "half", "free"], challenge: ["five"] };
+const C_LEVEL_DESC = {
+  basic: "기본: 정각과 30분(반)을 읽고, 자유 시계로 마음껏 돌려 보아요.",
+  challenge: "🔥 도전: 5분 단위까지 정확히 읽어 봐요!"
+};
+if (C_LEVEL_MODES[cLevel].indexOf(cMode) === -1) cMode = C_LEVEL_MODES[cLevel][0];
+
+function cSetLevel(level) {
+  level = String(level);
+  if (level !== "basic" && level !== "challenge") level = "basic";
+  cLevel = level;
+  try { localStorage.setItem("daeun_clevel", level); } catch (e) {}
+  if (C_LEVEL_MODES[cLevel].indexOf(cMode) === -1) cMode = C_LEVEL_MODES[cLevel][0];
+  document.querySelectorAll("[data-clevel]").forEach(b => b.classList.toggle("active", b.dataset.clevel === cLevel));
+  document.querySelectorAll("[data-cmode]").forEach(b => b.classList.toggle("active", b.dataset.cmode === cMode));
+  const basicBox = document.getElementById("cBasicModes");
+  if (basicBox) basicBox.style.display = cLevel === "basic" ? "" : "none";
+  const chalBox = document.getElementById("cChallengeModes");
+  if (chalBox) chalBox.style.display = cLevel === "challenge" ? "" : "none";
+  const desc = document.getElementById("cLevelDesc");
+  if (desc) desc.textContent = C_LEVEL_DESC[cLevel];
+}
 
 function drawClockSVG(hour, min) {
   const minAngle = min * 6;
@@ -3440,6 +3810,7 @@ function nextClock() {
   const freeBtns = document.getElementById("clockFreeBtns");
   const choicesEl = document.getElementById("cChoices");
   const nextBtn = document.getElementById("cNextBtn");
+  if (C_LEVEL_MODES[cLevel].indexOf(cMode) === -1) cMode = C_LEVEL_MODES[cLevel][0];
 
   if (cMode === "free") {
     freeBtns.style.display = "flex";
@@ -3485,6 +3856,12 @@ function nextClock() {
   });
 }
 
+document.querySelectorAll("[data-clevel]").forEach(b => {
+  b.addEventListener("click", () => {
+    cSetLevel(b.dataset.clevel);
+    nextClock();
+  });
+});
 document.querySelectorAll("[data-cmode]").forEach(b => {
   b.addEventListener("click", () => {
     cMode = b.dataset.cmode;
@@ -3493,6 +3870,9 @@ document.querySelectorAll("[data-cmode]").forEach(b => {
   });
 });
 document.getElementById("cNextBtn").addEventListener("click", nextClock);
+document.getElementById("cSpeakBtn").addEventListener("click", () => {
+  speakKorean("지금 시계는 몇 시 몇 분일까요? 빨간 짧은 바늘이 시, 파란 긴 바늘이 분이에요.");
+});
 document.getElementById("cAddHourBtn").addEventListener("click", () => { cHour = (cHour % 12) + 1; playBeadClick(); updateClockFreeUI(); });
 document.getElementById("cAdd30Btn").addEventListener("click", () => {
   cMin += 30; if (cMin >= 60) { cMin -= 60; cHour = (cHour % 12) + 1; }
@@ -3578,7 +3958,7 @@ function stopStoryAudio() {
   storyAudio.pause();
   storyAudio.currentTime = 0;
   sAudioPlaying = false;
-  document.getElementById("storyPlayBtn").textContent = "▶ 동화 들려주기";
+  document.getElementById("storyPlayBtn").textContent = "🔊 읽어주기";
   document.getElementById("storyAudioStatus").textContent = "재생 버튼을 누르면 다정하게 읽어줘요!";
 }
 
@@ -5990,12 +6370,14 @@ function applyLearningState(s, refresh) {
   if (Array.isArray(s.wrongNotes)) wrongNotes = s.wrongNotes.filter(n => n && n.id && n.answer !== undefined && n.answer !== null);
   if (Array.isArray(s.thoughtLog)) thoughtLog = s.thoughtLog;
   if (s.dictDone && typeof s.dictDone === "object") dictDone = s.dictDone;
+  if (s.dictStarred && typeof s.dictStarred === "object" && !Array.isArray(s.dictStarred)) dictStarred = s.dictStarred;
+  if (s.garden && typeof s.garden === "object" && !Array.isArray(s.garden)) garden = normalizeGarden(s.garden);
   if (refresh) refreshLearningUI();
 }
 
 function saveLearningState() {
   try {
-    localStorage.setItem("daeun_learn_v1", JSON.stringify({ dailyMission, wrongNotes, thoughtLog, dictDone }));
+    localStorage.setItem("daeun_learn_v1", JSON.stringify({ dailyMission, wrongNotes, thoughtLog, dictDone, dictStarred, garden }));
   } catch (e) {}
   markLocalDirty();
   queueDbSave();
@@ -6080,6 +6462,45 @@ function renderTodayStats() {
   if (bEl) bEl.textContent = `${(dailyMission && dailyMission.counts && dailyMission.counts.brain) || 0}문제`;
   const sEl = document.getElementById("sciToday");
   if (sEl) sEl.textContent = `${(dailyMission && dailyMission.counts && dailyMission.counts.science) || 0}문제`;
+}
+
+// ---------- 누적 꽃밭 (연속 정답 0 리셋 대신 깎이지 않는 누적 게이지) ----------
+function normalizeGarden(g) {
+  const count = g && typeof g.count === "number" && isFinite(g.count) && g.count > 0 ? Math.floor(g.count) : 0;
+  const flowers = g && typeof g.flowers === "number" && isFinite(g.flowers) && g.flowers > 0 ? Math.floor(g.flowers) : 0;
+  return { count: count, flowers: Math.max(flowers, Math.floor(count / 5)) };
+}
+function gardenSeed() { return garden.count % 5; }
+function saveGardenLocal() {
+  try {
+    localStorage.setItem("daeun_learn_v1", JSON.stringify({ dailyMission, wrongNotes, thoughtLog, dictDone, dictStarred, garden }));
+  } catch (e) {}
+}
+function addGardenCorrect() {
+  garden.count += 1;
+  let bloomed = false;
+  const flowers = Math.floor(garden.count / 5);
+  if (flowers > garden.flowers) { garden.flowers = flowers; bloomed = true; }
+  saveGardenLocal();
+  return bloomed;
+}
+function renderGarden() {
+  const seed = gardenSeed();
+  const remain = seed === 0 ? 5 : 5 - seed;
+  const flowerArt = Array.from({ length: Math.min(garden.flowers, 20) }, () => `<span class="garden-flower">🌷</span>`).join("");
+  const sproutArt = Array.from({ length: seed }, () => `<span class="garden-sprout">🌱</span>`).join("");
+  const plotHtml = (flowerArt + sproutArt) || `<span class="garden-empty">아직 씨앗이에요. 문제를 맞히면 꽃이 피어요!</span>`;
+  const nextText = `다음 꽃까지 ${remain}문제! 꽃이 필 때마다 ⭐ +2 보너스`;
+  ["h", "m"].forEach(pre => {
+    const cnt = document.getElementById(pre + "FlowerCount");
+    if (cnt) cnt.textContent = `${garden.flowers}송이`;
+    const plot = document.getElementById(pre + "GardenPlot");
+    if (plot) plot.innerHTML = plotHtml;
+    const fill = document.getElementById(pre + "GardenFill");
+    if (fill) fill.style.width = `${seed * 20}%`;
+    const nxt = document.getElementById(pre + "GardenNext");
+    if (nxt) nxt.textContent = nextText;
+  });
 }
 
 // ---------- Wrong note store ----------
@@ -6264,6 +6685,8 @@ function refreshLearningUI() {
   renderTodayStats();
   renderCourtLog();
   if (typeof renderDictList === "function") renderDictList();
+  if (typeof renderGarden === "function") renderGarden();
+  if (typeof renderHomeHub === "function") renderHomeHub();
 }
 
 // ======================== BRAIN PUZZLE (두뇌퍼즐) ========================
@@ -6910,6 +7333,8 @@ renderHangulDeck();
 renderHanjaDeck();
 renderEnglishDeck();
 buildAbacus();
+mSetLevel(mLevel);
+cSetLevel(cLevel);
 nextHangul();
 nextMath();
 nextHanja();
@@ -6969,7 +7394,7 @@ let dictIdx = Math.floor(Math.random() * DICTATION_LIST.length);
 let dictHintOn = false;
 let dictPenMode = "pen";   // "pen" | "thick" | "eraser"
 let dictSelfRevealed = false;
-let dictStarred = {};      // per-session: star awarded once per sentence
+let dictBusy = false;      // 중복 클릭·중복 지급 방지
 const dictAudio = new Audio();
 const dictCanvas = document.getElementById("dictCanvas");
 const dCtx = dictCanvas.getContext("2d");
@@ -7024,7 +7449,10 @@ dictCanvas.addEventListener("mousemove", (e) => { if (!dictDrawing) return; cons
 window.addEventListener("mouseup", () => { dictDrawing = false; });
 dictCanvas.addEventListener("touchstart", (e) => { e.preventDefault(); dictDrawing = true; applyDictPenStyle(); const p = getCanvasPos(e); dCtx.beginPath(); dCtx.moveTo(p.x, p.y); }, { passive: false });
 dictCanvas.addEventListener("touchmove", (e) => { e.preventDefault(); if (!dictDrawing) return; const p = getCanvasPos(e); dCtx.lineTo(p.x, p.y); dCtx.stroke(); }, { passive: false });
+dictCanvas.addEventListener("touchend", (e) => { e.preventDefault(); dictDrawing = false; }, { passive: false });
+dictCanvas.addEventListener("touchcancel", () => { dictDrawing = false; });
 window.addEventListener("touchend", () => { dictDrawing = false; });
+window.addEventListener("touchcancel", () => { dictDrawing = false; });
 
 function canvasHasInk() {
   try {
@@ -7050,6 +7478,8 @@ function renderDictList() {
     const doneCount = DICTATION_LIST.filter((_, i) => dictDone[i]).length;
     cnt.textContent = `${doneCount} / ${DICTATION_LIST.length} 완료`;
   }
+  const title = document.getElementById("dictListTitle");
+  if (title) title.textContent = `📋 ${DICTATION_LIST.length}개 받아쓰기 급수표`;
 }
 
 function renderDictation() {
@@ -7058,6 +7488,7 @@ function renderDictation() {
   document.getElementById("dictHintOverlay").textContent = item.text;
   document.getElementById("dictHintOverlay").style.display = dictHintOn ? "flex" : "none";
   document.getElementById("dictInput").value = "";
+  if (document.getElementById("dictInput").classList) document.getElementById("dictInput").classList.remove("dict-input-ok");
   const fb = document.getElementById("dictFeedback");
   fb.textContent = "";
   fb.className = "feedback";
@@ -7083,6 +7514,21 @@ function playDictAudio(rate) {
   }
 }
 
+// 받아쓰기 한 줄 이유/힌트: 정답을 그대로 알려 주지 않고 어디가 다른지 짚어 준다.
+function dictCompareHint(raw, target) {
+  const a = String(raw || "").replace(/\s+/g, " ").trim();
+  const b = String(target || "");
+  if (!a) return "먼저 귀를 기울여 잘 듣고 써 보세요!";
+  const aNo = a.replace(/\s/g, "");
+  const bNo = b.replace(/\s/g, "");
+  if (aNo === bNo && a !== b) return "띄어쓰기만 다시 확인해 보세요! 낱말 사이를 띄어 써요.";
+  if (aNo.length < bNo.length) return `빠진 글자가 있어요! 천천히 다시 들어 보세요 (내가 쓴 글자 ${aNo.length}개 / 들어야 할 글자 ${bNo.length}개).`;
+  if (aNo.length > bNo.length) return `글자가 조금 많아요! 천천히 다시 들어 보세요 (내가 쓴 글자 ${aNo.length}개 / 들어야 할 글자 ${bNo.length}개).`;
+  let i = 0;
+  while (i < aNo.length && i < bNo.length && aNo[i] === bNo[i]) i++;
+  return `앞에서 ${i + 1}번째 글자부터 달라요. 그 부분을 다시 들어 보세요!`;
+}
+
 function revealDictAnswer(showGrade) {
   const target = DICTATION_LIST[dictIdx].text;
   document.getElementById("dictAnswerText").textContent = `"${target}"`;
@@ -7090,6 +7536,8 @@ function revealDictAnswer(showGrade) {
   document.getElementById("dictSelfGradeRow").classList.toggle("show", !!showGrade);
   dictSelfRevealed = true;
   if (showGrade) {
+    playChime(true);
+    speakKorean("정답은 " + target + " 이에요. 내가 쓴 글씨와 비교해 보세요.");
     const fb = document.getElementById("dictFeedback");
     fb.textContent = "위 정답과 내가 쓴 글씨를 눈으로 비교해 보세요! 똑같이 썼으면 ⭕, 다시 쓰고 싶으면 ❌를 눌러요.";
     fb.className = "feedback warn";
@@ -7097,6 +7545,9 @@ function revealDictAnswer(showGrade) {
 }
 
 function completeDictation(mode) {
+  if (dictBusy) return false;
+  dictBusy = true;
+  setTimeout(() => { dictBusy = false; }, 350);
   const target = DICTATION_LIST[dictIdx].text;
   const fb = document.getElementById("dictFeedback");
   dictDone[dictIdx] = true;
@@ -7109,14 +7560,21 @@ function completeDictation(mode) {
   }
   playChime(true);
   if (gotStar) {
-    fb.textContent = mode === "typed" ? "와! 한 글자도 안 틀리고 완벽해요! ⭐ +1" : "똑같이 썼구나! 정말 잘했어요! ⭐ +1";
+    fb.textContent = mode === "typed" ? "✅ 정답! 한 글자도 안 틀리고 완벽해요! ⭐ +1" : "✅ 똑같이 썼구나! 정말 잘했어요! ⭐ +1";
+    speakKorean("정답이에요! 참 잘했어요!");
   } else {
     fb.textContent = "정답이에요! 이번 연습에서는 이미 별을 받은 문장이라, 다른 문장에도 도전해 볼까요? (✅ 완료 표시!)";
+    speakKorean("정답이에요!");
   }
   fb.className = "feedback ok";
+  document.getElementById("dictAnswerBox").classList.add("show");
+  document.getElementById("dictAnswerText").textContent = `"${target}"`;
   document.getElementById("dictSelfGradeRow").classList.remove("show");
+  if (document.getElementById("dictInput").classList) document.getElementById("dictInput").classList.add("dict-input-ok");
   clearWrongNote(noteId("dictation", dictNotePrompt(), target));
   saveLearningState();
+  queueDbSave(true);   // 별·완료 상태를 즉시 동기화
+  return true;
 }
 
 document.getElementById("dictPlayBtn").addEventListener("click", () => playDictAudio(1));
@@ -7138,27 +7596,37 @@ document.querySelectorAll("[data-pen]").forEach(btn => {
 });
 document.getElementById("dictSelfGradeBtn").addEventListener("click", () => revealDictAnswer(true));
 document.getElementById("dictRevealBtn").addEventListener("click", () => {
-  const target = DICTATION_LIST[dictIdx].text;
+  const item = DICTATION_LIST[dictIdx];
+  const target = item.text;
   const fb = document.getElementById("dictFeedback");
-  fb.textContent = `정답: "${target}"`;
-  fb.className = "feedback";
+  document.getElementById("dictAnswerText").textContent = `"${target}"`;
+  document.getElementById("dictAnswerBox").classList.add("show");
+  revealDictAnswer(false);
+  fb.textContent = `💡 정답: "${target}" — 🔊 버튼으로 한 번 더 들어 보세요.`;
+  fb.className = "feedback warn";
+  playChime(true);
+  speakKorean(item.text);
 });
 document.getElementById("dictSelfOkBtn").addEventListener("click", () => completeDictation("self"));
 document.getElementById("dictSelfNoBtn").addEventListener("click", () => {
   const item = DICTATION_LIST[dictIdx];
   const fb = document.getElementById("dictFeedback");
-  addWrongNote({ type: "dictation", emoji: "✏️", prompt: dictNotePrompt(), answer: item.text, audio: item.audio, hint: "🐢 천천히 듣기를 눌러 다시 들어 보세요." });
+  const hint = "🐢 천천히 듣기를 눌러 다시 들어 보세요. 한 글자씩 천천히 써 보세요!";
+  addWrongNote({ type: "dictation", emoji: "✏️", prompt: dictNotePrompt(), answer: item.text, audio: item.audio, hint: hint });
+  playChime(false);
+  speakKorean("괜찮아요. 천천히 다시 들어 보세요.");
   fb.textContent = "괜찮아요! 오답노트에 저장했어요. 연습장을 지우고 한 번 더 써 보세요. ✏️";
   fb.className = "feedback err";
   document.getElementById("dictSelfGradeRow").classList.remove("show");
 });
 document.getElementById("dictCheckBtn").addEventListener("click", () => {
+  if (dictBusy) return;
   const inputEl = document.getElementById("dictInput");
   const raw = inputEl.value.trim().replace(/\s+/g, " ");
   const item = DICTATION_LIST[dictIdx];
   const target = item.text;
   const fb = document.getElementById("dictFeedback");
-  const noteInfo = () => ({ type: "dictation", emoji: "✏️", prompt: dictNotePrompt(), answer: target, audio: item.audio, hint: "🐢 천천히 듣기를 눌러 다시 들어 보세요." });
+  const noteInfo = (hint) => ({ type: "dictation", emoji: "✏️", prompt: dictNotePrompt(), answer: target, audio: item.audio, hint: hint || "🐢 천천히 듣기를 눌러 다시 들어 보세요." });
   if (!raw) {
     if (dictSelfRevealed || canvasHasInk()) {
       fb.textContent = "연습장에 손으로 썼다면 [👀 정답 확인하고 채점하기]를 눌러 스스로 채점해 주세요! 키보드 자동 채점은 아래 입력칸에 글자를 입력하면 돼요.";
@@ -7173,15 +7641,27 @@ document.getElementById("dictCheckBtn").addEventListener("click", () => {
   if (raw === target) {
     inputEl.value = raw;
     completeDictation("typed");
-  } else if (ansNoSpace === targetNoSpace) {
-    fb.textContent = "글자는 다 맞았는데 띄어쓰기만 한 번 더 확인해 볼까요?";
-    fb.className = "feedback warn";
-    addWrongNote(Object.assign(noteInfo(), { hint: "띄어쓰기를 눈으로 잘 살펴보세요!" }));
   } else {
-    fb.textContent = "아쉬워요! 다시 한 번 천천히 듣고 써 보세요.";
-    fb.className = "feedback err";
-    addWrongNote(noteInfo());
+    // 즉시 시각·음성 피드백 + 한 줄 이유/힌트 (오답노트 호환 형식 유지)
+    const hint = dictCompareHint(raw, target);
+    playChime(false);
+    if (ansNoSpace === targetNoSpace) {
+      fb.textContent = "✏️ 글자는 다 맞았는데 " + hint;
+      fb.className = "feedback warn";
+    } else {
+      fb.textContent = "✏️ 아쉬워요! " + hint;
+      fb.className = "feedback err";
+    }
+    speakKorean("괜찮아요. 다시 한 번 들어 볼까요?");
+    addWrongNote(Object.assign(noteInfo(hint), { hint: hint }));
   }
+});
+document.getElementById("dictInput").addEventListener("keydown", (e) => {
+  if (e && e.key === "Enter") document.getElementById("dictCheckBtn").click();
+});
+document.getElementById("dictInput").addEventListener("input", () => {
+  const fb = document.getElementById("dictFeedback");
+  if (fb && fb.className === "feedback err") { fb.textContent = ""; fb.className = "feedback"; }
 });
 document.querySelector('[data-tab="dictation"]').addEventListener("click", () => setTimeout(resizeDictCanvas, 60));
 renderDictation();
@@ -7320,10 +7800,13 @@ const STUDY_PAIRS = [
   { id: "p17", a: "6+8", b: "14" },
   { id: "p18", a: "3×6", b: "18" }
 ];
+const MEM_PAIR_COUNT = 6;
 let memCards = [], memOpen = [], memLock = false, memMoves = 0, memMatched = 0;
 
 function initMemoryGame() {
-  const picks = [...STUDY_PAIRS].sort(() => Math.random() - 0.5).slice(0, 6);
+  const memCountEl = document.getElementById("memPairCount");
+  if (memCountEl) memCountEl.textContent = String(MEM_PAIR_COUNT);
+  const picks = [...STUDY_PAIRS].sort(() => Math.random() - 0.5).slice(0, MEM_PAIR_COUNT);
   const deck = [];
   picks.forEach(p => {
     deck.push({ id: p.id, label: p.a });
@@ -7571,6 +8054,8 @@ nextScience();
 renderCourtTopic();
 renderTrick();
 resetReviewGame();
+initHomeHub();
+renderGarden();
 </script>
 </body>
 </html>
