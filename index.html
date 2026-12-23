@@ -145,6 +145,9 @@ body.sleep-mode .star-count { color: #F5C451; }
 .split-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
 @media (min-width: 760px) {
   .split-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+  /* 방 꾸미기 화면은 방을 넓게 보여 주기 위해 한 줄 전체를 쓴다 */
+  #panel-room .split-grid { grid-template-columns: 1fr; }
+  #panel-room .shop-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
 }
 
 .mode-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -336,7 +339,7 @@ body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
 .room-stage {
   position: relative;
   width: 100%;
-  height: 360px;
+  height: clamp(360px, 54vh, 520px);
   border-radius: 22px;
   overflow: hidden;
   border: 2px solid var(--border);
@@ -391,6 +394,59 @@ body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
 .room-stage.bg-sakura {
   background: linear-gradient(180deg, #FFE4F0 0%, #FFC2DE 62%, #E5F9DC 62%, #C7EBB8 100%);
 }
+.room-stage.bg-cozy {
+  background: linear-gradient(180deg, #FFE9D6 0%, #FFD9C2 62%, #E7C5A3 62%, #D5AE86 100%);
+}
+.room-stage.bg-xmas {
+  background:
+    radial-gradient(circle, rgba(255, 228, 130, 0.95) 0 2.2px, transparent 5px) 0 7px / 28px 14px repeat-x,
+    radial-gradient(circle at 50% 0%, rgba(255, 226, 150, 0.38), transparent 46%),
+    linear-gradient(180deg, #1C254E 0%, #2E3C74 62%, #6B4335 62%, #4A2E26 100%);
+}
+.room-stage.bg-xmas .room-window {
+  background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.55);
+}
+.room-stage.bg-xmas .room-window span {
+  background: linear-gradient(180deg, #0B1533 0%, #29407A 100%);
+  box-shadow: inset 0 0 6px rgba(255,255,255,0.8);
+}
+.room-stage.bg-yard {
+  background:
+    radial-gradient(circle at 84% 16%, rgba(255, 245, 200, 0.95) 0 2.4%, rgba(255, 245, 200, 0) 9%),
+    linear-gradient(180deg, #17244F 0%, #3B4F93 46%, #9FB6E8 62%, #F5FAFF 62%, #D9E9FF 100%);
+}
+.room-stage.bg-yard .room-window { opacity: 0.3; }
+.room-stage .snow-layer { display: none; position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+.room-stage.bg-xmas .snow-layer, .room-stage.bg-yard .snow-layer { display: block; }
+.snow-layer::before, .snow-layer::after {
+  content: ""; position: absolute; top: -180px; left: 0; width: 100%; height: calc(100% + 180px);
+  background-image:
+    radial-gradient(2.2px 2.2px at 20px 30px, rgba(255,255,255,0.95) 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 90px 70px, rgba(255,255,255,0.85) 50%, transparent 51%),
+    radial-gradient(2.4px 2.4px at 150px 20px, rgba(255,255,255,0.9) 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 60px 120px, rgba(255,255,255,0.8) 50%, transparent 51%),
+    radial-gradient(2px 2px at 180px 140px, rgba(255,255,255,0.9) 50%, transparent 51%);
+  background-size: 210px 180px;
+  animation: snowFallA 9s linear infinite;
+}
+.snow-layer::after {
+  opacity: 0.7; background-size: 150px 150px;
+  animation: snowFallB 13s linear infinite; animation-delay: -4s;
+}
+@keyframes snowFallA { from { transform: translateY(0); } to { transform: translateY(180px); } }
+@keyframes snowFallB { from { transform: translateY(0); } to { transform: translateY(150px); } }
+.room-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.room-tab {
+  flex: 1 1 0; min-width: 92px; min-height: 50px; padding: 4px 8px;
+  border-radius: 14px; border: 2px solid var(--border);
+  background: var(--surface-soft); color: var(--ink);
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 15px; font-weight: 800;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1.15; cursor: pointer;
+}
+.room-tab small { font-size: 11px; font-weight: 700; color: var(--muted); }
+.room-tab.active { background: #FF6FA5; border-color: #E05A8E; color: #FFFFFF; }
+.room-tab.active small { color: rgba(255,255,255,0.92); }
 .dict-canvas-wrap {
   position: relative; background: #FFFDF8; border: 2px dashed #E5D7BD; border-radius: 18px;
   overflow: hidden; touch-action: none; margin: 10px 0;
@@ -471,6 +527,71 @@ body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
 .placed-item .item-art { width: 100%; height: 100%; pointer-events: none; }
 .placed-item.flipped .item-art { transform: scaleX(-1); }
 .placed-item svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.placed-item.glow-item .item-art { filter: drop-shadow(0 0 5px rgba(255, 215, 110, 0.7)); }
+.room-stage.night-mode .placed-item.glow-item { filter: drop-shadow(0 0 12px rgba(255, 228, 140, 0.95)) drop-shadow(0 0 26px rgba(255, 200, 90, 0.6)); z-index: 45 !important; }
+.room-stage.night-mode .placed-item.glow-item .item-art { filter: brightness(1.15) drop-shadow(0 0 8px rgba(255, 220, 120, 0.9)); }
+.pet-name-tag {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(100% + 4px); white-space: nowrap; pointer-events: none;
+  background: #FFFFFF; color: #7A2A4E; border: 1.5px solid #FF8AB8;
+  border-radius: 999px; padding: 1px 8px;
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 11.5px; font-weight: 800;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.12); z-index: 36;
+}
+.placed-item.has-name .speech-bubble { bottom: calc(100% + 26px); }
+.pet-sheet-backdrop {
+  position: fixed; inset: 0; z-index: 130; display: none;
+  align-items: flex-end; justify-content: center;
+  background: rgba(20, 16, 12, 0.45);
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+}
+.pet-sheet-backdrop.open { display: flex; }
+.pet-sheet {
+  position: relative; width: 100%; max-width: 440px; max-height: 86vh; overflow-y: auto;
+  background: #FFFDF8; border: 2px solid #E5D7BD; border-radius: 24px;
+  padding: 16px 16px 18px; box-shadow: 0 -10px 34px rgba(0,0,0,0.22);
+}
+.pet-sheet-close {
+  position: absolute; top: 10px; right: 10px; width: 38px; height: 38px;
+  border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-soft);
+  font-size: 16px; font-weight: 800; cursor: pointer; color: var(--ink);
+}
+.pet-sheet-head { display: flex; align-items: center; gap: 12px; padding-right: 42px; margin-bottom: 12px; }
+.pet-sheet-avatar {
+  width: 74px; height: 74px; flex: 0 0 74px; border-radius: 20px;
+  background: #FFF0F6; border: 1.5px solid #FBCFE8; display: grid; place-items: center; padding: 6px;
+}
+.pet-sheet-avatar svg { width: 100%; height: 100%; }
+.pet-sheet-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 22px; line-height: 1.2; }
+.pet-sheet-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.pet-gauges { display: grid; gap: 8px; margin-bottom: 12px; }
+.pet-gauge-row { display: grid; grid-template-columns: 74px 1fr 44px; align-items: center; gap: 8px; }
+.pet-gauge-label { font-size: 13px; font-weight: 800; }
+.pet-gauge-bar { height: 14px; border-radius: 999px; background: #F1E8DA; overflow: hidden; }
+.pet-gauge-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+.pet-gauge-fill.happy { background: linear-gradient(90deg, #FB7185, #F472B6); }
+.pet-gauge-fill.full { background: linear-gradient(90deg, #FBBF24, #F59E0B); }
+.pet-gauge-val { font-size: 12.5px; font-weight: 800; text-align: right; color: #78350F; }
+.pet-name-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.pet-name-input {
+  flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 14px;
+  border: 2px solid #E5D7BD; background: #FFFDF8; font-family: inherit;
+  font-size: 16px; color: var(--ink);
+}
+.pet-name-input:focus { outline: none; border-color: #E76F51; }
+.pet-action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pet-action-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pet-action-btn {
+  min-height: 46px; padding: 6px 8px; border-radius: 14px; border: 1.5px solid var(--border);
+  background: var(--surface-soft); color: var(--ink); font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 14.5px; cursor: pointer;
+}
+.pet-action-btn:active { transform: scale(0.97); }
+.pet-action-btn.pat { background: #FFE4EF; border-color: #F9A8D4; }
+.pet-action-btn.snack { background: #FFF6E0; border-color: #FCD34D; }
+.pet-action-btn.active { background: #FF6FA5; border-color: #E05A8E; color: #FFFFFF; }
+.pet-sheet-msg { min-height: 22px; margin-top: 8px; font-size: 13px; font-weight: 700; color: #BE185D; text-align: center; }
+.pet-manage-label { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 14px; color: var(--muted); margin: 12px 0 6px; }
 
 .speech-bubble {
   position: absolute;
@@ -540,6 +661,9 @@ body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
 .shop-name { font-size: 12.5px; font-weight: 800; line-height: 1.2; }
 .shop-price { font-size: 12px; font-weight: 700; color: #C2410C; }
 .shop-card.owned .shop-price { color: #A6265B; }
+.shop-card.premium { background: linear-gradient(180deg, #FFFBEB, #FEF3C7); border-color: #F59E0B; }
+.shop-card.premium.owned { background: linear-gradient(180deg, #FFFBEB, #FDE68A); border-color: #D97706; }
+.shop-card.premium .shop-price { color: #B45309; }
 
 /* Sleep ASMR */
 .night-hero {
@@ -1129,25 +1253,32 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
   <section class="panel" id="panel-room">
     <div class="split-grid">
       <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <h2 class="section-label" style="margin:0;">🎀 다은이의 비밀 방</h2>
+          <span class="badge" id="roomSelInfo">1번방</span>
+        </div>
+        <div class="room-tabs" id="roomTabs" aria-label="방 고르기"></div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-size:12.5px;color:var(--muted);font-weight:700;">배경</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;" id="bgButtons"></div>
         </div>
         <div class="room-stage bg-sunny" id="roomStage">
           <div class="room-window"><span></span><span></span><span></span><span></span></div>
+          <div class="snow-layer" aria-hidden="true"></div>
         </div>
         <div class="room-toolbar">
-          <span style="font-size:13px;color:var(--muted);" id="roomGuide">캐릭터를 톡 누르면 말을 걸어요! 상점에서 친구를 골라 방 안을 눌러 놓아 보세요.</span>
+          <span style="font-size:13px;color:var(--muted);" id="roomGuide">캐릭터를 톡 누르면 쓰다듬고 간식을 줄 수 있어요! 상점에서 아이템을 골라 방 안을 눌러 놓아 보세요.</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="pill-btn active" id="roomRoamBtn" type="button">🚶 산책 ON</button>
             <button class="pill-btn" id="roomNightBtn" type="button">🌙 밤불 끄기</button>
             <button class="pill-btn" id="roomFlipBtn" type="button">↔️ 뒤집기</button>
             <button class="pill-btn" id="roomFrontBtn" type="button">⬆️ 앞으로</button>
-            <button class="pill-btn" id="roomSmallerBtn" type="button">작게</button>
-            <button class="pill-btn" id="roomBiggerBtn" type="button">크게</button>
+            <button class="pill-btn" id="roomSmallerBtn" type="button">🔹 작게</button>
+            <button class="pill-btn" id="roomNormalBtn" type="button">🔸 보통</button>
+            <button class="pill-btn" id="roomBiggerBtn" type="button">🔶 크게</button>
             <button class="pill-btn" id="roomDupBtn" type="button">👯 하나 더</button>
             <button class="pill-btn" id="roomRemoveBtn" type="button" style="color:#B91C1C;">빼기</button>
-            <button class="pill-btn" id="roomClearBtn" type="button" style="color:#B91C1C;">비우기</button>
+            <button class="pill-btn" id="roomClearBtn" type="button" style="color:#B91C1C;">이 방 비우기</button>
           </div>
         </div>
       </div>
@@ -1162,6 +1293,8 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
           <button class="shop-tab" data-cat="cat" type="button">🐾 고양이·냥템</button>
           <button class="shop-tab" data-cat="friend" type="button">🧚 친구들</button>
           <button class="shop-tab" data-cat="furn" type="button">🛋️ 가구·소품</button>
+          <button class="shop-tab" data-cat="xmas" type="button">🎄 겨울·크리스마스</button>
+          <button class="shop-tab" data-cat="premium" type="button">👑 보물·대형</button>
         </div>
         <div class="shop-grid" id="shopGrid"></div>
       </div>
@@ -1509,6 +1642,64 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
   </section>
 </div>
 
+<!-- PET CARE & ITEM MANAGE SHEET -->
+<div class="pet-sheet-backdrop" id="petSheet" role="dialog" aria-modal="true" aria-labelledby="petSheetTitle">
+  <div class="pet-sheet">
+    <button class="pet-sheet-close" id="petSheetClose" type="button" aria-label="닫기">✕</button>
+    <div class="pet-sheet-head">
+      <div class="pet-sheet-avatar" id="petSheetAvatar"></div>
+      <div style="min-width:0;flex:1;">
+        <div class="pet-sheet-title" id="petSheetTitle">친구 돌보기</div>
+        <div class="pet-sheet-sub" id="petSheetSub"></div>
+      </div>
+    </div>
+    <div id="petCareSection">
+      <div class="pet-gauges">
+        <div class="pet-gauge-row">
+          <span class="pet-gauge-label">💗 행복도</span>
+          <div class="pet-gauge-bar"><div class="pet-gauge-fill happy" id="petHappyFill" style="width:0%"></div></div>
+          <span class="pet-gauge-val" id="petHappyVal">0%</span>
+        </div>
+        <div class="pet-gauge-row">
+          <span class="pet-gauge-label">🍚 배부름</span>
+          <div class="pet-gauge-bar"><div class="pet-gauge-fill full" id="petFullFill" style="width:0%"></div></div>
+          <span class="pet-gauge-val" id="petFullVal">0%</span>
+        </div>
+      </div>
+      <div class="pet-name-row">
+        <input type="text" class="pet-name-input" id="petNameInput" maxlength="12" placeholder="이름을 지어 주세요 (예: 초코)">
+        <button class="btn btn-primary" id="petNameSaveBtn" type="button">이름표</button>
+      </div>
+      <div class="pet-action-grid">
+        <button class="pet-action-btn pat" id="petPatBtn" type="button">🖐️ 쓰다듬기</button>
+        <button class="pet-action-btn snack" data-snack="milk" type="button">🥛 우유</button>
+        <button class="pet-action-btn snack" data-snack="cake" type="button">🍓 딸기 케이크</button>
+        <button class="pet-action-btn snack" data-snack="cookie" type="button">🍪 별 쿠키</button>
+      </div>
+      <div class="pet-sheet-msg" id="petSheetMsg"></div>
+    </div>
+    <div id="itemManageSection">
+      <div class="pet-manage-label" id="itemSizeLabel">🔧 크기 조절</div>
+      <div class="pet-action-grid three">
+        <button class="pet-action-btn" id="itemSmallerBtn" type="button">🔹 작게</button>
+        <button class="pet-action-btn" id="itemNormalBtn" type="button">🔸 보통</button>
+        <button class="pet-action-btn" id="itemBiggerBtn" type="button">🔶 크게</button>
+      </div>
+      <div class="pet-manage-label">🏠 다른 방으로 옮기기</div>
+      <div class="pet-action-grid three" id="itemMoveRoomBtns">
+        <button class="pet-action-btn" data-move-room="1" type="button">1번방</button>
+        <button class="pet-action-btn" data-move-room="2" type="button">2번방</button>
+        <button class="pet-action-btn" data-move-room="3" type="button">3번방</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="pill-btn" id="itemFlipBtn2" type="button">↔️ 뒤집기</button>
+        <button class="pill-btn" id="itemDupBtn2" type="button">👯 하나 더</button>
+        <button class="pill-btn" id="itemRemoveBtn2" type="button" style="color:#B91C1C;">🗑️ 빼기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <audio id="audioPlayer" loop preload="auto"></audio>
 <audio id="wordAudio" preload="auto"></audio>
 
@@ -1583,12 +1774,14 @@ function buildDbPayload() {
     ownedIds,
     ownedBgs,
     currentBg,
+    roomBgs: normalizedRoomBgs(),
     placedItems,
     roamOn,
     dailyMission,
     wrongNotes,
     thoughtLog,
     dictDone,
+    petCare,
     updatedAt: new Date().toISOString()
   };
   // Firestore는 undefined 값을 거부하므로 JSON 직렬화로 undefined 키/값을 제거한다.
@@ -1603,6 +1796,8 @@ function buildDbPayload() {
   if (!Array.isArray(payload.wrongNotes)) payload.wrongNotes = [];
   if (!Array.isArray(payload.thoughtLog)) payload.thoughtLog = [];
   if (!payload.dictDone || typeof payload.dictDone !== "object") payload.dictDone = {};
+  if (!payload.petCare || typeof payload.petCare !== "object" || Array.isArray(payload.petCare)) payload.petCare = {};
+  if (!payload.roomBgs || typeof payload.roomBgs !== "object" || Array.isArray(payload.roomBgs)) payload.roomBgs = normalizedRoomBgs();
   if (typeof payload.updatedAt !== "string") payload.updatedAt = new Date().toISOString();
   return payload;
 }
@@ -1675,11 +1870,14 @@ function queueDbSave(immediate = false) {
 function applyRemoteState(s, remoteUpdatedAt, rerender = false) {
   if (!s || typeof s !== "object") return;
   if (typeof s.stars === "number") stars = s.stars;
+  else if (typeof s.stars === "string" && s.stars.trim() !== "" && isFinite(Number(s.stars))) stars = Number(s.stars);
   if (Array.isArray(s.ownedIds) && s.ownedIds.length) ownedIds = s.ownedIds;
   if (Array.isArray(s.ownedBgs) && s.ownedBgs.length) ownedBgs = s.ownedBgs;
-  if (s.currentBg) currentBg = s.currentBg;
+  if (typeof s.currentBg === "string" && s.currentBg) currentBg = s.currentBg;
+  if (s.roomBgs && typeof s.roomBgs === "object" && !Array.isArray(s.roomBgs)) roomBgs = s.roomBgs;
   if (Array.isArray(s.placedItems)) placedItems = s.placedItems;
   if (typeof s.roamOn === "boolean") roamOn = s.roamOn;
+  if (s.petCare && typeof s.petCare === "object" && !Array.isArray(s.petCare)) petCare = s.petCare;
   applyLearningState(s, false);
   saveStars(true);
   try {
@@ -1687,12 +1885,15 @@ function applyRemoteState(s, remoteUpdatedAt, rerender = false) {
     localStorage.setItem("daeun_room_bgs", JSON.stringify(ownedBgs));
     localStorage.setItem("daeun_room_bg", currentBg);
     localStorage.setItem("daeun_room_placed", JSON.stringify(placedItems));
+    localStorage.setItem("daeun_pet_care", JSON.stringify(petCare));
+    localStorage.setItem("daeun_room_bgs_map", JSON.stringify(roomBgs));
     if (remoteUpdatedAt) localStorage.setItem(DB_LS_UPDATED, remoteUpdatedAt);
     localStorage.setItem(DB_LS_DIRTY, "0");
   } catch (e) {}
   dbRev = dbSavedRev;
   setDbStatus("saved");
   if (rerender) {
+    renderRoomTabs();
     renderRoomBgs();
     renderShop();
     renderRoomStage();
@@ -3126,6 +3327,73 @@ const SHOP_ITEMS = [
   {
     id: "cat_cushion", name: "발바닥 냥이 방석", price: 4, size: 92, isChar: false, catGroup: "cat",
     svg: `<svg viewBox="0 0 110 90"><ellipse cx="55" cy="54" rx="38" ry="26" fill="#FCE7F3" stroke="#F472B6" stroke-width="3"/><ellipse cx="55" cy="60" rx="16" ry="12" fill="#F472B6"/><circle cx="35" cy="44" r="7" fill="#F472B6"/><circle cx="48" cy="36" r="7" fill="#F472B6"/><circle cx="62" cy="36" r="7" fill="#F472B6"/><circle cx="75" cy="44" r="7" fill="#F472B6"/></svg>`
+  }  ,
+  {
+    id: "xmas_tree_glow", name: "반짝이는 크리스마스 트리", price: 16, size: 104, isChar: false, glow: true, groups: ["xmas"],
+    svg: `<svg viewBox="0 0 100 110"><ellipse cx="50" cy="103" rx="26" ry="5" fill="rgba(20,20,40,0.25)"/><rect x="44" y="86" width="12" height="14" rx="3" fill="#7F5539"/><polygon points="50,12 32,42 68,42" fill="#2D6A4F"/><polygon points="50,28 26,62 74,62" fill="#40916C"/><polygon points="50,46 20,86 80,86" fill="#1B4332"/><circle cx="50" cy="10" r="7" fill="#FFE066"/><circle cx="50" cy="10" r="12" fill="none" stroke="#FFE066" stroke-width="1.5" opacity="0.6"/><circle cx="42" cy="40" r="3.5" fill="#FF595E"/><circle cx="58" cy="48" r="3.5" fill="#FFCA3A"/><circle cx="38" cy="60" r="3.5" fill="#8ECAE6"/><circle cx="62" cy="66" r="3.5" fill="#FF595E"/><circle cx="44" cy="78" r="3.5" fill="#FFCA3A"/><circle cx="58" cy="80" r="3.5" fill="#8ECAE6"/><path d="M30 44 Q50 36 70 44" stroke="#FFE066" stroke-width="1.8" fill="none" opacity="0.75"/><path d="M24 64 Q50 56 76 64" stroke="#FFE066" stroke-width="1.8" fill="none" opacity="0.65"/></svg>`
+  },
+  {
+    id: "xmas_snowman", name: "눈사람 친구", price: 10, size: 76, isChar: true, groups: ["xmas"],
+    lines: ["안녕 다은아! ⛄", "나는 눈사람 친구야!", "추워도 다은이랑 놀면 따뜻해~", "메리 크리스마스! 🎄"],
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="27" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/><rect x="30" y="16" width="40" height="20" rx="4" fill="#1E293B"/><rect x="24" y="34" width="52" height="7" rx="3.5" fill="#334155"/><circle cx="40" cy="52" r="3.5" fill="#1E293B"/><circle cx="60" cy="52" r="3.5" fill="#1E293B"/><polygon points="50,56 66,60 50,64" fill="#F97316"/><path d="M40 68 Q50 76 60 68" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="33" cy="61" r="4" fill="#FDA4AF" opacity="0.7"/><circle cx="67" cy="61" r="4" fill="#FDA4AF" opacity="0.7"/><path d="M30 78 Q50 88 70 78 L70 86 Q50 96 30 86 Z" fill="#EF4444"/></svg>`
+  },
+  {
+    id: "xmas_gift_pile", name: "선물 상자 더미", price: 10, size: 86, isChar: false, groups: ["xmas"],
+    svg: `<svg viewBox="0 0 110 100"><rect x="10" y="52" width="42" height="38" rx="4" fill="#EF4444"/><rect x="27" y="52" width="8" height="38" fill="#FDE047"/><rect x="10" y="66" width="42" height="8" fill="#FDE047"/><path d="M24 52 q-8-12 2-14 q8 2 6 14 Z M38 52 q8-12-2-14 q-8 2-6 14 Z" fill="#FDE047"/><rect x="54" y="60" width="42" height="30" rx="4" fill="#38BDF8"/><rect x="70" y="60" width="8" height="30" fill="#FFF"/><rect x="54" y="70" width="42" height="7" fill="#FFF"/><path d="M68 60 q-7-10 2-12 q6 2 5 12 Z M82 60 q7-10-2-12 q-6 2-5 12 Z" fill="#FFF"/><rect x="30" y="28" width="40" height="28" rx="4" fill="#A78BFA"/><rect x="46" y="28" width="8" height="28" fill="#FDE68A"/><rect x="30" y="39" width="40" height="7" fill="#FDE68A"/><path d="M43 28 q-7-10 2-11 q6 2 5 11 Z M57 28 q7-10-2-11 q-6 2-5 11 Z" fill="#FDE68A"/></svg>`
+  },
+  {
+    id: "xmas_cat_santa", name: "산타 모자 눈냥이", price: 12, size: 78, isChar: true, catGroup: "cat", groups: ["cat", "xmas"],
+    lines: ["야옹~ 메리 크리스마스! 🎅", "산타 모자 어때? 귀엽지!", "다은아 양말 어디 뒀어? 🧦", "고양이도 크리스마스 좋아~"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M22 44 L24 16 L44 32 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/><path d="M78 44 L76 16 L56 32 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/><path d="M27 38 L29 24 L39 32 Z" fill="#FBCFE8"/><path d="M73 38 L71 24 L61 32 Z" fill="#FBCFE8"/><ellipse cx="50" cy="60" rx="29" ry="26" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/><path d="M24 34 Q50 6 78 34 Q64 26 50 28 Q36 26 24 34 Z" fill="#EF4444"/><path d="M22 34 Q50 22 78 34 Q78 42 74 42 Q50 32 26 42 Q22 42 22 34 Z" fill="#FFFFFF"/><circle cx="78" cy="32" r="6" fill="#FFFFFF"/><circle cx="39" cy="58" r="4.5" fill="#38BDF8"/><circle cx="61" cy="58" r="4.5" fill="#38BDF8"/><circle cx="39" cy="57" r="2" fill="#0C4A6E"/><circle cx="61" cy="57" r="2" fill="#0C4A6E"/><polygon points="47,64 53,64 50,67" fill="#F472B6"/><path d="M44 71 Q50 76 56 71" stroke="#475569" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="31" cy="66" r="4.5" fill="#FBCFE8"/><circle cx="69" cy="66" r="4.5" fill="#FBCFE8"/></svg>`
+  },
+  {
+    id: "xmas_fireplace", name: "겨울 벽난로 & 양말", price: 14, size: 108, isChar: false, glow: true, groups: ["xmas"],
+    svg: `<svg viewBox="0 0 120 110"><rect x="14" y="18" width="92" height="84" rx="10" fill="#7C4A32"/><rect x="20" y="16" width="80" height="14" rx="6" fill="#9C6B4E"/><rect x="30" y="40" width="60" height="52" rx="8" fill="#2B1A12"/><path d="M42 88 Q36 70 48 60 Q50 70 56 64 Q60 76 70 66 Q78 78 72 88 Z" fill="#F97316"/><path d="M50 88 Q46 78 54 70 Q58 78 64 74 Q68 82 64 88 Z" fill="#FDE047"/><ellipse cx="60" cy="92" rx="34" ry="6" fill="#4A2A1A"/><path d="M22 22 Q32 34 44 24" stroke="#22C55E" stroke-width="3" fill="none"/><rect x="26" y="22" width="10" height="14" rx="2" fill="#EF4444"/><rect x="38" y="24" width="10" height="14" rx="2" fill="#22C55E"/><rect x="72" y="22" width="10" height="14" rx="2" fill="#FDE047"/><rect x="84" y="24" width="10" height="14" rx="2" fill="#38BDF8"/><rect x="96" y="16" width="8" height="10" rx="2" fill="#9C6B4E"/></svg>`
+  },
+  {
+    id: "xmas_wreath", name: "별빛 크리스마스 리스", price: 8, size: 70, isChar: false, glow: true, groups: ["xmas"],
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="32" fill="none" stroke="#2D6A4F" stroke-width="13"/><circle cx="50" cy="52" r="32" fill="none" stroke="#40916C" stroke-width="6" stroke-dasharray="10 7"/><circle cx="38" cy="30" r="4" fill="#EF4444"/><circle cx="64" cy="34" r="4" fill="#EF4444"/><circle cx="76" cy="56" r="4" fill="#EF4444"/><circle cx="58" cy="78" r="4" fill="#EF4444"/><circle cx="30" cy="62" r="4" fill="#EF4444"/><path d="M44 36 L48 44 L56 44 L50 49 L52 57 L44 52 L36 57 L38 49 L32 44 L40 44 Z" fill="#FDE047" opacity="0.9"/><path d="M40 84 l10 8 -10 4 Z M60 84 l-10 8 10 4 Z" fill="#EF4444"/></svg>`
+  },
+  {
+    id: "xmas_rudolph", name: "루돌프 사슴 친구", price: 12, size: 78, isChar: true, groups: ["xmas"],
+    lines: ["다은아 메리 크리스마스! 🦌", "내 빨간 코 반짝반짝!", "썰매 끌 준비 완료!", "같이 눈밭 달려 보자~"],
+    svg: `<svg viewBox="0 0 100 100"><path d="M30 30 Q18 20 22 8 M30 24 Q20 24 16 16" stroke="#92400E" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M70 30 Q82 20 78 8 M70 24 Q80 24 84 16" stroke="#92400E" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="26" cy="44" rx="10" ry="7" fill="#B07D4F" transform="rotate(-24 26 44)"/><ellipse cx="74" cy="44" rx="10" ry="7" fill="#B07D4F" transform="rotate(24 74 44)"/><ellipse cx="50" cy="58" rx="28" ry="26" fill="#B07D4F"/><ellipse cx="50" cy="66" rx="16" ry="12" fill="#F5E6D3"/><circle cx="40" cy="52" r="4" fill="#2A1608"/><circle cx="60" cy="52" r="4" fill="#2A1608"/><circle cx="50" cy="64" r="7" fill="#EF4444"/><circle cx="47" cy="61" r="2" fill="#FCA5A5"/></svg>`
+  },
+  {
+    id: "xmas_cocoa_table", name: "따뜻 코코아 머그 테이블", price: 8, size: 78, isChar: false, groups: ["xmas"],
+    svg: `<svg viewBox="0 0 100 90"><ellipse cx="50" cy="78" rx="40" ry="8" fill="rgba(60,30,10,0.18)"/><rect x="14" y="60" width="72" height="8" rx="4" fill="#B08968"/><rect x="22" y="68" width="8" height="16" rx="2" fill="#8B5E34"/><rect x="70" y="68" width="8" height="16" rx="2" fill="#8B5E34"/><path d="M32 26 h30 v22 a15 12 0 0 1 -30 0 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/><path d="M62 32 q12-2 10 8 q-2 8 -11 6" fill="none" stroke="#E2E8F0" stroke-width="4"/><ellipse cx="47" cy="28" rx="14" ry="4" fill="#7C4A32"/><path d="M40 18 q4-6 0-12 M50 18 q4-6 0-12" stroke="#E2E8F0" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.9"/><rect x="72" y="46" width="16" height="14" rx="3" fill="#EF4444"/><path d="M80 46 q-5-8 1-9 q4 1 3 9 Z M80 46 q5-8-1-9 q-4 1-3 9 Z" fill="#FDE047"/></svg>`
+  },
+  {
+    id: "big_gold_star_tree", name: "대왕 황금별 크리스마스 트리", price: 30, size: 130, isChar: false, glow: true, groups: ["premium", "xmas"],
+    svg: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="34" ry="6" fill="rgba(40,30,10,0.22)"/><rect x="52" y="94" width="16" height="16" rx="4" fill="#8B5E34"/><polygon points="60,18 34,52 86,52" fill="#2D6A4F"/><polygon points="60,38 26,78 94,78" fill="#40916C"/><polygon points="60,58 16,100 104,100" fill="#1B4332"/><polygon points="60,4 67,16 80,18 70,28 72,41 60,35 48,41 50,28 40,18 53,16" fill="#FFD60A" stroke="#F59E0B" stroke-width="2"/><circle cx="46" cy="52" r="4" fill="#FF595E"/><circle cx="74" cy="62" r="4" fill="#FFCA3A"/><circle cx="40" cy="76" r="4" fill="#FFD60A"/><circle cx="80" cy="84" r="4" fill="#FF595E"/><circle cx="52" cy="92" r="4" fill="#8ECAE6"/><path d="M36 56 Q60 48 84 56" stroke="#FFE066" stroke-width="2.5" fill="none"/><path d="M28 82 Q60 72 92 82" stroke="#FFE066" stroke-width="2.5" fill="none"/><circle cx="60" cy="112" r="3" fill="#FFD60A"/><circle cx="42" cy="109" r="2.5" fill="#FF595E"/><circle cx="78" cy="109" r="2.5" fill="#8ECAE6"/></svg>`
+  },
+  {
+    id: "big_snow_castle", name: "반짝이는 겨울 눈꽃 성", price: 50, size: 150, isChar: false, glow: true, groups: ["premium"],
+    svg: `<svg viewBox="0 0 140 120"><ellipse cx="70" cy="112" rx="52" ry="7" fill="rgba(40,50,90,0.25)"/><rect x="20" y="56" width="24" height="52" fill="#BFDBFE"/><polygon points="20,56 32,32 44,56" fill="#93C5FD"/><rect x="96" y="56" width="24" height="52" fill="#BFDBFE"/><polygon points="96,56 108,32 120,56" fill="#93C5FD"/><rect x="44" y="44" width="24" height="64" fill="#DBEAFE"/><polygon points="44,44 56,18 68,44" fill="#93C5FD"/><rect x="72" y="44" width="24" height="64" fill="#DBEAFE"/><polygon points="72,44 84,18 96,44" fill="#93C5FD"/><rect x="56" y="64" width="28" height="44" rx="4" fill="#EFF6FF"/><path d="M56 64 Q70 46 84 64 Z" fill="#93C5FD"/><rect x="64" y="84" width="12" height="24" rx="6" fill="#60A5FA"/><rect x="28" y="70" width="8" height="12" rx="3" fill="#60A5FA"/><rect x="104" y="70" width="8" height="12" rx="3" fill="#60A5FA"/><rect x="52" y="54" width="6" height="9" rx="2" fill="#60A5FA"/><rect x="82" y="54" width="6" height="9" rx="2" fill="#60A5FA"/><circle cx="56" cy="18" r="4" fill="#FDE047"/><circle cx="84" cy="18" r="4" fill="#FDE047"/><circle cx="32" cy="32" r="3.5" fill="#FDE047"/><circle cx="108" cy="32" r="3.5" fill="#FDE047"/><rect x="18" y="108" width="104" height="6" rx="3" fill="#E0F2FE"/><circle cx="24" cy="100" r="2.5" fill="#FFF"/><circle cx="118" cy="102" r="2.5" fill="#FFF"/><circle cx="70" cy="12" r="2.5" fill="#FFF"/></svg>`
+  },
+  {
+    id: "big_gold_cattower", name: "황금 왕관 럭셔리 캣타워", price: 40, size: 140, isChar: false, groups: ["premium", "cat"],
+    svg: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="44" ry="5" fill="rgba(60,30,10,0.2)"/><rect x="14" y="100" width="92" height="12" rx="6" fill="#D97706"/><rect x="26" y="60" width="14" height="42" fill="#B45309"/><rect x="80" y="36" width="14" height="66" fill="#B45309"/><rect x="48" y="26" width="12" height="44" fill="#B45309"/><rect x="16" y="52" width="52" height="12" rx="6" fill="#FBBF24"/><rect x="62" y="30" width="44" height="12" rx="6" fill="#FBBF24"/><rect x="32" y="18" width="44" height="12" rx="6" fill="#FDE68A"/><rect x="52" y="72" width="44" height="28" rx="10" fill="#F59E0B"/><ellipse cx="74" cy="86" rx="13" ry="10" fill="#7C2D12"/><polygon points="66,10 70,4 74,10 78,4 82,10 86,4 90,10 88,18 68,18" fill="#FFD60A" stroke="#D97706" stroke-width="1.5"/><circle cx="70" cy="18" r="2.5" fill="#EF4444"/><circle cx="86" cy="18" r="2.5" fill="#38BDF8"/><line x1="100" y1="34" x2="100" y2="52" stroke="#F472B6" stroke-width="2.5"/><circle cx="100" cy="56" r="6" fill="#FDE047"/></svg>`
+  },
+  {
+    id: "big_carousel", name: "꿈나라 미니 회전목마 오르골", price: 60, size: 150, isChar: false, glow: true, groups: ["premium"],
+    svg: `<svg viewBox="0 0 130 120"><ellipse cx="65" cy="112" rx="46" ry="6" fill="rgba(60,30,60,0.2)"/><rect x="30" y="102" width="70" height="10" rx="5" fill="#A855F7"/><rect x="62" y="56" width="6" height="46" fill="#FBBF24"/><polygon points="65,8 18,46 112,46" fill="#F472B6"/><polygon points="65,8 30,46 100,46" fill="#FB7185"/><polygon points="65,8 46,46 84,46" fill="#FDE68A"/><rect x="18" y="46" width="94" height="8" rx="4" fill="#FDE047"/><rect x="26" y="54" width="78" height="6" rx="3" fill="#F9A8D4"/><line x1="42" y1="54" x2="42" y2="102" stroke="#FDE047" stroke-width="3"/><line x1="88" y1="54" x2="88" y2="102" stroke="#FDE047" stroke-width="3"/><ellipse cx="42" cy="78" rx="12" ry="8" fill="#FFFFFF"/><path d="M30 78 q-8-10 2-14 q4 6 2 14 Z" fill="#C4B5FD"/><circle cx="38" cy="76" r="1.8" fill="#1E1B4B"/><rect x="34" y="84" width="3" height="12" fill="#C4B5FD"/><rect x="47" y="84" width="3" height="12" fill="#C4B5FD"/><ellipse cx="88" cy="72" rx="12" ry="8" fill="#FFFFFF"/><path d="M100 72 q8-10-2-14 q-4 6-2 14 Z" fill="#FBCFE8"/><circle cx="92" cy="70" r="1.8" fill="#1E1B4B"/><rect x="80" y="78" width="3" height="12" fill="#FBCFE8"/><rect x="93" y="78" width="3" height="12" fill="#FBCFE8"/><circle cx="65" cy="8" r="6" fill="#FDE047"/><circle cx="65" cy="112" r="4" fill="#FDE047"/></svg>`
+  },
+  {
+    id: "big_cloud_sofa", name: "왕방석 무지개 구름 소파", price: 25, size: 130, isChar: false, groups: ["premium"],
+    svg: `<svg viewBox="0 0 140 100"><ellipse cx="70" cy="90" rx="56" ry="7" fill="rgba(60,60,120,0.18)"/><path d="M28 58 q-16-34 16-36 q10-14 26-6 q16-8 26 6 q32 2 16 36 q16 4 12 22 q-4 12-24 12 H40 q-20 0-24-12 q-4-18 12-22Z" fill="#E0F2FE"/><path d="M28 58 q-8-22 10-30 q8 16 0 30 Z" fill="#FBCFE8"/><path d="M50 42 q8-20 20-22 q12 2 20 22 q-20 12-40 0Z" fill="#FDE68A"/><path d="M92 44 q10-18 22-10 q10 10 2 24 Z" fill="#BBF7D0"/><ellipse cx="58" cy="62" rx="12" ry="7" fill="#FFFFFF" opacity="0.8"/><circle cx="52" cy="58" r="3.5" fill="#1E3A8A"/><circle cx="70" cy="58" r="3.5" fill="#1E3A8A"/><path d="M56 65 q5 5 10 0" stroke="#1E3A8A" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="24" y="78" width="92" height="10" rx="5" fill="#93C5FD"/><circle cx="34" cy="88" r="5" fill="#60A5FA"/><circle cx="106" cy="88" r="5" fill="#60A5FA"/><polygon points="70,14 73,20 80,21 75,26 76,33 70,30 64,33 65,26 60,21 67,20" fill="#FDE047"/></svg>`
+  },
+  {
+    id: "big_glass_greenhouse", name: "별빛 유리온실 하우스", price: 70, size: 160, isChar: false, glow: true, groups: ["premium"],
+    svg: `<svg viewBox="0 0 140 120"><ellipse cx="70" cy="112" rx="54" ry="6" fill="rgba(20,60,40,0.2)"/><rect x="18" y="92" width="104" height="12" rx="4" fill="#94A3B8"/><path d="M24 92 V56 Q24 18 70 18 Q116 18 116 56 V92 Z" fill="#CFFAFE" opacity="0.85" stroke="#0891B2" stroke-width="3"/><line x1="70" y1="18" x2="70" y2="92" stroke="#0891B2" stroke-width="2"/><line x1="24" y1="56" x2="116" y2="56" stroke="#0891B2" stroke-width="2"/><line x1="47" y1="24" x2="47" y2="92" stroke="#0891B2" stroke-width="2"/><line x1="93" y1="24" x2="93" y2="92" stroke="#0891B2" stroke-width="2"/><path d="M40 88 q4-22 16-26 q4 18-2 26 Z" fill="#34D399"/><path d="M56 88 q0-26 14-32 q10 18 4 32 Z" fill="#10B981"/><path d="M78 88 q16-16 26-8 q-8 12-22 12 Z" fill="#6EE7B7"/><circle cx="52" cy="42" r="3" fill="#FDE047"/><circle cx="86" cy="36" r="3" fill="#FDE047"/><circle cx="70" cy="62" r="3" fill="#FDE047"/><polygon points="70,4 73,10 80,11 75,16 76,23 70,20 64,23 65,16 60,11 67,10" fill="#FDE047"/><path d="M30 80 l2 4 4 .5 -3 3 .7 4 -3.7-2 -3.7 2 .7-4 -3-3 4-.5Z" fill="#FDE047"/></svg>`
+  },
+  {
+    id: "big_polar_train", name: "산타 북극 기차 세트", price: 80, size: 170, isChar: false, groups: ["premium"],
+    svg: `<svg viewBox="0 0 150 100"><ellipse cx="75" cy="90" rx="64" ry="6" fill="rgba(30,30,60,0.22)"/><rect x="14" y="60" width="44" height="24" rx="4" fill="#EF4444"/><rect x="14" y="52" width="44" height="10" rx="4" fill="#FDE047"/><rect x="20" y="62" width="10" height="10" rx="2" fill="#FEF3C7"/><rect x="36" y="62" width="10" height="10" rx="2" fill="#FEF3C7"/><circle cx="24" cy="86" r="7" fill="#334155"/><circle cx="24" cy="86" r="3" fill="#94A3B8"/><circle cx="48" cy="86" r="7" fill="#334155"/><circle cx="48" cy="86" r="3" fill="#94A3B8"/><rect x="60" y="58" width="34" height="26" rx="4" fill="#22C55E"/><rect x="66" y="62" width="10" height="10" rx="2" fill="#FEF3C7"/><rect x="80" y="62" width="10" height="10" rx="2" fill="#FEF3C7"/><rect x="62" y="50" width="30" height="8" rx="4" fill="#FDE047"/><circle cx="68" cy="86" r="7" fill="#334155"/><circle cx="68" cy="86" r="3" fill="#94A3B8"/><circle cx="88" cy="86" r="7" fill="#334155"/><circle cx="88" cy="86" r="3" fill="#94A3B8"/><rect x="96" y="52" width="26" height="14" rx="4" fill="#38BDF8"/><rect x="100" y="20" width="20" height="28" rx="4" fill="#1E293B"/><rect x="98" y="16" width="24" height="8" rx="3" fill="#EF4444"/><circle cx="110" cy="32" r="6" fill="#FEF3C7"/><path d="M110 20 l2 5 5 0 -4 3 2 5 -5-3 -5 3 2-5 -4-3 5 0Z" fill="#FDE047"/><circle cx="104" cy="88" r="6" fill="#334155"/><circle cx="116" cy="88" r="6" fill="#334155"/><rect x="94" y="76" width="34" height="8" rx="4" fill="#374151"/><circle cx="122" cy="42" r="6" fill="#FFFFFF" opacity="0.9"/><circle cx="128" cy="34" r="4" fill="#FFFFFF" opacity="0.8"/></svg>`
+  },
+  {
+    id: "big_unicorn_carriage", name: "전설의 무지개 유니콘 마차", price: 100, size: 180, isChar: false, glow: true, groups: ["premium"],
+    svg: `<svg viewBox="0 0 160 120"><ellipse cx="80" cy="110" rx="68" ry="7" fill="rgba(70,40,110,0.22)"/><path d="M40 78 Q44 30 92 30 Q132 34 134 78 Z" fill="#FBCFE8" stroke="#F472B6" stroke-width="3"/><path d="M50 76 Q56 42 92 42" stroke="#FDE68A" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M92 42 Q120 46 124 76" stroke="#93C5FD" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="40" y="76" width="94" height="12" rx="6" fill="#FDE047"/><circle cx="60" cy="96" r="14" fill="none" stroke="#F59E0B" stroke-width="5"/><line x1="46" y1="96" x2="74" y2="96" stroke="#F59E0B" stroke-width="3"/><line x1="60" y1="82" x2="60" y2="110" stroke="#F59E0B" stroke-width="3"/><circle cx="112" cy="96" r="12" fill="none" stroke="#F59E0B" stroke-width="5"/><line x1="100" y1="96" x2="124" y2="96" stroke="#F59E0B" stroke-width="3"/><line x1="112" y1="84" x2="112" y2="108" stroke="#F59E0B" stroke-width="3"/><path d="M18 72 q-8-18 8-26 q-2 10 4 14 q6-12 18-10 q-6 8 0 12 q8-4 12 4 q-12 8-24 8 Z" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="2"/><polygon points="28,44 32,34 36,46" fill="#C4B5FD"/><polygon points="40,50 46,36 50,52" fill="#FDE047"/><circle cx="24" cy="58" r="2.5" fill="#1E1B4B"/><path d="M12 56 q-6 6 2 12" stroke="#F472B6" stroke-width="4" fill="none" stroke-linecap="round"/><polygon points="78,6 82,14 90,15 84,21 86,29 78,25 70,29 72,21 66,15 74,14" fill="#FDE047"/><circle cx="94" cy="20" r="3" fill="#FFF"/><circle cx="60" cy="14" r="2.5" fill="#FFF"/><circle cx="128" cy="40" r="2.5" fill="#FFF"/><circle cx="34" cy="20" r="2.5" fill="#FFF"/></svg>`
   }
 ];
 
@@ -3135,7 +3403,10 @@ const ROOM_BGS = [
   { id: "star", name: "별빛 숲", price: 10, cls: "bg-star" },
   { id: "ocean", name: "바다 왕국", price: 10, cls: "bg-ocean" },
   { id: "space", name: "우주 탐험", price: 12, cls: "bg-space" },
-  { id: "sakura", name: "벚꽃 소풍", price: 12, cls: "bg-sakura" }
+  { id: "sakura", name: "벚꽃 소풍", price: 12, cls: "bg-sakura" },
+  { id: "cozy", name: "아늑한 놀이방", price: 0, cls: "bg-cozy" },
+  { id: "snowyard", name: "눈 내리는 겨울 마당", price: 0, cls: "bg-yard" },
+  { id: "xmas_snow", name: "🎄 크리스마스 눈밤 방", price: 12, cls: "bg-xmas" }
 ];
 
 let ownedIds = ["fairy_heart", "furn_lamp"];
@@ -3148,6 +3419,46 @@ let placedItems = [
 let roamOn = true;
 let activeShopPick = "fairy_heart";
 let selectedPlacedIdx = -1;
+let petCare = {};          // { [itemId]: { name, happy, full, pats, snacks } }
+let roomBgs = {};          // { "1": bgId, "2": bgId, "3": bgId }
+let currentRoom = 1;       // 보고 있는 방 (1 | 2 | 3)
+let careIdx = -1;          // 돌보기/관리 시트에서 보고 있는 placedItems 인덱스
+let sheetIdx = -1;
+const ROOM_ITEM_BASE_SCALE = 0.8;
+const ROOM_META = {
+  1: { num: "1번방", sub: "포근 거실", emoji: "🛋️" },
+  2: { num: "2번방", sub: "아늑한 놀이방", emoji: "🧸" },
+  3: { num: "3번방", sub: "겨울 마당", emoji: "❄️" }
+};
+function placedX(p, d = 50) { const n = Number(p && p.x); return isFinite(n) ? n : d; }
+function placedY(p, d = 60) { const n = Number(p && p.y); return isFinite(n) ? n : d; }
+function placedScale(p) { const n = Number(p && p.scale); return isFinite(n) && n > 0 ? n : 1; }
+function placedRoom(p) { const n = Number(p && p.room); return (n === 2 || n === 3) ? n : 1; }
+function roomBgFor(room) {
+  const src = (roomBgs && typeof roomBgs === "object" && !Array.isArray(roomBgs)) ? roomBgs : {};
+  if (room === 1) return (typeof src["1"] === "string" && src["1"]) ? src["1"] : (currentBg || "sunny");
+  if (room === 2) return (typeof src["2"] === "string" && src["2"]) ? src["2"] : "cozy";
+  if (room === 3) return (typeof src["3"] === "string" && src["3"]) ? src["3"] : "snowyard";
+  return "sunny";
+}
+function normalizedRoomBgs() {
+  const src = (roomBgs && typeof roomBgs === "object" && !Array.isArray(roomBgs)) ? roomBgs : {};
+  return {
+    "1": (typeof src["1"] === "string" && src["1"]) ? src["1"] : (currentBg || "sunny"),
+    "2": (typeof src["2"] === "string" && src["2"]) ? src["2"] : "cozy",
+    "3": (typeof src["3"] === "string" && src["3"]) ? src["3"] : "snowyard"
+  };
+}
+function setRoomBg(room, bgId) {
+  if (!roomBgs || typeof roomBgs !== "object" || Array.isArray(roomBgs)) roomBgs = {};
+  roomBgs[String(room)] = bgId;
+  if (room === 1) currentBg = bgId;
+}
+function itemsInRoom(room) {
+  const out = [];
+  placedItems.forEach((p, idx) => { if (p && placedRoom(p) === room) out.push(idx); });
+  return out;
+}
 
 // Hydrate from localStorage first, then server DB (window.initialData) if available
 try {
@@ -3158,6 +3469,12 @@ try {
   currentBg = localStorage.getItem("daeun_room_bg") || "sunny";
   const p = JSON.parse(localStorage.getItem("daeun_room_placed") || "null");
   if (Array.isArray(p)) placedItems = p;
+  const pc = JSON.parse(localStorage.getItem("daeun_pet_care") || "null");
+  if (pc && typeof pc === "object" && !Array.isArray(pc)) petCare = pc;
+  const rb = JSON.parse(localStorage.getItem("daeun_room_bgs_map") || "null");
+  if (rb && typeof rb === "object" && !Array.isArray(rb)) roomBgs = rb;
+  const rv = Number(localStorage.getItem("daeun_room_view"));
+  if (rv === 1 || rv === 2 || rv === 3) currentRoom = rv;
 } catch (e) {}
 
 if (window.initialData && window.initialData.state) {
@@ -3179,27 +3496,95 @@ function saveRoomState(immediate = false) {
     localStorage.setItem("daeun_room_bgs", JSON.stringify(ownedBgs));
     localStorage.setItem("daeun_room_bg", currentBg);
     localStorage.setItem("daeun_room_placed", JSON.stringify(placedItems));
+    localStorage.setItem("daeun_pet_care", JSON.stringify(petCare));
+    localStorage.setItem("daeun_room_bgs_map", JSON.stringify(normalizedRoomBgs()));
   } catch (e) {}
   markLocalDirty();
   if (immediate) flushDbSave(); else queueDbSave();
 }
 
-function showSpeechBubble(el, item) {
-  if (!item || !item.lines || !item.lines.length) return;
+// ---- Pet care & seasonal lines ----
+const PET_SNACKS = {
+  milk:   { emoji: "🥛", name: "우유", happy: 8,  full: 18, lines: ["냠냠 우유 맛있어~ 🥛", "우유 한 모금에 기분 좋아!", "따뜻한 우유 고마워~"] },
+  cake:   { emoji: "🍓", name: "딸기 케이크", happy: 12, full: 22, lines: ["딸기 케이크 야옹~ 🍓", "달콤달콤 최고야!", "다은아 이거 진짜 맛있어!"] },
+  cookie: { emoji: "🍪", name: "별 쿠키", happy: 10, full: 20, lines: ["별 쿠키 냠냠! ⭐", "별 모양 쿠키 좋아~", "바삭바삭 맛있다!"] }
+};
+const PET_PAT_LINES = ["쓰담쓰담 기분 좋아~ 💗", "골골골~ 더 쓰다듬어 줘!", "다은이 손길이 제일 좋아!", "하트가 몽글몽글 피어나~ ✨"];
+const PET_WINTER_LINES = ["메리 크리스마스! 🎄", "눈이 펑펑 내려요~ ❄️", "다은아 감기 조심하고 따뜻하게 입어!", "같이 눈사람 만들자 ⛄", "산타 할아버지 오시려나? 🎅"];
+const PET_FULL_LINES = ["배불러~ 고마워! 🥰", "뚱뚱해지겠어~ ㅎㅎ", "이제 잠깐 쉴래!"];
+
+function isWinterSeason() { const m = new Date().getMonth(); return m === 11 || m === 0 || m === 1; }
+function petCareOf(id) {
+  const c = petCare && typeof petCare === "object" ? petCare[id] : null;
+  return (c && typeof c === "object" && !Array.isArray(c)) ? c : null;
+}
+function ensurePetCare(id) {
+  if (!petCare || typeof petCare !== "object" || Array.isArray(petCare)) petCare = {};
+  let c = petCare[id];
+  if (!c || typeof c !== "object" || Array.isArray(c)) c = { name: "", happy: 20, full: 40, pats: 0, snacks: 0 };
+  const h = Number(c.happy), f = Number(c.full);
+  c.happy = isFinite(h) ? Math.max(0, Math.min(100, Math.round(h))) : 20;
+  c.full = isFinite(f) ? Math.max(0, Math.min(100, Math.round(f))) : 40;
+  if (typeof c.name !== "string") c.name = "";
+  c.pats = isFinite(Number(c.pats)) ? Number(c.pats) : 0;
+  c.snacks = isFinite(Number(c.snacks)) ? Number(c.snacks) : 0;
+  petCare[id] = c;
+  return c;
+}
+function petDisplayName(id) {
+  const item = SHOP_ITEMS.find(x => x.id === id);
+  const c = petCareOf(id);
+  if (c && c.name) return c.name;
+  return item ? item.name : "친구";
+}
+function persistPetCare(immediate = false) {
+  try { localStorage.setItem("daeun_pet_care", JSON.stringify(petCare)); } catch (e) {}
+  markLocalDirty();
+  if (immediate) return flushDbSave();
+  return queueDbSave();
+}
+function pickLine(lines) { return lines[Math.floor(Math.random() * lines.length)]; }
+function showBubble(el, msg) {
+  if (!el || !msg) return;
   el.querySelectorAll(".speech-bubble").forEach(b => b.remove());
-  const msg = item.lines[Math.floor(Math.random() * item.lines.length)];
   const b = document.createElement("div");
   b.className = "speech-bubble";
   b.textContent = msg;
   el.appendChild(b);
   setTimeout(() => { if (b.parentNode) b.remove(); }, 3200);
 }
+function showSpeechBubble(el, item) {
+  if (!item || !item.lines || !item.lines.length) return;
+  const lines = item.lines.slice();
+  if (item.isChar && isWinterSeason()) lines.push(pickLine(PET_WINTER_LINES));
+  showBubble(el, pickLine(lines));
+}
 
+function isBgOwned(bg) {
+  return !bg || bg.price <= 0 || ownedBgs.includes(bg.id);
+}
+function applyRoomBg(bgId) {
+  const bg = ROOM_BGS.find(x => x.id === bgId);
+  if (!bg) return false;
+  const wasOwned = isBgOwned(bg);
+  if (!wasOwned) {
+    if (stars < bg.price) return false;
+    stars -= bg.price; saveStars();
+    if (!ownedBgs.includes(bg.id)) ownedBgs.push(bg.id);
+    playChime(true);
+  }
+  setRoomBg(currentRoom, bg.id);
+  saveRoomState(true);
+  renderRoomBgs();
+  renderRoomStage();
+  return true;
+}
 function renderRoomBgs() {
   const box = document.getElementById("bgButtons");
+  const activeId = roomBgFor(currentRoom);
   box.innerHTML = ROOM_BGS.map(bg => {
-    const owned = ownedBgs.includes(bg.id);
-    const active = currentBg === bg.id;
+    const owned = isBgOwned(bg);
+    const active = activeId === bg.id;
     return `<button class="pill-btn ${active ? "active" : ""}" data-bg="${bg.id}" type="button">
       ${bg.name}${owned ? "" : ` (${bg.price}⭐)`}
     </button>`;
@@ -3207,19 +3592,12 @@ function renderRoomBgs() {
   box.querySelectorAll("button").forEach(b => {
     b.addEventListener("click", () => {
       const bg = ROOM_BGS.find(x => x.id === b.dataset.bg);
-      if (!ownedBgs.includes(bg.id)) {
-        if (stars < bg.price) {
-          document.getElementById("roomGuide").textContent = `별이 ${bg.price - stars}개 더 필요해요! 퀴즈를 풀어 보세요 ⭐`;
-          playChime(false); return;
-        }
-        stars -= bg.price; saveStars();
-        ownedBgs.push(bg.id);
-        playChime(true);
+      if (!bg) return;
+      if (!isBgOwned(bg) && stars < bg.price) {
+        document.getElementById("roomGuide").textContent = `별이 ${bg.price - stars}개 더 필요해요! 퀴즈를 풀어 보세요 ⭐`;
+        playChime(false); return;
       }
-      currentBg = bg.id;
-      saveRoomState(true);
-      renderRoomBgs();
-      renderRoomStage();
+      applyRoomBg(bg.id);
     });
   });
 }
@@ -3262,7 +3640,10 @@ const CHAR_BODIES = {
   char_moon_rabbit:{ type:"quad", body:"#FFF7ED", belly:"#FFE4E6", tail:"#FFFFFF", shade:"#FED7AA", stroke:"#FDBA74" },
   char_panda_momo: { type:"animal",body:"#334155", belly:"#FFFFFF" },
   char_fox_ruru:{ type:"quad",  body:"#FB923C", belly:"#FFF7ED", tail:"#F97316", shade:"#EA580C" },
-  char_owl_hoho:{ type:"animal",body:"#B08968", belly:"#FDE68A" }
+  char_owl_hoho:{ type:"animal",body:"#B08968", belly:"#FDE68A" },
+  xmas_snowman: { type:"animal", body:"#F1F5F9", belly:"#FFFFFF" },
+  xmas_cat_santa: { type:"quad", body:"#FFFFFF", belly:"#FFF1F2", tail:"#E2E8F0", shade:"#E2E8F0", stroke:"#CBD5E1" },
+  xmas_rudolph: { type:"quad", body:"#B07D4F", belly:"#F5E6D3", tail:"#8B5E3C", shade:"#8B5E3C" }
 };
 
 function buildFullBodyCharSvg(item) {
@@ -3342,22 +3723,29 @@ function buildFullBodyCharSvg(item) {
   return `<svg viewBox="0 0 100 136">${gradDef}${bodySvg}<g>${inner}</g></svg>`;
 }
 
+function itemMatchesShopFilter(item, f) {
+  if (f === "all") return true;
+  if (Array.isArray(item.groups)) return item.groups.includes(f);
+  if (f === "cat") return item.catGroup === "cat";
+  if (f === "friend") return item.isChar && item.catGroup !== "cat";
+  if (f === "furn") return !item.isChar && item.catGroup !== "cat";
+  return false;
+}
+function isPremiumItem(item) {
+  return !!item && (item.price >= 25 || (Array.isArray(item.groups) && item.groups.includes("premium")));
+}
 function renderShop() {
   const grid = document.getElementById("shopGrid");
-  const filtered = SHOP_ITEMS.filter(item => {
-    if (shopFilter === "cat") return item.catGroup === "cat";
-    if (shopFilter === "friend") return item.isChar && item.catGroup !== "cat";
-    if (shopFilter === "furn") return !item.isChar && item.catGroup !== "cat";
-    return true;
-  });
+  const filtered = SHOP_ITEMS.filter(item => itemMatchesShopFilter(item, shopFilter));
   grid.innerHTML = filtered.map(item => {
     const owned = ownedIds.includes(item.id);
     const picked = activeShopPick === item.id;
+    const premium = isPremiumItem(item);
     const art = item.isChar ? buildFullBodyCharSvg(item) : item.svg;
     return `
-      <button class="shop-card ${owned ? "owned" : ""} ${picked ? "picked" : ""}" data-id="${item.id}" type="button">
+      <button class="shop-card ${owned ? "owned" : ""} ${picked ? "picked" : ""} ${premium ? "premium" : ""}" data-id="${item.id}" type="button">
         <div class="shop-thumb">${art}</div>
-        <div class="shop-name">${item.name}</div>
+        <div class="shop-name">${premium ? "👑 " : ""}${item.name}</div>
         <div class="shop-price">${owned ? (picked ? "놓기 선택됨" : "보유 중") : `⭐ ${item.price}`}</div>
       </button>
     `;
@@ -3385,9 +3773,20 @@ function renderShop() {
   });
 }
 
+function updateRoomSelInfo() {
+  const selInfo = document.getElementById("roomSelInfo");
+  if (!selInfo) return;
+  const sp = placedItems[selectedPlacedIdx];
+  const sItem = sp ? SHOP_ITEMS.find(x => x.id === sp.id) : null;
+  const roomCount = itemsInRoom(currentRoom).length;
+  selInfo.textContent = (sp && sItem && placedRoom(sp) === currentRoom)
+    ? `선택: ${sItem.name} · ${Math.round(placedScale(sp) * 100)}%`
+    : `${ROOM_META[currentRoom].num} · ${roomCount}개`;
+}
 function renderRoomStage() {
   const stage = document.getElementById("roomStage");
-  const bgObj = ROOM_BGS.find(x => x.id === currentBg) || ROOM_BGS[0];
+  const bgId = roomBgFor(currentRoom);
+  const bgObj = ROOM_BGS.find(x => x.id === bgId) || ROOM_BGS[0];
   stage.className = `room-stage ${bgObj.cls}`;
   stage.querySelectorAll(".placed-item").forEach(el => el.remove());
 
@@ -3395,20 +3794,37 @@ function renderRoomStage() {
   roamBtn.classList.toggle("active", roamOn);
   roamBtn.textContent = roamOn ? "🚶 산책 ON" : "🛑 산책 OFF";
 
-  placedItems.forEach((p, idx) => {
+  updateRoomSelInfo();
+
+  const stageW = (stage && Number(stage.clientWidth) > 0) ? Number(stage.clientWidth) : 360;
+  const fit = Math.max(0.8, Math.min(1.2, stageW / 700));
+
+  itemsInRoom(currentRoom).forEach((idx) => {
+    const p = placedItems[idx];
     const item = SHOP_ITEMS.find(x => x.id === p.id);
     if (!item) return;
     const el = document.createElement("div");
-    el.className = "placed-item" + (item.isChar ? " is-char" : "") + (p.flip ? " flipped" : "") + (idx === selectedPlacedIdx ? " selected" : "");
+    el.className = "placed-item" + (item.isChar ? " is-char" : "") + (p.flip ? " flipped" : "") + (idx === selectedPlacedIdx ? " selected" : "") + (item.glow ? " glow-item" : "");
     el.dataset.idx = String(idx);
     const isQuad = CHAR_BODIES[item.id] && CHAR_BODIES[item.id].type === "quad";
-    const w = (item.size || 78) * (p.scale || 1) * (isQuad ? 1.18 : 1);
+    const w = (item.size || 78) * placedScale(p) * ROOM_ITEM_BASE_SCALE * fit * (isQuad ? 1.18 : 1);
     el.style.width = Math.round(w) + "px";
     el.style.height = (item.isChar ? Math.round(w * (isQuad ? 0.96 : 1.36)) : Math.round(w)) + "px";
-    el.style.left = p.x + "%";
-    el.style.top = p.y + "%";
+    el.style.left = placedX(p) + "%";
+    el.style.top = placedY(p) + "%";
     el.style.zIndex = String(10 + idx);
     el.innerHTML = `<div class="item-art">${item.isChar ? buildFullBodyCharSvg(item) : item.svg}</div>`;
+
+    if (item.isChar) {
+      const care = petCareOf(p.id);
+      if (care && care.name) {
+        el.classList.add("has-name");
+        const tag = document.createElement("div");
+        tag.className = "pet-name-tag";
+        tag.textContent = care.name;
+        el.appendChild(tag);
+      }
+    }
 
     let dragging = false, moved = false;
     el.addEventListener("pointerdown", (ev) => {
@@ -3417,7 +3833,8 @@ function renderRoomStage() {
       dragging = true; moved = false;
       el.classList.add("dragging");
       el.setPointerCapture(ev.pointerId);
-      stage.querySelectorAll(".placed-item").forEach((n, ni) => n.classList.toggle("selected", ni === idx));
+      stage.querySelectorAll(".placed-item").forEach((n) => n.classList.toggle("selected", Number(n.dataset.idx) === idx));
+      updateRoomSelInfo();
     });
     el.addEventListener("pointermove", (ev) => {
       if (!dragging) return;
@@ -3434,15 +3851,9 @@ function renderRoomStage() {
       if (!dragging) return;
       dragging = false;
       el.classList.remove("dragging");
-      if (!moved && item.isChar) {
-        showSpeechBubble(el, item);
-        const h = document.createElement("div");
-        h.className = "room-heart";
-        h.textContent = ["💖","✨","🐾","⭐"][Math.floor(Math.random()*4)];
-        h.style.left = placedItems[idx].x + "%";
-        h.style.top = Math.max(8, placedItems[idx].y - 6) + "%";
-        stage.appendChild(h);
-        setTimeout(() => h.remove(), 920);
+      if (!moved) {
+        openCareSheet(idx);
+        if (item.isChar) patPet(idx);
       }
       saveRoomState();
     });
@@ -3472,9 +3883,9 @@ setInterval(() => {
       if (cur) {
         const dx = (Math.random() - 0.5) * 24;
         const dy = (Math.random() - 0.5) * 14;
-        const nx = Math.max(10, Math.min(90, cur.x + dx));
-        const ny = Math.max(46, Math.min(86, cur.y + dy));
-        cur.flip = dx < -1 ? true : dx > 1 ? false : cur.flip;
+        const nx = Math.max(8, Math.min(92, placedX(cur) + dx));
+        const ny = Math.max(50, Math.min(88, placedY(cur) + dy));
+        cur.flip = dx < -1 ? true : dx > 1 ? false : !!cur.flip;
         cur.x = Math.round(nx * 10) / 10;
         cur.y = Math.round(ny * 10) / 10;
         walkEl.classList.toggle("flipped", !!cur.flip);
@@ -3486,6 +3897,17 @@ setInterval(() => {
   }
 }, 3200);
 
+function placeActiveItemAt(x, y) {
+  if (!activeShopPick || !ownedIds.includes(activeShopPick)) return -1;
+  const px = Math.max(8, Math.min(92, Number(x)));
+  const py = Math.max(12, Math.min(90, Number(y)));
+  placedItems.push({ id: activeShopPick, x: Math.round(px * 10) / 10, y: Math.round(py * 10) / 10, scale: 1, flip: false, room: currentRoom });
+  selectedPlacedIdx = placedItems.length - 1;
+  saveRoomState();
+  renderRoomTabs();
+  renderRoomStage();
+  return selectedPlacedIdx;
+}
 document.getElementById("roomStage").addEventListener("click", (ev) => {
   if (ev.target.closest(".placed-item")) return;
   if (!activeShopPick || !ownedIds.includes(activeShopPick)) return;
@@ -3493,12 +3915,48 @@ document.getElementById("roomStage").addEventListener("click", (ev) => {
   const rect = stage.getBoundingClientRect();
   const x = Math.round(((ev.clientX - rect.left) / rect.width) * 1000) / 10;
   const y = Math.round(((ev.clientY - rect.top) / rect.height) * 1000) / 10;
-  placedItems.push({ id: activeShopPick, x, y, scale: 1, flip: false });
+  if (placeActiveItemAt(x, y) >= 0) playBeadClick();
+});
+
+function setItemScale(idx, val) {
+  const p = placedItems[idx];
+  if (!p) return false;
+  p.scale = Math.round(Math.max(0.6, Math.min(1.7, Number(val) || 1)) * 100) / 100;
+  saveRoomState();
+  renderRoomStage();
+  updateRoomSelInfo();
+  if (sheetIdx === idx) refreshCareSheet(idx);
+  return true;
+}
+function changeItemScale(idx, delta) {
+  const p = placedItems[idx];
+  if (!p) return false;
+  return setItemScale(idx, placedScale(p) + Number(delta || 0));
+}
+function duplicateItem(idx) {
+  const src = placedItems[idx];
+  if (!src) return -1;
+  const nx = Math.max(8, Math.min(92, placedX(src) + 8));
+  const ny = Math.max(12, Math.min(90, placedY(src) + 6));
+  placedItems.push({ id: src.id, x: nx, y: ny, scale: placedScale(src), flip: !!src.flip, room: placedRoom(src) });
   selectedPlacedIdx = placedItems.length - 1;
   playBeadClick();
   saveRoomState();
+  renderRoomTabs();
   renderRoomStage();
-});
+  return selectedPlacedIdx;
+}
+function removePlacedItem(idx) {
+  if (idx < 0 || !placedItems[idx]) return false;
+  placedItems.splice(idx, 1);
+  selectedPlacedIdx = -1;
+  if (sheetIdx === idx) closeCareSheet();
+  else if (sheetIdx > idx) { sheetIdx -= 1; if (careIdx === sheetIdx + 1) careIdx = sheetIdx; }
+  saveRoomState();
+  renderRoomTabs();
+  renderRoomStage();
+  return true;
+}
 
 document.getElementById("roomRoamBtn").addEventListener("click", () => {
   roamOn = !roamOn;
@@ -3513,45 +3971,273 @@ document.getElementById("roomNightBtn").addEventListener("click", () => {
   btn.textContent = on ? "☀️ 낮불 켜기" : "🌙 밤불 끄기";
 });
 document.getElementById("roomFlipBtn").addEventListener("click", () => {
-  if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
-  placedItems[selectedPlacedIdx].flip = !placedItems[selectedPlacedIdx].flip;
+  const idx = selectedPlacedIdx;
+  if (idx < 0 || !placedItems[idx]) return;
+  placedItems[idx].flip = !placedItems[idx].flip;
   saveRoomState(); renderRoomStage();
+  if (sheetIdx === idx) refreshCareSheet(idx);
 });
 document.getElementById("roomFrontBtn").addEventListener("click", () => {
-  if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
-  const picked = placedItems.splice(selectedPlacedIdx, 1)[0];
+  const idx = selectedPlacedIdx;
+  if (idx < 0 || !placedItems[idx]) return;
+  const picked = placedItems.splice(idx, 1)[0];
   placedItems.push(picked);
   selectedPlacedIdx = placedItems.length - 1;
+  closeCareSheet();
   saveRoomState(); renderRoomStage();
 });
 document.getElementById("roomBiggerBtn").addEventListener("click", () => {
-  if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
-  placedItems[selectedPlacedIdx].scale = Math.min(1.7, (placedItems[selectedPlacedIdx].scale || 1) + 0.15);
-  saveRoomState(); renderRoomStage();
+  changeItemScale(selectedPlacedIdx, 0.15);
 });
 document.getElementById("roomSmallerBtn").addEventListener("click", () => {
-  if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
-  placedItems[selectedPlacedIdx].scale = Math.max(0.6, (placedItems[selectedPlacedIdx].scale || 1) - 0.15);
-  saveRoomState(); renderRoomStage();
+  changeItemScale(selectedPlacedIdx, -0.15);
+});
+document.getElementById("roomNormalBtn").addEventListener("click", () => {
+  setItemScale(selectedPlacedIdx, 1);
 });
 document.getElementById("roomDupBtn").addEventListener("click", () => {
-  if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
-  const src = placedItems[selectedPlacedIdx];
-  placedItems.push({ id: src.id, x: Math.min(88, src.x + 8), y: Math.min(86, src.y + 6), scale: src.scale || 1, flip: !!src.flip });
-  selectedPlacedIdx = placedItems.length - 1;
-  playBeadClick();
-  saveRoomState(); renderRoomStage();
+  duplicateItem(selectedPlacedIdx);
 });
 document.getElementById("roomRemoveBtn").addEventListener("click", () => {
-  if (selectedPlacedIdx < 0 || !placedItems[selectedPlacedIdx]) return;
-  placedItems.splice(selectedPlacedIdx, 1);
+  removePlacedItem(selectedPlacedIdx);
+});
+function clearCurrentRoom() {
+  const before = placedItems.length;
+  placedItems = placedItems.filter(p => placedRoom(p) !== currentRoom);
   selectedPlacedIdx = -1;
+  if (before !== placedItems.length) saveRoomState();
+  renderRoomTabs();
+  renderRoomStage();
+  const guide = document.getElementById("roomGuide");
+  if (guide) guide.textContent = `${ROOM_META[currentRoom].num}만 비웠어요! 다른 방의 아이템은 그대로 있어요.`;
+  return before - placedItems.length;
+}
+document.getElementById("roomClearBtn").addEventListener("click", () => { clearCurrentRoom(); });
+
+// ---- 멀티 룸 (1번방 · 2번방 · 3번방) ----
+function renderRoomTabs() {
+  const box = document.getElementById("roomTabs");
+  if (!box) return;
+  box.innerHTML = [1, 2, 3].map(r => {
+    const meta = ROOM_META[r];
+    const count = itemsInRoom(r).length;
+    const active = currentRoom === r;
+    return `<button class="room-tab ${active ? "active" : ""}" data-room="${r}" type="button">${meta.emoji} ${meta.num}<small>${meta.sub}${count ? ` · ${count}개` : ""}</small></button>`;
+  }).join("");
+  box.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => switchRoom(Number(b.dataset.room)));
+  });
+}
+function switchRoom(room) {
+  const r = (room === 2 || room === 3) ? room : 1;
+  currentRoom = r;
+  selectedPlacedIdx = -1;
+  closeCareSheet();
+  try { localStorage.setItem("daeun_room_view", String(r)); } catch (e) {}
+  renderRoomTabs();
+  renderRoomBgs();
+  renderRoomStage();
+  const guide = document.getElementById("roomGuide");
+  if (guide) guide.textContent = `${ROOM_META[r].num}(${ROOM_META[r].sub})이에요! 상점에서 고른 아이템을 방 안을 톡 눌러 놓아 보세요.`;
+}
+function moveItemToRoom(idx, room) {
+  const p = placedItems[idx];
+  if (!p) return false;
+  const target = (room === 2 || room === 3) ? room : 1;
+  if (placedRoom(p) === target) return false;
+  p.room = target;
+  p.x = Math.round(Math.max(8, Math.min(92, placedX(p))) * 10) / 10;
+  p.y = Math.round(Math.max(12, Math.min(90, placedY(p))) * 10) / 10;
+  p.scale = placedScale(p);
+  p.flip = !!p.flip;
+  saveRoomState();
+  closeCareSheet();
+  renderRoomTabs();
+  renderRoomStage();
+  const item = SHOP_ITEMS.find(x => x.id === p.id);
+  showToast(`${item ? item.name : "아이템"}을 ${target}번방으로 옮겼어요!`);
+  return true;
+}
+
+// ---- 펫 돌보기 · 아이템 관리 시트 ----
+function petElementForIdx(idx) {
+  const stage = document.getElementById("roomStage");
+  const list = stage.querySelectorAll ? stage.querySelectorAll(".placed-item") : [];
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] && list[i].dataset && Number(list[i].dataset.idx) === Number(idx)) return list[i];
+  }
+  return null;
+}
+function showBubbleOnPlaced(idx, msg) {
+  const el = petElementForIdx(idx);
+  if (el) showBubble(el, msg);
+}
+function spawnPetHearts(idx, emojis) {
+  const stage = document.getElementById("roomStage");
+  const p = placedItems[idx];
+  if (!stage || !p) return;
+  const list = (emojis && emojis.length) ? emojis : ["💖", "✨", "💕"];
+  for (let k = 0; k < 3; k++) {
+    const h = document.createElement("div");
+    h.className = "room-heart";
+    h.textContent = list[k % list.length];
+    h.style.left = Math.max(6, Math.min(94, placedX(p) + (Math.random() - 0.5) * 8)) + "%";
+    h.style.top = Math.max(6, placedY(p) - 6 - k * 3) + "%";
+    stage.appendChild(h);
+    setTimeout(() => { if (h.remove) h.remove(); }, 1100);
+  }
+}
+function patPet(idx) {
+  const p = placedItems[idx];
+  if (!p) return null;
+  const item = SHOP_ITEMS.find(x => x.id === p.id);
+  if (!item || !item.isChar) return null;
+  const c = ensurePetCare(p.id);
+  c.happy = Math.min(100, c.happy + 8);
+  c.pats += 1;
+  persistPetCare();
+  let line = pickLine(PET_PAT_LINES);
+  if (isWinterSeason() && Math.random() < 0.35) line = pickLine(PET_WINTER_LINES);
+  spawnPetHearts(idx, ["💖", "✨", "💕", "⭐"]);
+  showBubbleOnPlaced(idx, line);
+  refreshCareSheet(idx);
+  return c;
+}
+function feedPet(idx, snackKey) {
+  const snack = PET_SNACKS[snackKey];
+  const p = placedItems[idx];
+  if (!snack || !p) return null;
+  const item = SHOP_ITEMS.find(x => x.id === p.id);
+  if (!item || !item.isChar) return null;
+  const c = ensurePetCare(p.id);
+  const wasFull = c.full >= 95;
+  c.full = Math.min(100, c.full + snack.full);
+  c.happy = Math.min(100, c.happy + snack.happy);
+  c.snacks += 1;
+  persistPetCare();
+  const msg = wasFull ? pickLine(PET_FULL_LINES) : pickLine(snack.lines);
+  spawnPetHearts(idx, [snack.emoji, "💗", "✨"]);
+  showBubbleOnPlaced(idx, msg);
+  refreshCareSheet(idx);
+  return c;
+}
+function savePetName(idx, rawName) {
+  const p = placedItems[idx];
+  if (!p) return "";
+  const item = SHOP_ITEMS.find(x => x.id === p.id);
+  if (!item || !item.isChar) return "";
+  const c = ensurePetCare(p.id);
+  const nm = String(rawName === undefined || rawName === null ? "" : rawName).replace(/[<>]/g, "").trim().slice(0, 12);
+  c.name = nm;
+  persistPetCare(true);
+  renderRoomStage();
+  refreshCareSheet(idx);
+  const msgEl = document.getElementById("petSheetMsg");
+  if (msgEl) msgEl.textContent = nm ? `✨ 이름표를 붙였어요: ${nm}` : "이름표를 뗐어요.";
+  return nm;
+}
+function refreshCareSheet(idx) {
+  const sheet = document.getElementById("petSheet");
+  if (!sheet) return;
+  const p = placedItems[idx];
+  const item = p ? SHOP_ITEMS.find(x => x.id === p.id) : null;
+  if (!p || !item) { closeCareSheet(); return; }
+  sheetIdx = idx;
+  const isChar = !!item.isChar;
+  const avatar = document.getElementById("petSheetAvatar");
+  const title = document.getElementById("petSheetTitle");
+  const sub = document.getElementById("petSheetSub");
+  const careSec = document.getElementById("petCareSection");
+  if (avatar) avatar.innerHTML = isChar ? buildFullBodyCharSvg(item) : item.svg;
+  if (careSec) careSec.style.display = isChar ? "block" : "none";
+  if (isChar) {
+    const c = ensurePetCare(p.id);
+    if (title) title.textContent = c.name ? c.name : item.name;
+    if (sub) sub.textContent = `${ROOM_META[placedRoom(p)].num} · 쓰다듬고 간식도 줄 수 있어요!`;
+    const hf = document.getElementById("petHappyFill"); if (hf) hf.style.width = c.happy + "%";
+    const ff = document.getElementById("petFullFill"); if (ff) ff.style.width = c.full + "%";
+    const hv = document.getElementById("petHappyVal"); if (hv) hv.textContent = c.happy + "%";
+    const fv = document.getElementById("petFullVal"); if (fv) fv.textContent = c.full + "%";
+    const ni = document.getElementById("petNameInput"); if (ni) ni.value = c.name || "";
+  } else {
+    if (title) title.textContent = item.name;
+    if (sub) sub.textContent = `${ROOM_META[placedRoom(p)].num} · 크기와 방 위치를 바꿀 수 있어요`;
+  }
+  const sizeLabel = document.getElementById("itemSizeLabel");
+  if (sizeLabel) sizeLabel.textContent = `🔧 크기 조절 (지금 ${Math.round(placedScale(p) * 100)}%)`;
+  const moveBtns = document.querySelectorAll("#itemMoveRoomBtns button");
+  for (let i = 0; i < moveBtns.length; i++) {
+    const b = moveBtns[i];
+    if (b && b.dataset) b.classList.toggle("active", Number(b.dataset.moveRoom) === placedRoom(p));
+  }
+}
+function openCareSheet(idx) {
+  const p = placedItems[idx];
+  if (!p) return;
+  careIdx = idx;
+  sheetIdx = idx;
+  const msgEl = document.getElementById("petSheetMsg");
+  if (msgEl) msgEl.textContent = "";
+  const sheet = document.getElementById("petSheet");
+  if (sheet) sheet.classList.add("open");
+  refreshCareSheet(idx);
+}
+function closeCareSheet() {
+  careIdx = -1;
+  sheetIdx = -1;
+  const sheet = document.getElementById("petSheet");
+  if (sheet) sheet.classList.remove("open");
+}
+
+document.getElementById("petSheetClose").addEventListener("click", closeCareSheet);
+document.getElementById("petSheet").addEventListener("click", (ev) => {
+  if (ev && ev.target && ev.target.id === "petSheet") closeCareSheet();
+});
+document.getElementById("petNameSaveBtn").addEventListener("click", () => {
+  const inp = document.getElementById("petNameInput");
+  if (careIdx >= 0) savePetName(careIdx, inp ? inp.value : "");
+});
+document.getElementById("petNameInput").addEventListener("keydown", (ev) => {
+  if (ev && ev.key === "Enter" && careIdx >= 0) {
+    ev.preventDefault();
+    const inp = document.getElementById("petNameInput");
+    savePetName(careIdx, inp ? inp.value : "");
+  }
+});
+document.getElementById("petPatBtn").addEventListener("click", () => {
+  if (careIdx >= 0) patPet(careIdx);
+});
+document.querySelectorAll("#petSheet [data-snack]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (careIdx >= 0) feedPet(careIdx, btn.dataset.snack);
+  });
+});
+document.getElementById("itemSmallerBtn").addEventListener("click", () => { if (careIdx >= 0) changeItemScale(careIdx, -0.15); });
+document.getElementById("itemNormalBtn").addEventListener("click", () => { if (careIdx >= 0) setItemScale(careIdx, 1); });
+document.getElementById("itemBiggerBtn").addEventListener("click", () => { if (careIdx >= 0) changeItemScale(careIdx, 0.15); });
+document.querySelectorAll("#itemMoveRoomBtns button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (careIdx >= 0) moveItemToRoom(careIdx, Number(btn.dataset.moveRoom));
+  });
+});
+document.getElementById("itemFlipBtn2").addEventListener("click", () => {
+  const p = placedItems[careIdx];
+  if (!p) return;
+  p.flip = !p.flip;
   saveRoomState(); renderRoomStage();
 });
-document.getElementById("roomClearBtn").addEventListener("click", () => {
-  placedItems = [];
-  selectedPlacedIdx = -1;
-  saveRoomState(); renderRoomStage();
+document.getElementById("itemDupBtn2").addEventListener("click", () => {
+  if (careIdx < 0 || !placedItems[careIdx]) return;
+  const ni = duplicateItem(careIdx);
+  if (ni >= 0) openCareSheet(ni);
+});
+document.getElementById("itemRemoveBtn2").addEventListener("click", () => {
+  if (careIdx >= 0) removePlacedItem(careIdx);
+});
+let roomResizeTimer = null;
+window.addEventListener("resize", () => {
+  if (roomResizeTimer) clearTimeout(roomResizeTimer);
+  roomResizeTimer = setTimeout(() => { try { renderRoomStage(); } catch (e) {} }, 200);
 });
 
 // ======================== 7. SLEEP ASMR ========================
@@ -4681,6 +5367,7 @@ nextHanja();
 nextClock();
 renderStoryUI();
 nextEnglish();
+renderRoomTabs();
 renderRoomBgs();
 renderShop();
 renderRoomStage();
@@ -5048,6 +5735,7 @@ if (fsDb) {
       setDbStatus("saved");
     } else {
       // 로컬 최신 상태 유지 + Firestore로 역동기화
+      renderRoomTabs();
       renderRoomBgs();
       renderShop();
       renderRoomStage();
