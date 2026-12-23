@@ -28,6 +28,17 @@
   const resultEl = document.getElementById("result");
   window.__state = { done: false, summary: null };
   function log(s) { logEl.textContent += s + "\n"; }
+  if (qs.get("clean")) {
+    let before = [], after = [];
+    try {
+      before = Object.keys(localStorage).filter(k => k.indexOf("daeun") === 0);
+      before.forEach(k => localStorage.removeItem(k));
+      after = Object.keys(localStorage).filter(k => k.indexOf("daeun") === 0);
+    } catch (e) {}
+    resultEl.textContent = JSON.stringify({ cleaned: true, removed: before, remaining: after });
+    window.__state.done = true;
+    return;
+  }
 
   function measure() {
     const out = { vw: window.innerWidth, vh: window.innerHeight, shop: null, room: null };
