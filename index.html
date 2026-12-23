@@ -902,6 +902,64 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
 }
 .wrong-review.show { display: block; }
 .wrong-empty { text-align: center; padding: 22px 10px; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+
+/* ================= HANGUL LEVELS & CHALLENGE ================= */
+.klevel-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.klevel-btn {
+  min-height: 50px; padding: 6px 6px; border-radius: 16px;
+  border: 2px solid var(--border); background: var(--surface-soft); color: var(--ink);
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  cursor: pointer; line-height: 1.15;
+}
+.klevel-btn small { font-family: 'Pretendard', sans-serif; font-size: 11.5px; font-weight: 800; color: var(--muted); }
+.klevel-btn.active { background: var(--hangul); border-color: var(--hangul); color: #FFFFFF; }
+.klevel-btn.active small { color: #FFF3EE; }
+.klevel-desc { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.k-type-badge {
+  display: none; margin: 0 0 8px; font-size: 12.5px; font-weight: 800; color: #B44225;
+  background: #FFF0EB; border: 1px solid #FFD5C7; border-radius: 999px; padding: 5px 12px; width: fit-content;
+}
+.k-type-badge:not(:empty) { display: inline-block; }
+.k-story {
+  text-align: left; background: #FFFDF7; border: 1.5px solid #F4D9A6; border-radius: 16px;
+  padding: 12px 14px; margin: 0 0 12px;
+}
+.k-story-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 17px; color: #9A5B00; margin-bottom: 4px; }
+.k-story-text { font-size: 17px; line-height: 1.65; color: var(--ink); word-break: keep-all; }
+.k-reason {
+  display: none; margin-top: 10px; padding: 10px 14px; border-radius: 14px;
+  font-size: 15px; font-weight: 700; line-height: 1.5; word-break: keep-all;
+}
+.k-reason.show { display: block; }
+.k-reason.warn { background: #FFF4E5; border: 1.5px solid #F6C97A; color: #7A4500; }
+.k-reason.ok { background: #EAFBF0; border: 1.5px solid #86D9A6; color: #145C31; }
+.choice-btn.k-long-choice {
+  font-family: 'Pretendard', 'Jua', sans-serif; font-size: 16.5px; font-weight: 700;
+  line-height: 1.35; padding: 10px 12px; word-break: keep-all;
+}
+.choice-btn.k-space-choice {
+  font-family: 'Pretendard', 'Jua', sans-serif; font-size: 16px; font-weight: 700;
+  line-height: 1.4; padding: 10px 12px; word-break: keep-all;
+}
+.choice-btn.k-symbol-choice { font-size: 30px; min-height: 68px; }
+.k-card-area { display: none; }
+.k-card-drop {
+  min-height: 64px; border-radius: 16px; border: 2px dashed #F0B49F; background: #FFF8F4;
+  padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin-bottom: 10px;
+}
+.k-drop-empty { color: var(--muted); font-size: 13.5px; font-weight: 700; }
+.k-card-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.k-word-card {
+  min-height: 48px; padding: 8px 14px; border-radius: 14px; border: 2px solid #F3C3B1;
+  background: #FFFFFF; color: var(--ink); font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 19px; font-weight: 700; cursor: pointer; word-break: keep-all;
+}
+.k-word-card:active { transform: scale(0.96); }
+.k-word-card.placed { background: #FFF0EB; border-color: var(--hangul); }
+.k-card-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.k-card-tools .btn { min-height: 44px; padding: 0 14px; }
 </style>
 </head>
 <body>
@@ -946,18 +1004,35 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
   <section class="panel active" id="panel-hangul">
     <div class="split-grid">
       <div class="card">
-        <div class="mode-pills">
+        <div class="klevel-row" role="tablist" aria-label="한글 단계 선택">
+          <button class="klevel-btn" type="button" data-klevel="1">1단계<small>기초</small></button>
+          <button class="klevel-btn active" type="button" data-klevel="2">2단계<small>예비 초1</small></button>
+          <button class="klevel-btn" type="button" data-klevel="3">3단계<small>초1 도전자</small></button>
+        </div>
+        <p class="klevel-desc" id="hLevelDesc">2단계 예비 초1: 헷갈리는 모음, 소리와 글자, 문장 조립, 어휘를 연습해요.</p>
+        <div class="mode-pills" id="hModePills">
           <button class="pill-btn active" data-hmode="word">낱말 맞히기</button>
           <button class="pill-btn" data-hmode="hard">겹받침·어려운 말</button>
           <button class="pill-btn" data-hmode="opposite">반대말·문장 빈칸</button>
         </div>
+        <div class="k-type-badge" id="hTypeBadge"></div>
         <div class="prompt-stage">
           <span class="big-emoji" id="hEmoji">🍎</span>
+          <div class="k-story" id="hStory" style="display:none;"></div>
           <p class="question-text" id="hQuestion">이 그림의 이름은?</p>
           <p class="question-hint" id="hHint">알맞은 글자를 톡 눌러 보세요!</p>
           <button class="speak-btn" id="hSpeakBtn" type="button">🔊 소리 듣기</button>
         </div>
         <div class="choices-grid" id="hChoices"></div>
+        <div class="k-card-area" id="hCardArea" style="display:none;">
+          <div class="k-card-drop" id="hCardDrop"></div>
+          <div class="k-card-pool" id="hCardPool"></div>
+          <div class="k-card-tools">
+            <button class="btn" id="hCardUndoBtn" type="button">↩️ 하나 빼기</button>
+            <button class="btn" id="hCardResetBtn" type="button">🔄 처음부터</button>
+          </div>
+        </div>
+        <div class="k-reason" id="hReason" role="status" aria-live="polite"></div>
         <div class="feedback-bar">
           <span class="feedback-msg" id="hFeedback"></span>
           <button class="next-btn" id="hNextBtn" type="button">다음 문제 ➜</button>
@@ -2052,7 +2127,7 @@ function renderChoices(container, opts, answer, onPick) {
       const ok = btn.textContent === answer;
       btn.classList.add(ok ? "correct" : "wrong");
       playChime(ok);
-      onPick(ok);
+      onPick(ok, btn);
     });
   });
 }
@@ -2146,7 +2221,533 @@ function pickFromBag(key, arr) {
   return arr[bags[key].pop()];
 }
 
-let hMode = "word", hCurrent = null, hSolved = false;
+let hMode = "word", hCurrent = null, hSolved = false, hWrongThis = false;
+let hStreak = 0;
+let hCards = null;
+let hType = null;
+let kLevel = "2";
+let kTypeBag = [];
+let kLastStory = -1;
+
+// ---------- 한글 도전 1·2·3단계 (윙크·밀크T키즈·소중한글·초1 국어 급수표 벤치마킹, 전부 저작권 안전 창작 문항) ----------
+const K_LEVEL_TYPES = {
+  "1": null,
+  "2": ["vowel", "sound", "sentence", "vocab"],
+  "3": ["double", "space", "punct", "reading"]
+};
+const K_LEVEL_DESC = {
+  "1": "1단계 기초: 낱말·겹받침·반대말로 차근차근 복습해요.",
+  "2": "2단계 예비 초1: 헷갈리는 모음, 소리와 글자, 문장 조립, 어휘를 연습해요.",
+  "3": "3단계 초1 도전자: 겹받침, 띄어쓰기, 문장 부호, 짧은 이야기 독해에 도전해요."
+};
+const K_TYPE_LABEL = {
+  vowel: "헷갈리는 모음 ㅐ·ㅔ",
+  double: "겹받침 도전",
+  sound: "소리와 글자가 달라요",
+  sentence: "어절 카드 문장 조립",
+  space: "띄어쓰기 탐정",
+  punct: "문장 부호 탐정",
+  vocab: "어휘 확장",
+  reading: "미니 독해"
+};
+const K_TYPE_HINT = {
+  vowel: "빈칸에 알맞은 낱말을 골라 보세요! 비슷하게 들리는 글자를 잘 살펴봐요.",
+  double: "받침 두 글자를 잘 살펴보고 골라 보세요!",
+  sound: "소리 듣기를 눌러 다시 들을 수 있어요. 소리와 글자가 다를 수 있어요!",
+  sentence: "어절 카드를 순서대로 톡톡 눌러 문장을 만들어요!",
+  space: "띄어쓰기가 바른 문장을 골라 보세요!",
+  punct: "문장에 어울리는 부호를 골라 보세요!",
+  vocab: "뜻을 생각하며 알맞은 말을 골라 보세요!",
+  reading: "이야기를 읽고 물음에 답해 보세요!"
+};
+
+const K_CH = {
+  vowel: [
+    { emoji: "🐶", q: "(  )가 옆으로 걸어요.", ans: "개", opts: ["개", "게"], why: "‘개’는 강아지, ‘게’는 바다에 사는 게예요!" },
+    { emoji: "🛏️", q: "머리에 (  )를 베고 자요.", ans: "베개", opts: ["베개", "배개"], why: "머리에 베는 것은 ‘베개’예요. ‘배개’는 틀린 말이에요!" },
+    { emoji: "🐦", q: "나뭇가지에 작은 (  )가 앉았어요.", ans: "새", opts: ["새", "세"], why: "하늘을 나는 동물은 ‘새’, 숫자 3은 ‘세’예요!" },
+    { emoji: "⏰", q: "아침 (  ) 시에 일어났어요.", ans: "세", opts: ["세", "새"], why: "시간을 말할 때는 ‘세 시’예요. ‘새 시’가 아니에요!" },
+    { emoji: "⛵", q: "바다에서 (  )를 타고 물고기를 잡았어요.", ans: "배", opts: ["배", "베"], why: "물 위에 뜨는 것은 ‘배’예요! ‘베’는 ‘베개’의 ‘베’예요." },
+    { emoji: "🌸", q: "꽃에서 좋은 (  )가 나요.", ans: "냄새", opts: ["냄새", "냄세"], why: "코로 맡는 건 ‘냄새’예요. ‘냄세’는 틀린 말이에요!" },
+    { emoji: "📖", q: "동화책이 정말 (  )있어요.", ans: "재미", opts: ["재미", "제미"], why: "‘재미있다’는 ‘재’로 써요. ‘제미’는 틀린 말이에요!" },
+    { emoji: "🦗", q: "여름에 (  )가 맴맴 울어요.", ans: "매미", opts: ["매미", "메미"], why: "여름에 우는 곤충은 ‘매미’예요. ‘메미’가 아니에요!" },
+    { emoji: "🎵", q: "친구와 즐겁게 (  )를 불렀어요.", ans: "노래", opts: ["노래", "노레"], why: "‘노래’는 ㅐ로 써요. ‘노레’는 틀린 말이에요!" },
+    { emoji: "💇", q: "머리를 예쁘게 (  )어요.", ans: "빗어", opts: ["빗어", "벗어"], why: "머리는 ‘빗다(빗어요)’, 모자는 ‘벗다(벗어요)’예요!" },
+    { emoji: "☀️", q: "아침에 (  )가 반짝 떠올랐어요.", ans: "해", opts: ["해", "헤"], why: "‘해’는 ㅐ로 써요. ‘헤’는 틀린 말이에요!" },
+    { emoji: "📚", q: "도서관(  ) 책을 빌리러 갔어요.", ans: "에", opts: ["에", "애"], why: "장소를 나타낼 때는 ‘에’를 써요. ‘도서관애’가 아니에요!" },
+    { emoji: "😢", q: "친구가 (  ) 우는지 물어봤어요.", ans: "왜", opts: ["왜", "웨"], why: "‘왜’는 ‘ㅙ’로 써요. ‘웨’로 쓰지 않아요!" },
+    { emoji: "🚌", q: "버스를 타고 (  )에 갔어요.", ans: "시내", opts: ["시내", "시네"], why: "‘시내’는 ㅐ로 써요. ‘시네’는 틀린 말이에요!" }
+  ],
+  double: [
+    { emoji: "🐓", q: "아침에 (  )이 맑게 울어요.", ans: "닭", opts: ["닭", "달", "닥"], why: "‘닭’은 ㄺ 받침이에요! ‘달’은 밤하늘에 있는 달이에요." },
+    { emoji: "🪴", q: "화분에 (  )을 담았어요.", ans: "흙", opts: ["흙", "흑", "흘"], why: "식물이 자라는 땅은 ‘흙’이에요. ㄺ 받침을 써요!" },
+    { emoji: "🪑", q: "의자에 바르게 (  )아요.", ans: "앉", opts: ["앉", "안"], why: "‘앉다’는 ㄵ 받침을 써요. ‘안다’는 안아 주는 거예요!" },
+    { emoji: "📚", q: "책을 재미있게 (  )어요.", ans: "읽", opts: ["읽", "익"], why: "‘읽어요’는 ㄺ 받침! ‘익어요’는 과일이 익는 거예요." },
+    { emoji: "🏟️", q: "운동장이 아주 (  )어요.", ans: "넓", opts: ["넓", "넙"], why: "‘넓어요’는 ㄼ 받침을 써요. 소리는 [널버요]처럼 나요!" },
+    { emoji: "👗", q: "치마가 조금 (  )아요.", ans: "짧", opts: ["짧", "짤"], why: "‘짧다’는 ㄼ 받침을 써요. 소리는 [짤따]처럼 나요!" },
+    { emoji: "🎒", q: "가방 안에 연필이 (  )아요.", ans: "많", opts: ["많", "만"], why: "‘많아요’는 ㄶ 받침을 써요. 소리는 [마나]처럼 나요!" },
+    { emoji: "🏷️", q: "물건 (  )이 아주 비싸요.", ans: "값", opts: ["값", "갑", "갓"], why: "‘값’은 ㅄ 받침을 써요!" },
+    { emoji: "🍜", q: "엄마가 라면을 (  )아요.", ans: "삶", opts: ["삶", "삼"], why: "‘삶다’는 ㄻ 받침을 써요. 라면은 삶아요!" },
+    { emoji: "🛌", q: "밤에 이불을 (  )어요.", ans: "덮", opts: ["덮", "덥"], why: "‘덮다’는 ㅍ 받침! ‘덥다’는 날씨가 더울 때 써요." },
+    { emoji: "8️⃣", q: "일곱 다음 숫자는 (  )이에요.", ans: "여덟", opts: ["여덟", "여덜"], why: "‘여덟’은 ㄼ 받침을 써요!" },
+    { emoji: "🙈", q: "가방 안에 지우개가 (  )어요.", ans: "없", opts: ["없", "업"], why: "‘없다’는 ㅄ 받침을 써요!" },
+    { emoji: "❄️", q: "눈이 (  )게 빛나요.", ans: "하얗", opts: ["하얗", "하얏"], why: "‘하얗게’는 ㅎ 받침을 써요! 소리는 [하야케]처럼 나요." },
+    { emoji: "😊", q: "다은이는 혼자서도 (  )아요.", ans: "괜찮", opts: ["괜찮", "괜찬"], why: "‘괜찮다’는 ㄶ 받침을 써요!" },
+    { emoji: "🍂", q: "바닥에 떨어진 낙엽을 (  )았어요.", ans: "밟", opts: ["밟", "밥"], why: "‘밟다’는 ㄼ 받침을 써요. 소리는 [밥따]처럼 나요!" },
+    { emoji: "📄", q: "종이가 아주 (  )아요.", ans: "얇", opts: ["얇", "얄"], why: "‘얇다’는 ㄼ 받침을 써요!" },
+    { emoji: "👩‍👧", q: "다은이는 엄마를 (  )았어요.", ans: "닮", opts: ["닮", "담"], why: "‘닮다’는 ㄻ 받침을 써요. 소리는 [담따]처럼 나요!" },
+    { emoji: "🥦", q: "나는 매운 음식이 (  )어요.", ans: "싫", opts: ["싫", "실"], why: "‘싫다’는 ㅀ 받침을 써요!" },
+    { emoji: "🐶", q: "강아지가 내 손을 (  )아요.", ans: "핥", opts: ["핥", "할"], why: "‘핥다’는 ㄾ 받침을 써요. 소리는 [할타]처럼 나요!" }
+  ],
+  sound: [
+    { emoji: "🌸", q: "소리를 듣고 바르게 쓴 낱말을 골라요: [꼬치]", say: "꼬치", ans: "꽃이", opts: ["꽃이", "꼬치", "꽂이", "꽃히"], why: "‘꽃이’는 [꼬치]로 소리 나지만 쓸 때는 ㅊ 받침을 그대로 써요!" },
+    { emoji: "🤝", q: "소리를 듣고 바르게 쓴 낱말을 골라요: [가치]", say: "가치", ans: "같이", opts: ["같이", "가치", "갓이", "갗이"], why: "‘같이’는 [가치]로 소리 나도 ㅌ 받침을 그대로 써요!" },
+    { emoji: "🎵", q: "소리를 듣고 바르게 쓴 낱말을 골라요: [으막]", say: "으막", ans: "음악", opts: ["음악", "으막", "음낙", "읍악"], why: "‘음악’은 [으막]처럼 이어서 소리 나지만 ㄱ 받침을 살려 써요!" },
+    { emoji: "🎠", q: "소리를 듣고 바르게 쓴 낱말을 골라요: [노리터]", say: "노리터", ans: "놀이터", opts: ["놀이터", "노리터", "놀이더", "노리더"], why: "‘놀이터’의 ‘이’는 글자 그대로 써요. 소리만 따라 적으면 안 돼요!" },
+    { emoji: "👕", q: "소리를 듣고 바르게 쓴 낱말을 골라요: [오시]", say: "오시", ans: "옷이", opts: ["옷이", "오시", "옷히", "옻이"], why: "‘옷이’는 [오시]로 소리 나지만 ㅅ 받침을 그대로 써요!" },
+    { emoji: "🍳", q: "소리를 듣고 바르게 쓴 낱말을 골라요: [부억]", say: "부억", ans: "부엌", opts: ["부엌", "부억", "부엿", "부엉"], why: "‘부엌’은 [부억]으로 소리 나지만 끝에 ㅋ 받침을 써요!" },
+    { emoji: "🏫", q: "소리를 듣고 바르게 쓴 낱말을 골라요: [학꾜]", say: "학꾜", ans: "학교", opts: ["학교", "학꾜", "핵교", "학요"], why: "‘학교’는 [학꾜]로 소리 나요. 된소리로 들려도 ‘교’라고 써요!" },
+    { emoji: "👍", q: "소리를 듣고 바르게 쓴 낱말을 골라요: [조타]", say: "조타", ans: "좋다", opts: ["좋다", "조타", "좋타", "졷다"], why: "‘좋다’는 [조타]로 소리 나지만 ㅎ 받침을 써요!" },
+    { emoji: "🚪", q: "소리를 듣고 바르게 쓴 낱말을 골라요: [다치다]", say: "다치다", ans: "닫히다", opts: ["닫히다", "다치다", "닫치다", "다히다"], why: "‘닫히다’는 [다치다]로 소리 나요. ‘닫다’가 들어 있으니 ‘닫’으로 써요!" },
+    { emoji: "🍚", q: "소리를 듣고 바르게 쓴 낱말을 골라요: [바블]", say: "바블", ans: "밥을", opts: ["밥을", "바블", "밥블", "밥흘"], why: "‘밥을’은 [바블]로 이어서 소리 나지만 ‘밥’의 ㅂ 받침을 그대로 써요!" },
+    { emoji: "😄", q: "소리를 듣고 바르게 쓴 낱말을 골라요: [우서]", say: "우서", ans: "웃어", opts: ["웃어", "우서", "욷어", "웃서"], why: "‘웃어’는 [우서]로 소리 나지만 ㅅ 받침을 그대로 써요!" },
+    { emoji: "🍃", q: "소리를 듣고 바르게 쓴 낱말을 골라요: [이피]", say: "이피", ans: "잎이", opts: ["잎이", "이피", "입이", "잇이"], why: "‘잎이’는 [이피]로 소리 나지만 ㅍ 받침을 그대로 써요!" }
+  ],
+  sentence: [
+    { emoji: "🐰", cards: ["토끼가", "깡충깡충", "뛰어요."], why: "‘누가 → 어떻게 → 해요’ 순서로 놓으면 자연스러운 문장이 돼요!" },
+    { emoji: "🍳", cards: ["다은이는", "아침을", "맛있게", "먹어요."], why: "‘누가(다은이는) → 무엇을(아침을) → 어떻게(맛있게) → 해요’ 순서예요!" },
+    { emoji: "🐱", cards: ["고양이가", "창가에서", "낮잠을", "자요."], why: "‘누가 → 어디서 → 무엇을 → 해요’ 순서로 놓아요!" },
+    { emoji: "🌧️", cards: ["비가", "주룩주룩", "내려요."], why: "‘누가(비가) → 어떻게(주룩주룩) → 해요(내려요)’ 순서예요!" },
+    { emoji: "🏫", cards: ["나는", "학교에", "가서", "새 친구를", "만났어요."], why: "‘누가 → 어디에 → 가서 → 무엇을 → 했어요’ 순서예요!" },
+    { emoji: "🍪", cards: ["할머니께서", "맛있는", "쿠키를", "구워 주셨어요."], why: "‘누가 → 어떤 → 무엇을 → 해 주셨어요’ 순서예요!" },
+    { emoji: "❄️", cards: ["눈이", "소복소복", "쌓여요."], why: "‘누가(눈이) → 어떻게(소복소복) → 해요(쌓여요)’ 순서예요!" },
+    { emoji: "👶", cards: ["아기가", "방긋방긋", "웃어요."], why: "‘누가(아기가) → 어떻게(방긋방긋) → 해요(웃어요)’ 순서예요!" },
+    { emoji: "🛝", cards: ["다은이와 아빠는", "공원에서", "즐겁게", "공놀이를", "했어요."], why: "‘누가 → 어디서 → 어떻게 → 무엇을 → 했어요’ 순서예요!" },
+    { emoji: "🍃", cards: ["바람이", "살랑살랑", "불어요."], why: "‘누가(바람이) → 어떻게(살랑살랑) → 해요(불어요)’ 순서예요!" },
+    { emoji: "🐤", cards: ["작은 새가", "나뭇가지에", "앉아", "노래를", "불러요."], why: "‘누가 → 어디에 → 앉아 → 무엇을 → 해요’ 순서예요!" },
+    { emoji: "☕", cards: ["엄마가", "따뜻한", "코코아를", "만들어 주셨어요."], why: "‘누가 → 어떤 → 무엇을 → 해 주셨어요’ 순서예요!" },
+    { emoji: "🎅", cards: ["산타 할아버지가", "빨간", "선물을", "주셨어요."], why: "‘누가 → 어떤 → 무엇을 → 해요’ 순서예요!" },
+    { emoji: "✏️", cards: ["지우개가", "책상 위에", "놓여 있어요."], why: "‘누가(지우개가) → 어디에(책상 위에) → 있어요’ 순서예요!" },
+    { emoji: "🤝", cards: ["친구와", "손을", "꼭", "잡았어요."], why: "‘누구와 → 무엇을 → 어떻게 → 했어요’ 순서예요!" }
+  ],
+  space: [
+    { emoji: "🌧️", q: "‘오늘비가와요’를 바르게 띄어 쓴 문장은?", ans: "오늘 비가 와요.", opts: ["오늘 비가 와요.", "오늘비가 와요.", "오늘 비가와요."], why: "‘오늘’과 ‘비가’, ‘비가’와 ‘와요’ 사이를 띄어 써요!" },
+    { emoji: "🍎", q: "‘나는사과를먹었어요’를 바르게 띄어 쓴 문장은?", ans: "나는 사과를 먹었어요.", opts: ["나는 사과를 먹었어요.", "나는사과를 먹었어요.", "나는 사과를먹었어요."], why: "누가(나는) / 무엇을(사과를) / 했어요(먹었어요) 사이를 띄어 써요!" },
+    { emoji: "🐱", q: "‘고양이가밥을먹어요’를 바르게 띄어 쓴 문장은?", ans: "고양이가 밥을 먹어요.", opts: ["고양이가 밥을 먹어요.", "고양이가밥을 먹어요.", "고양이가 밥을먹어요."], why: "‘고양이가’와 ‘밥을’, ‘밥을’과 ‘먹어요’를 띄어 써요!" },
+    { emoji: "📖", q: "‘아빠가책을읽어요’를 바르게 띄어 쓴 문장은?", ans: "아빠가 책을 읽어요.", opts: ["아빠가 책을 읽어요.", "아빠가책을 읽어요.", "아빠가 책을읽어요."], why: "누가-무엇을-해요를 각각 띄어 써요!" },
+    { emoji: "🎤", q: "‘다은이가웃으며노래해요’를 바르게 띄어 쓴 문장은?", ans: "다은이가 웃으며 노래해요.", opts: ["다은이가 웃으며 노래해요.", "다은이가웃으며 노래해요.", "다은이가 웃으며노래해요."], why: "‘다은이가’ ‘웃으며’ ‘노래해요’ 세 낱말 사이를 띄어요!" },
+    { emoji: "🐦", q: "‘작은새가날아가요’를 바르게 띄어 쓴 문장은?", ans: "작은 새가 날아가요.", opts: ["작은 새가 날아가요.", "작은새가 날아가요.", "작은 새가날아가요."], why: "‘작은’과 ‘새가’도 띄어 써요!" },
+    { emoji: "🍪", q: "‘할머니께서쿠키를구우셨어요’를 바르게 띄어 쓴 문장은?", ans: "할머니께서 쿠키를 구우셨어요.", opts: ["할머니께서 쿠키를 구우셨어요.", "할머니께서쿠키를 구우셨어요.", "할머니께서 쿠키를구우셨어요."], why: "‘할머니께서’ ‘쿠키를’ ‘구우셨어요’를 띄어 써요!" },
+    { emoji: "⛄", q: "‘눈사람이참귀여워요’를 바르게 띄어 쓴 문장은?", ans: "눈사람이 참 귀여워요.", opts: ["눈사람이 참 귀여워요.", "눈사람이참 귀여워요.", "눈사람이 참귀여워요."], why: "‘참’처럼 꾸며 주는 말도 띄어 써요!" },
+    { emoji: "🏫", q: "‘나는내일학교에가요’를 바르게 띄어 쓴 문장은?", ans: "나는 내일 학교에 가요.", opts: ["나는 내일 학교에 가요.", "나는내일 학교에 가요.", "나는 내일학교에 가요."], why: "‘나는’ ‘내일’ ‘학교에’ ‘가요’ 모두 띄어 써요!" },
+    { emoji: "😴", q: "‘동생이방에서자고있어요’를 바르게 띄어 쓴 문장은?", ans: "동생이 방에서 자고 있어요.", opts: ["동생이 방에서 자고 있어요.", "동생이방에서 자고 있어요.", "동생이 방에서자고 있어요."], why: "누가(동생이) 어디서(방에서) 자고 있어요를 띄어 써요!" },
+    { emoji: "🍲", q: "‘엄마가맛있는국을끓였어요’를 바르게 띄어 쓴 문장은?", ans: "엄마가 맛있는 국을 끓였어요.", opts: ["엄마가 맛있는 국을 끓였어요.", "엄마가맛있는 국을 끓였어요.", "엄마가 맛있는국을 끓였어요."], why: "‘맛있는’과 ‘국을’도 띄어 써요!" },
+    { emoji: "🛝", q: "‘우리는공원에서신나게놀았어요’를 바르게 띄어 쓴 문장은?", ans: "우리는 공원에서 신나게 놀았어요.", opts: ["우리는 공원에서 신나게 놀았어요.", "우리는공원에서 신나게 놀았어요.", "우리는 공원에서신나게 놀았어요."], why: "‘우리는’ ‘공원에서’ ‘신나게’ ‘놀았어요’를 띄어 써요!" }
+  ],
+  punct: [
+    { emoji: "🙋", q: "이름이 뭐예요(  )", ans: "?", opts: [".", "?", "!", ","], why: "물어보는 말 끝에는 물음표 ‘?’를 써요!" },
+    { emoji: "❄️", q: "와, 눈이 온다(  )", ans: "!", opts: [".", "?", "!", ","], why: "놀랍거나 신날 때는 느낌표 ‘!’를 써요!" },
+    { emoji: "🎄", q: "오늘은 크리스마스예요(  )", ans: ".", opts: [".", "?", "!", ","], why: "차분히 알려 주는 말 끝에는 마침표 ‘.’를 써요!" },
+    { emoji: "⏰", q: "지금 몇 시예요(  )", ans: "?", opts: [".", "?", "!", ","], why: "궁금해서 묻는 말에는 ‘?’를 써요!" },
+    { emoji: "♨️", q: "앗, 뜨거워(  )", ans: "!", opts: [".", "?", "!", ","], why: "깜짝 놀랐을 때는 느낌표 ‘!’를 써요!" },
+    { emoji: "👧", q: "다은아(  ) 같이 놀자!", ans: ",", opts: [".", "?", "!", ","], why: "누군가를 부를 때는 뒤에 쉼표 ‘,’를 찍어요!" },
+    { emoji: "🍎", q: "사과(  ) 귤, 바나나를 샀어요.", ans: ",", opts: [".", "?", "!", ","], why: "여러 가지를 이어서 말할 때는 쉼표 ‘,’를 써요!" },
+    { emoji: "😊", q: "나는 다은이예요(  )", ans: ".", opts: [".", "?", "!", ","], why: "내 이름을 소개하는 말 끝에는 마침표 ‘.’를 써요!" },
+    { emoji: "🎁", q: "우와, 선물이다(  )", ans: "!", opts: [".", "?", "!", ","], why: "기쁜 마음이 터질 때는 느낌표 ‘!’를 써요!" },
+    { emoji: "👩", q: "엄마, 이게 뭐예요(  )", ans: "?", opts: [".", "?", "!", ","], why: "묻는 말 끝에는 ‘?’, 부르는 말 뒤에는 ‘,’예요!" },
+    { emoji: "🐱", q: "고양이가 어디 갔어요(  )", ans: "?", opts: [".", "?", "!", ","], why: "궁금한 것을 물을 때는 ‘?’를 써요!" },
+    { emoji: "⛄", q: "눈사람이 참 귀여워요(  )", ans: ".", opts: [".", "?", "!", ","], why: "알려 주는 말 끝에는 마침표 ‘.’를 써요!" },
+    { emoji: "🍊", q: "빨간 사과(  ) 노란 귤이 있어요.", ans: ",", opts: [".", "?", "!", ","], why: "두 가지를 나란히 이을 때는 쉼표 ‘,’를 써요!" }
+  ],
+  vocab: [
+    { emoji: "🐘", q: "‘크다’의 반대말은 무엇일까요?", ans: "작다", opts: ["작다", "넓다", "높다", "길다"], why: "‘크다’와 ‘작다’는 짝꿍 반대말이에요!" },
+    { emoji: "🦒", q: "‘길다’의 반대말은 무엇일까요?", ans: "짧다", opts: ["짧다", "넓다", "무겁다", "밝다"], why: "‘길다’와 ‘짧다’는 짝꿍 반대말이에요!" },
+    { emoji: "🐢", q: "‘빠르다’의 반대말은 무엇일까요?", ans: "느리다", opts: ["느리다", "가볍다", "높다", "많다"], why: "빠르다 ↔ 느리다! 거북이는 느려요." },
+    { emoji: "🪶", q: "‘가볍다’의 반대말은 무엇일까요?", ans: "무겁다", opts: ["무겁다", "얇다", "좁다", "적다"], why: "가볍다 ↔ 무겁다! 깃털은 가볍고 돌은 무거워요." },
+    { emoji: "☀️", q: "‘밝다’의 반대말은 무엇일까요?", ans: "어둡다", opts: ["어둡다", "차갑다", "낮다", "좁다"], why: "밝다 ↔ 어둡다! 낮은 밝고 밤은 어두워요." },
+    { emoji: "⛰️", q: "‘높다’의 반대말은 무엇일까요?", ans: "낮다", opts: ["낮다", "짧다", "가볍다", "어둡다"], why: "높다 ↔ 낮다! 산은 높고 들은 낮아요." },
+    { emoji: "😊", q: "‘기쁘다’와 비슷한 말은 무엇일까요?", ans: "즐겁다", opts: ["즐겁다", "슬프다", "무섭다", "졸리다"], why: "기쁘다와 즐겁다, 둘 다 마음이 좋은 거예요!" },
+    { emoji: "🤫", q: "‘조용하다’와 비슷한 말은 무엇일까요?", ans: "잠잠하다", opts: ["잠잠하다", "시끄럽다", "빠르다", "밝다"], why: "조용하다와 잠잠하다는 비슷한 말이에요!" },
+    { emoji: "🌸", q: "‘예쁘다’와 비슷한 말은 무엇일까요?", ans: "곱다", opts: ["곱다", "밉다", "작다", "굵다"], why: "‘곱다’는 ‘예쁘다’와 비슷한 말이에요!" },
+    { emoji: "👻", q: "‘무섭다’와 비슷한 말은 무엇일까요?", ans: "두렵다", opts: ["두렵다", "반갑다", "재밌다", "따뜻하다"], why: "‘두렵다’는 ‘무섭다’와 비슷한 말이에요!" },
+    { emoji: "✏️", q: "연필 한 (  )", ans: "자루", opts: ["자루", "권", "마리", "켤레"], why: "길쭉한 연필은 ‘자루’로 세요!" },
+    { emoji: "📚", q: "책 한 (  )", ans: "권", opts: ["권", "자루", "장", "송이"], why: "책은 ‘권’으로 세요!" },
+    { emoji: "👟", q: "신발 한 (  )", ans: "켤레", opts: ["켤레", "마리", "자루", "장"], why: "짝이 있는 신발은 ‘켤레’로 세요!" },
+    { emoji: "🐶", q: "강아지 한 (  )", ans: "마리", opts: ["마리", "권", "켤레", "송이"], why: "동물은 ‘마리’로 세요!" },
+    { emoji: "🌷", q: "꽃 한 (  )", ans: "송이", opts: ["송이", "장", "자루", "권"], why: "꽃은 ‘송이’로 세요!" },
+    { emoji: "📄", q: "종이 한 (  )", ans: "장", opts: ["장", "송이", "켤레", "마리"], why: "얇게 펼쳐진 종이는 ‘장’으로 세요!" },
+    { emoji: "🐸", q: "개구리가 (  ) 뛰어요.", ans: "폴짝폴짝", opts: ["폴짝폴짝", "엉금엉금", "주룩주룩", "소복소복"], why: "개구리는 ‘폴짝폴짝’ 뛰어요!" },
+    { emoji: "🐢", q: "거북이가 (  ) 걸어요.", ans: "엉금엉금", opts: ["엉금엉금", "폴짝폴짝", "째깍째깍", "소복소복"], why: "거북이는 ‘엉금엉금’ 천천히 걸어요!" },
+    { emoji: "🌧️", q: "비가 (  ) 내려요.", ans: "주룩주룩", opts: ["주룩주룩", "소복소복", "폴짝폴짝", "째깍째깍"], why: "비가 ‘주룩주룩’ 내려요!" },
+    { emoji: "❄️", q: "눈이 (  ) 쌓여요.", ans: "소복소복", opts: ["소복소복", "주룩주룩", "엉금엉금", "야옹야옹"], why: "눈이 ‘소복소복’ 쌓여요!" },
+    { emoji: "⏰", q: "시계가 (  ) 움직여요.", ans: "째깍째깍", opts: ["째깍째깍", "소복소복", "폴짝폴짝", "멍멍"], why: "시계는 ‘째깍째깍’ 소리가 나요!" },
+    { emoji: "🐱", q: "고양이가 (  ) 울어요.", ans: "야옹야옹", opts: ["야옹야옹", "멍멍", "꿀꿀", "음매"], why: "고양이는 ‘야옹야옹’ 울어요!" }
+  ],
+  reading: [
+    {
+      emoji: "🎄", title: "산타 할아버지의 선물",
+      text: "산타 할아버지가 다은이 집 굴뚝으로 내려왔어요. 빨간 양말 속에 귤과 인형을 넣어 주었어요. 다은이는 아침에 양말을 보고 활짝 웃었어요.",
+      questions: [
+        { kind: "무엇을", prompt: "산타 할아버지가 양말 속에 무엇을 넣어 주었나요?", ans: "귤과 인형", opts: ["귤과 인형", "사과와 연필", "책과 신발", "쿠키와 우유"], why: "이야기에 ‘귤과 인형을 넣어 주었어요’라고 나와 있어요!" },
+        { kind: "왜", prompt: "다은이가 아침에 활짝 웃은 까닭은 무엇인가요?", ans: "양말 속에 선물이 있어서", opts: ["양말 속에 선물이 있어서", "비가 와서", "배가 고파서", "졸려서"], why: "양말 속에 산타 할아버지의 선물이 있었기 때문이에요!" }
+      ]
+    },
+    {
+      emoji: "⛄", title: "눈사람의 당근 코",
+      text: "아침에 눈이 많이 왔어요. 다은이는 마당에서 눈사람을 만들었어요. 눈사람은 주황색 당근 코를 달고 있었어요.",
+      questions: [
+        { kind: "어디서", prompt: "다은이는 어디에서 눈사람을 만들었나요?", ans: "마당", opts: ["마당", "교실", "부엌", "도서관"], why: "이야기에 ‘마당에서 눈사람을 만들었어요’라고 나와 있어요!" },
+        { kind: "무엇을", prompt: "눈사람의 코는 무엇으로 만들었나요?", ans: "당근", opts: ["당근", "사과", "연필", "귤"], why: "‘주황색 당근 코를 달고 있었어요’라고 나와 있어요!" }
+      ]
+    },
+    {
+      emoji: "🐢", title: "토끼와 거북이의 경주",
+      text: "토끼와 거북이가 달리기 경주를 했어요. 토끼는 빨라서 이겼다고 생각하고 나무 아래에서 잤어요. 거북이는 쉬지 않고 걸어가서 먼저 결승선에 닿았어요.",
+      questions: [
+        { kind: "왜", prompt: "거북이가 토끼보다 먼저 결승선에 닿은 까닭은 무엇인가요?", ans: "쉬지 않고 걸어가서", opts: ["쉬지 않고 걸어가서", "날개가 있어서", "토끼가 달려와서", "버스를 타서"], why: "‘거북이는 쉬지 않고 걸어가서 먼저 결승선에 닿았어요’라고 나와 있어요!" },
+        { kind: "어디서", prompt: "토끼는 어디에서 잤나요?", ans: "나무 아래", opts: ["나무 아래", "학교 안", "물속", "집 앞"], why: "‘나무 아래에서 잤어요’라고 나와 있어요!" }
+      ]
+    },
+    {
+      emoji: "🏫", title: "반야월초등학교 구경",
+      text: "다은이는 내년에 반야월초등학교에 가요. 오늘은 학교에 가서 예쁜 교실을 보았어요. 다은이는 선생님께 인사를 크게 했어요.",
+      questions: [
+        { kind: "어디서", prompt: "다은이는 내년에 어느 학교에 가나요?", ans: "반야월초등학교", opts: ["반야월초등학교", "도서관", "놀이공원", "유치원"], why: "이야기 첫 문장에 ‘반야월초등학교에 가요’라고 나와 있어요!" },
+        { kind: "무엇을", prompt: "다은이는 선생님께 무엇을 했나요?", ans: "큰 인사를 했어요", opts: ["큰 인사를 했어요", "선물을 드렸어요", "노래를 불렀어요", "조용히 숨었어요"], why: "‘선생님께 인사를 크게 했어요’라고 나와 있어요!" }
+      ]
+    },
+    {
+      emoji: "🐶", title: "강아지 콩이",
+      text: "콩이는 작은 강아지예요. 비가 오는 날 산책을 못 가서 콩이는 시무룩했어요. 다은이가 공을 굴려 주자 콩이는 신나게 꼬리를 흔들었어요.",
+      questions: [
+        { kind: "왜", prompt: "콩이가 시무룩한 까닭은 무엇인가요?", ans: "비가 와서 산책을 못 가서", opts: ["비가 와서 산책을 못 가서", "간식이 많아서", "공이 없어서", "친구가 와서"], why: "‘비가 오는 날 산책을 못 가서 시무룩했어요’라고 나와 있어요!" },
+        { kind: "무엇을", prompt: "다은이가 공을 굴려 주자 콩이는 어떻게 했나요?", ans: "신나게 꼬리를 흔들었어요", opts: ["신나게 꼬리를 흔들었어요", "크게 짖었어요", "잠이 들었어요", "밖으로 뛰어나갔어요"], why: "이야기 마지막에 ‘신나게 꼬리를 흔들었어요’라고 나와 있어요!" }
+      ]
+    },
+    {
+      emoji: "🧺", title: "봄 소풍",
+      text: "봄이 되자 가족은 공원에 소풍을 갔어요. 엄마가 싸 온 김밥을 나누어 먹었어요. 바람이 솔솔 불자 다은이의 풍선이 하늘로 날아갔어요.",
+      questions: [
+        { kind: "어디서", prompt: "다은이 가족은 어디에 소풍을 갔나요?", ans: "공원", opts: ["공원", "학교", "바다", "도서관"], why: "‘가족은 공원에 소풍을 갔어요’라고 나와 있어요!" },
+        { kind: "왜", prompt: "다은이의 풍선은 왜 하늘로 날아갔나요?", ans: "바람이 불어서", opts: ["바람이 불어서", "손이 미끄러져서", "비가 와서", "공이 닿아서"], why: "‘바람이 솔솔 불자 풍선이 하늘로 날아갔어요’라고 나와 있어요!" }
+      ]
+    },
+    {
+      emoji: "🐦", title: "겨울 손님, 작은 새",
+      text: "추운 겨울이 되었어요. 다은이는 창가에 씨앗을 놓아 두었어요. 작은 새들이 날아와 씨앗을 콕콕 쪼아 먹었어요.",
+      questions: [
+        { kind: "무엇을", prompt: "다은이는 창가에 무엇을 놓아 두었나요?", ans: "씨앗", opts: ["씨앗", "물", "빵", "꽃"], why: "‘창가에 씨앗을 놓아 두었어요’라고 나와 있어요!" },
+        { kind: "왜", prompt: "작은 새들은 다은이네 창가에 왜 왔나요?", ans: "씨앗을 먹으러", opts: ["씨앗을 먹으러", "둥지를 지으러", "노래를 가르치러", "물놀이를 하러"], why: "‘날아와 씨앗을 콕콕 쪼아 먹었어요’라고 나와 있어요!" }
+      ]
+    },
+    {
+      emoji: "🎂", title: "엄마 생일 케이크",
+      text: "오늘은 엄마 생일이었어요. 다은이는 아빠와 함께 케이크를 만들었어요. 엄마는 촛불을 끄고 다은이를 꼭 안아 주었어요.",
+      questions: [
+        { kind: "누가", prompt: "다은이는 누구와 함께 케이크를 만들었나요?", ans: "아빠", opts: ["아빠", "할머니", "선생님", "친구"], why: "‘다은이는 아빠와 함께 케이크를 만들었어요’라고 나와 있어요!" },
+        { kind: "왜", prompt: "다은이는 왜 케이크를 만들었나요?", ans: "엄마 생일이어서", opts: ["엄마 생일이어서", "다은이 생일이어서", "소풍 날이어서", "크리스마스여서"], why: "‘오늘은 엄마 생일이었어요’라고 나와 있어요!" }
+      ]
+    },
+    {
+      emoji: "🌈", title: "비 온 뒤 무지개",
+      text: "소나기가 그친 뒤 하늘에 무지개가 떴어요. 다은이는 우와, 일곱 빛깔이라고 소리쳤어요. 다은이는 무지개를 오래오래 바라보았어요.",
+      questions: [
+        { kind: "언제", prompt: "무지개는 언제 하늘에 떴나요?", ans: "소나기가 그친 뒤", opts: ["소나기가 그친 뒤", "아침에 일어나자", "눈이 오는 날", "밤이 되자"], why: "첫 문장에 ‘소나기가 그친 뒤 하늘에 무지개가 떴어요’라고 나와 있어요!" },
+        { kind: "무엇을", prompt: "다은이는 하늘에서 무엇을 보았나요?", ans: "무지개", opts: ["무지개", "별똥별", "눈사람", "풍선"], why: "다은이는 하늘에 뜬 무지개를 보았어요!" }
+      ]
+    },
+    {
+      emoji: "📚", title: "도서관에서 빌린 책",
+      text: "토요일 아침에 다은이는 도서관에 갔어요. 다은이는 공룡 그림이 있는 책을 빌렸어요. 집에 와서 아빠에게 그 책을 읽어 달라고 했어요.",
+      questions: [
+        { kind: "무엇을", prompt: "다은이는 도서관에서 어떤 책을 빌렸나요?", ans: "공룡 그림이 있는 책", opts: ["공룡 그림이 있는 책", "바다 그림이 있는 책", "요리 책", "노래 책"], why: "‘공룡 그림이 있는 책을 빌렸어요’라고 나와 있어요!" },
+        { kind: "누가", prompt: "다은이는 집에 와서 누구에게 책을 읽어 달라고 했나요?", ans: "아빠", opts: ["아빠", "엄마", "할머니", "선생님"], why: "‘아빠에게 그 책을 읽어 달라고 했어요’라고 나와 있어요!" }
+      ]
+    }
+  ]
+};
+
+// 읽기 문제를 펼쳐 둔 목록 (이야기 × 질문)
+const K_READ_FLAT = [];
+K_CH.reading.forEach((st, si) => st.questions.forEach((qq, qi) => K_READ_FLAT.push({ si, qi })));
+
+try {
+  const savedKLevel = localStorage.getItem("daeun_klevel");
+  if (savedKLevel === "1" || savedKLevel === "2" || savedKLevel === "3") kLevel = savedKLevel;
+} catch (e) {}
+
+function kSetLevel(level) {
+  level = String(level);
+  if (level !== "1" && level !== "2" && level !== "3") level = "2";
+  kLevel = level;
+  try { localStorage.setItem("daeun_klevel", level); } catch (e) {}
+  if (typeof document !== "undefined" && document.querySelectorAll) {
+    document.querySelectorAll("[data-klevel]").forEach(b => b.classList.toggle("active", b.dataset.klevel === kLevel));
+  }
+  const pills = document.getElementById("hModePills");
+  if (pills) pills.style.display = kLevel === "1" ? "" : "none";
+  const desc = document.getElementById("hLevelDesc");
+  if (desc) desc.textContent = K_LEVEL_DESC[kLevel];
+  kTypeBag = [];
+}
+
+function kPickType() {
+  const types = K_LEVEL_TYPES[kLevel];
+  if (!types || !types.length) return null;
+  if (!kTypeBag.length) kTypeBag = shuffle(types.slice());
+  return kTypeBag.pop();
+}
+
+function kSentenceNoteOptions(cards) {
+  const ans = cards.join(" ");
+  const rev = cards.slice().reverse().join(" ");
+  const rot = cards.slice(1).concat(cards[0]).join(" ");
+  const out = [ans];
+  [rev, rot].forEach(v => { if (out.indexOf(v) === -1) out.push(v); });
+  return out;
+}
+
+function kPickReading() {
+  let flat = null;
+  for (let tries = 0; tries < 3; tries++) {
+    flat = pickFromBag("ko_ch_reading", K_READ_FLAT);
+    if (K_READ_FLAT.length <= 2 || flat.si !== kLastStory) break;
+  }
+  kLastStory = flat.si;
+  return flat;
+}
+
+function setHangulReason(text, ok) {
+  const el = document.getElementById("hReason");
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "k-reason" + (text ? (ok ? " show ok" : " show warn") : "");
+}
+
+function hideHangulExtras() {
+  const story = document.getElementById("hStory");
+  if (story) { story.style.display = "none"; story.innerHTML = ""; }
+  const cardArea = document.getElementById("hCardArea");
+  if (cardArea) cardArea.style.display = "none";
+  const pool = document.getElementById("hCardPool");
+  if (pool) pool.innerHTML = "";
+  const drop = document.getElementById("hCardDrop");
+  if (drop) drop.innerHTML = "";
+  const grid = document.getElementById("hChoices");
+  if (grid) { grid.style.display = ""; grid.innerHTML = ""; }
+  const badge = document.getElementById("hTypeBadge");
+  if (badge) badge.textContent = "";
+  const qEl = document.getElementById("hQuestion");
+  if (qEl) qEl.style.fontSize = "";
+  setHangulReason("", true);
+  hCards = null;
+}
+
+function kAwardCorrect() {
+  hSolved = true;
+  hStreak++;
+  let reward = 1;
+  const notes = [];
+  if (kLevel === "3") { reward += 1; notes.push("3단계 보너스"); }
+  if (hStreak % 5 === 0) { reward += 2; notes.push("🔥 " + hStreak + "문제 연속 정답 보너스"); }
+  addStar(reward);
+  playChime(true);
+  return { reward: reward, text: "정답! ⭐ +" + reward + (notes.length ? " (" + notes.join(" · ") + ")" : "") };
+}
+
+function kStyleChoiceButtons(type) {
+  const grid = document.getElementById("hChoices");
+  if (!grid || !grid.querySelectorAll) return;
+  let cls = "";
+  if (type === "space") cls = "k-space-choice";
+  else if (type === "reading") cls = "k-long-choice";
+  else if (type === "punct") cls = "k-symbol-choice";
+  if (!cls) return;
+  grid.querySelectorAll(".choice-btn").forEach(b => b.classList.add(cls));
+}
+
+function kLockChoiceButtons() {
+  const grid = document.getElementById("hChoices");
+  if (!grid || !grid.querySelectorAll) return;
+  grid.querySelectorAll(".choice-btn").forEach(b => {
+    if (b.textContent === hCurrent.answer) b.classList.add("correct");
+    b.disabled = true;
+  });
+}
+
+function renderKChoices(type) {
+  const grid = document.getElementById("hChoices");
+  grid.style.display = "";
+  const opts = shuffle(hCurrent.options.slice());
+  renderChoices(grid, opts, hCurrent.answer, (ok, btn) => {
+    hSubmitChoice(btn ? btn.textContent : "");
+  });
+  kStyleChoiceButtons(type);
+}
+
+function hSubmitChoice(choice) {
+  if (!hCurrent || hSolved) return null;
+  const ok = String(choice) === String(hCurrent.answer);
+  if (ok) {
+    const r = kAwardCorrect();
+    document.getElementById("hFeedback").textContent = r.text;
+    setHangulReason("✅ " + (hCurrent.why || "정답이에요!"), true);
+    kLockChoiceButtons();
+    quizCorrect("hangul", hCurrent.emoji, hCurrent.prompt, hCurrent.answer, hCurrent.options, hWrongThis);
+    return true;
+  }
+  hStreak = 0;
+  hWrongThis = true;
+  document.getElementById("hFeedback").textContent = "아직이에요. 이유를 읽고 다시 골라 볼까요?";
+  setHangulReason("💡 " + (hCurrent.why || "천천히 다시 생각해 보세요!"), false);
+  quizWrong("hangul", hCurrent.emoji, hCurrent.prompt, hCurrent.answer, hCurrent.options, hCurrent.why || "천천히 다시 생각해 보세요!");
+  return false;
+}
+
+function renderCardPuzzle() {
+  if (!hCards) return;
+  const drop = document.getElementById("hCardDrop");
+  const pool = document.getElementById("hCardPool");
+  if (drop) {
+    drop.innerHTML = hCards.picked.length
+      ? hCards.picked.map((idx, pos) => `<button class="k-word-card placed" type="button" data-pos="${pos}">${escapeHtml(hCards.cards[idx])}</button>`).join("")
+      : `<span class="k-drop-empty">여기에 카드를 차례로 놓아요</span>`;
+    drop.querySelectorAll(".k-word-card").forEach(b => b.addEventListener("click", () => {
+      kCardRemoveAt(Number(b.dataset.pos));
+    }));
+  }
+  if (pool) {
+    pool.innerHTML = hCards.pool.map(idx => `<button class="k-word-card" type="button" data-idx="${idx}">${escapeHtml(hCards.cards[idx])}</button>`).join("");
+    pool.querySelectorAll(".k-word-card").forEach(b => b.addEventListener("click", () => kCardPick(Number(b.dataset.idx))));
+  }
+}
+
+function kStartCards(cards) {
+  hCards = { cards: cards.slice(), picked: [], pool: shuffle(cards.map((_, i) => i)) };
+  renderCardPuzzle();
+}
+
+function kCardRemoveAt(pos) {
+  if (!hCards || hSolved) return;
+  if (pos < 0 || pos >= hCards.picked.length) return;
+  const idx = hCards.picked.splice(pos, 1)[0];
+  hCards.pool.push(idx);
+  renderCardPuzzle();
+}
+
+function kCardPick(idx) {
+  if (!hCards || hSolved) return null;
+  if (hCards.pool.indexOf(idx) === -1 || hCards.picked.indexOf(idx) !== -1) return null;
+  hCards.picked.push(idx);
+  hCards.pool = hCards.pool.filter(i => i !== idx);
+  renderCardPuzzle();
+  if (hCards.picked.length < hCards.cards.length) return null;
+  const sentence = hCards.picked.map(i => hCards.cards[i]).join(" ");
+  if (sentence === hCurrent.answer) {
+    const r = kAwardCorrect();
+    document.getElementById("hFeedback").textContent = r.text;
+    setHangulReason("✅ 완성! " + (hCurrent.why || ""), true);
+    quizCorrect("hangul", hCurrent.emoji, hCurrent.prompt, hCurrent.answer, hCurrent.options, hWrongThis);
+    return true;
+  }
+  hStreak = 0;
+  hWrongThis = true;
+  document.getElementById("hFeedback").textContent = "아직 순서가 어색해요. 카드를 다시 놓아 볼까요?";
+  setHangulReason("💡 " + (hCurrent.why || "카드 순서를 바꿔 보세요!"), false);
+  quizWrong("hangul", hCurrent.emoji, hCurrent.prompt, hCurrent.answer, hCurrent.options, hCurrent.why || "카드 순서를 바꿔 보세요!");
+  return false;
+}
+
+function kCardUndo() {
+  if (!hCards || hSolved || !hCards.picked.length) return;
+  kCardRemoveAt(hCards.picked.length - 1);
+}
+
+function kCardReset() {
+  if (!hCards || hSolved) return;
+  hCards.picked = [];
+  hCards.pool = shuffle(hCards.cards.map((_, i) => i));
+  renderCardPuzzle();
+}
+
+function hSpeakCurrent() {
+  if (!hCurrent) return;
+  const text = hCurrent.say || hCurrent.text || hCurrent.answer || "";
+  playWordFile(hCurrent.audio || null, text, "ko-KR");
+}
+
+function startKChallenge(type) {
+  hideHangulExtras();
+  hSolved = false;
+  hWrongThis = false;
+  document.getElementById("hFeedback").textContent = "";
+  const grid = document.getElementById("hChoices");
+  const speakBtn = document.getElementById("hSpeakBtn");
+  const badge = document.getElementById("hTypeBadge");
+  const emojiEl = document.getElementById("hEmoji");
+  const qEl = document.getElementById("hQuestion");
+  const hintEl = document.getElementById("hHint");
+  hType = type;
+  if (badge) badge.textContent = kLevel + "단계 · " + (K_TYPE_LABEL[type] || "한글 도전");
+
+  if (type === "sentence") {
+    const item = pickFromBag("ko_ch_sentence", K_CH.sentence);
+    const cards = item.cards.slice();
+    const answer = cards.join(" ");
+    hCurrent = {
+      kind: "sentence", type: "sentence", emoji: item.emoji,
+      prompt: "어절 카드 문장 조립: " + cards.join(" / "),
+      answer: answer, options: kSentenceNoteOptions(cards), why: item.why,
+      say: "", audio: null
+    };
+    emojiEl.textContent = item.emoji;
+    qEl.textContent = "어절 카드를 순서대로 눌러 문장을 완성해요!";
+    hintEl.textContent = K_TYPE_HINT.sentence;
+    speakBtn.style.display = "none";
+    grid.style.display = "none";
+    const cardArea = document.getElementById("hCardArea");
+    cardArea.style.display = "block";
+    kStartCards(cards);
+    return;
+  }
+
+  if (type === "reading") {
+    const flat = kPickReading();
+    const story = K_CH.reading[flat.si];
+    const qq = story.questions[flat.qi];
+    hCurrent = {
+      kind: "choice", type: "reading", emoji: story.emoji,
+      prompt: "[" + story.title + "] " + qq.prompt,
+      answer: qq.ans, options: qq.opts, why: qq.why,
+      say: story.text, audio: null
+    };
+    emojiEl.textContent = story.emoji;
+    qEl.textContent = qq.prompt;
+    qEl.style.fontSize = "20px";
+    hintEl.textContent = (qq.kind ? qq.kind + " · " : "") + K_TYPE_HINT.reading;
+    const storyEl = document.getElementById("hStory");
+    storyEl.style.display = "block";
+    storyEl.innerHTML = `<div class="k-story-title">📖 ${escapeHtml(story.title)}</div><div class="k-story-text">${escapeHtml(story.text)}</div>`;
+    speakBtn.style.display = "inline-flex";
+    renderKChoices("reading");
+    return;
+  }
+
+  const pool = K_CH[type];
+  if (!pool || !pool.length) return;
+  const item = pickFromBag("ko_ch_" + type, pool);
+  hCurrent = {
+    kind: "choice", type: type, emoji: item.emoji,
+    prompt: item.q, answer: item.ans, options: item.opts, why: item.why,
+    say: item.say || item.ans, audio: null
+  };
+  emojiEl.textContent = item.emoji;
+  qEl.textContent = item.q;
+  hintEl.textContent = K_TYPE_HINT[type] || "알맞은 답을 골라 보세요!";
+  if (type === "sound") speakBtn.style.display = "inline-flex";
+  else speakBtn.style.display = "none";
+  renderKChoices(type);
+}
 
 function renderHangulDeck() {
   const deck = document.getElementById("hDeck");
@@ -2164,22 +2765,23 @@ function renderHangulDeck() {
   });
 }
 
-function nextHangul() {
+function nextHangulBasic() {
   hSolved = false;
+  hWrongThis = false;
   document.getElementById("hFeedback").textContent = "";
   const grid = document.getElementById("hChoices");
   const speakBtn = document.getElementById("hSpeakBtn");
 
   if (hMode === "word") {
+    hType = "word";
     const item = pickFromBag("ko_word", KO_DECK);
     const distractors = shuffle(KO_DECK.filter(x => x.word !== item.word)).slice(0, 3).map(x => x.word);
     const opts = shuffle([item.word, ...distractors]);
-    hCurrent = { audio: item.audio, text: item.word };
+    hCurrent = { audio: item.audio, text: item.word, answer: item.word };
     speakBtn.style.display = "inline-flex";
     document.getElementById("hEmoji").textContent = item.emoji;
     document.getElementById("hQuestion").textContent = "이 그림의 이름은?";
     document.getElementById("hHint").textContent = "소리 듣기를 누르면 낱말을 읽어줘요!";
-    let hWrongThis = false;
     renderChoices(grid, opts, item.word, (ok) => {
       if (ok && !hSolved) {
         hSolved = true; addStar(1);
@@ -2193,14 +2795,14 @@ function nextHangul() {
       }
     });
   } else if (hMode === "hard") {
+    hType = "hard";
     const item = pickFromBag("ko_hard", KO_HARD);
-    hCurrent = { audio: null, text: item.ans };
+    hCurrent = { audio: null, text: item.ans, answer: item.ans };
     speakBtn.style.display = "none";
     document.getElementById("hEmoji").textContent = item.emoji;
     document.getElementById("hQuestion").textContent = item.q;
     document.getElementById("hHint").textContent = "올바른 겹받침 글자를 골라 보세요!";
     const opts = shuffle(item.opts);
-    let hWrongThis = false;
     renderChoices(grid, opts, item.ans, (ok) => {
       if (ok && !hSolved) {
         hSolved = true; addStar(1);
@@ -2213,14 +2815,14 @@ function nextHangul() {
       }
     });
   } else {
+    hType = "opposite";
     const item = pickFromBag("ko_opp", KO_OPPOSITE);
-    hCurrent = { audio: null, text: item.ans };
+    hCurrent = { audio: null, text: item.ans, answer: item.ans };
     speakBtn.style.display = "none";
     document.getElementById("hEmoji").textContent = item.emoji;
     document.getElementById("hQuestion").textContent = item.q;
     document.getElementById("hHint").textContent = "문장에 알맞은 말을 골라 보세요!";
     const opts = shuffle(item.opts);
-    let hWrongThis = false;
     renderChoices(grid, opts, item.ans, (ok) => {
       if (ok && !hSolved) {
         hSolved = true; addStar(1);
@@ -2235,6 +2837,20 @@ function nextHangul() {
   }
 }
 
+function nextHangul() {
+  hideHangulExtras();
+  document.getElementById("hFeedback").textContent = "";
+  if (kLevel === "1") {
+    nextHangulBasic();
+    return;
+  }
+  hSolved = false;
+  hWrongThis = false;
+  let type = kPickType();
+  if (!type) type = "vowel";
+  startKChallenge(type);
+}
+
 document.querySelectorAll("[data-hmode]").forEach(b => {
   b.addEventListener("click", () => {
     hMode = b.dataset.hmode;
@@ -2242,8 +2858,17 @@ document.querySelectorAll("[data-hmode]").forEach(b => {
     nextHangul();
   });
 });
+document.querySelectorAll("[data-klevel]").forEach(b => {
+  b.addEventListener("click", () => {
+    kSetLevel(b.dataset.klevel);
+    nextHangul();
+  });
+});
 document.getElementById("hNextBtn").addEventListener("click", nextHangul);
-document.getElementById("hSpeakBtn").addEventListener("click", () => hCurrent && playWordFile(hCurrent.audio, hCurrent.text, "ko-KR"));
+document.getElementById("hSpeakBtn").addEventListener("click", hSpeakCurrent);
+document.getElementById("hCardUndoBtn").addEventListener("click", kCardUndo);
+document.getElementById("hCardResetBtn").addEventListener("click", kCardReset);
+kSetLevel(kLevel);
 
 // ======================== 2. MATH & GUGUDAN ========================
 let mMode = "two", mStreak = 0, mSolved = false;
