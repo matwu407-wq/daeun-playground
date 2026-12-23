@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다은이 놀이터 viewport 검사 하네스 (임시)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #d9d9de; font-family: sans-serif; }
+  #frames { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  iframe { border: 2px solid #444; background: #fff; }
+  #result { display: none; }
+  pre#log { font-size: 11px; padding: 4px; margin: 0; max-height: 60px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="frames"></div>
+<pre id="log"></pre>
+<pre id="result"></pre>
+<script>
+(function () {
+  const qs = new URLSearchParams(location.search);
+  const v = qs.get("v") || String(Date.now());
+  const single = qs.get("w");
+  const shot = qs.get("shot") || "";
+  const widths = single ? [[Number(single), ({1200:720, 800:1280, 390:844})[Number(single)] || 800]] : [[1200,720],[800,1280],[390,844]];
+  const framesBox = document.getElementById("frames");
+  const logEl = document.getElementById("log");
+  const resultEl = document.getElementById("result");
+  window.__state = { done: false, summary: null };
+  function log(s) { logEl.textContent += s + "\n"; }
+
+  function measure() {
+    const out = { vw: window.innerWidth, vh: window.innerHeight, shop: null, room: null };
+    const rectOf = el => { const r = el.getBoundingClientRect(); return {left:r.left, top:r.top, right:r.right, bottom:r.bottom, width:r.width, height:r.height}; };
+    const overlapArea = (a,b) => Math.max(0, Math.min(a.right,b.right)-Math.max(a.left,b.left)) * Math.max(0, Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+    const ownerItem = (e) => (e && e.closest) ? e.closest(".placed-item") : null;
+
+    function cardReport(card) {
+      const thumb = card.querySelector(".shop-thumb");
+      const svg = thumb && thumb.querySelector("svg");
+      const name = card.querySelector(".shop-name");
+      const price = card.querySelector(".shop-price");
+      if (!thumb || !svg || !name || !price) return null;
+      const tr = rectOf(thumb), sr = rectOf(svg);
+      let bb, ctm;
+      try { bb = svg.getBBox(); ctm = svg.getScreenCTM(); } catch (e) { return { id: card.dataset.id, err: String(e) }; }
+      const p1 = new DOMPoint(bb.x, bb.y).matrixTransform(ctm);
+      const p2 = new DOMPoint(bb.x + bb.width, bb.y + bb.height).matrixTransform(ctm);
+      const content = { left: Math.min(p1.x,p2.x), top: Math.min(p1.y,p2.y), right: Math.max(p1.x,p2.x), bottom: Math.max(p1.y,p2.y) };
+      const escape = Math.max(0, sr.left - tr.left, tr.right - sr.right, sr.top - tr.top, tr.bottom - sr.bottom);
+      const labels = [{k:"name", ...rectOf(name)}, {k:"price", ...rectOf(price)}, ...[...card.querySelectorAll(".shop-badge")].map((b,i)=>({k:"badge"+i, ...rectOf(b)}))];
+      let overlap = 0; const ov = {};
+      for (const t of labels) { const a = overlapArea(content, t); if (a > 0.5) { overlap += a; ov[t.k] = Math.round(a); } }
+      // 텍스트가 그림에 실제로 덮이는지: 텍스트 영역의 점에서 최상위 히트 요소가 텍스트(또는 버튼)인지 확인
+      function coveredCount(el) {
+        const r = rectOf(el);
+        if (r.width <= 0 || r.height <= 0) return 0;
+        const dx = Math.min(6, r.width / 4);
+        const pts = [[r.left + dx, r.top + r.height/2], [r.left + r.width/2, r.top + r.height/2], [r.right - dx, r.top + r.height/2], [r.left + r.width/2, r.top + 2], [r.left + r.width/2, r.bottom - 2]];
+        let bad = 0;
+        for (const [x,y] of pts) { const e = document.elementFromPoint(x, y); if (!e) continue; // 화면 밖(스크롤)이면 무시
+          const inText = (e === el || el.contains(e) || e.contains(el));
+          if (!inText && e.closest && e.closest(".shop-thumb")) bad++;
+        }
+        return bad;
+      }
+      let coveredName = coveredCount(name), coveredPrice = coveredCount(price), coveredBadge = 0;
+      for (const b of card.querySelectorAll(".shop-badge")) coveredBadge += coveredCount(b);
+      let badgeTextOverlap = 0;
+      for (const b of card.querySelectorAll(".shop-badge")) { const br = rectOf(b); badgeTextOverlap += overlapArea(br, rectOf(name)) + overlapArea(br, rectOf(price)); }
+      const cr = rectOf(card);
+      return { id: card.dataset.id, escape: Math.round(escape), overlap: Math.round(overlap), ov, coveredName, coveredPrice, coveredBadge, badgeTextOverlap: Math.round(badgeTextOverlap), cardW: Math.round(cr.width), cardH: Math.round(cr.height) };
+    }
+
+    const filters = ["all","cat","friend","sweet","xmas","furn","treasure"];
+    const shopRes = {};
+    for (const f of filters) {
+      const tab = document.querySelector('#shopTabs .shop-tab[data-cat="' + f + '"]');
+      if (!tab) continue;
+      tab.click();
+      // 카드가 화면 밖이면 elementFromPoint가 못 잡으므로 각 카드를 잠깐 화면 중앙으로 스크롤해서 히트 검사
+      const cards = [...document.querySelectorAll("#shopGrid .shop-card")];
+      const reports = [];
+      const scroller = document.scrollingElement || document.documentElement;
+      const scrollLocal = (el) => {
+        const r = el.getBoundingClientRect();
+        const delta = r.top + r.height / 2 - window.innerHeight / 2;
+        scroller.scrollTop = Math.max(0, scroller.scrollTop + delta);
+      };
+      for (const card of cards) {
+        scrollLocal(card);
+        reports.push(cardReport(card));
+      }
+      scroller.scrollTop = 0;
+      const clean = reports.filter(Boolean);
+      shopRes[f] = {
+        n: cards.length,
+        escaped: clean.filter(r => r.escape > 0).length,
+        bboxOverlap: clean.filter(r => r.overlap > 0).length,
+        textCovered: clean.filter(r => r.coveredName + r.coveredPrice + r.coveredBadge > 0).length,
+        badgeTextOverlap: clean.filter(r => r.badgeTextOverlap > 0).length,
+        maxOverlap: Math.max(0, ...clean.map(r => r.overlap || 0)),
+        bad: clean.filter(r => r.escape > 0 || r.overlap > 0 || r.coveredName + r.coveredPrice + r.coveredBadge > 0 || r.badgeTextOverlap > 0).slice(0, 12)
+      };
+    }
+    const allTab = document.querySelector('#shopTabs .shop-tab[data-cat="all"]');
+    if (allTab) allTab.click();
+    out.shop = shopRes;
+
+    const stage = document.getElementById("roomStage");
+    if (stage) {
+      const sr = rectOf(stage);
+      const scroller2 = document.scrollingElement || document.documentElement;
+      const stgR = stage.getBoundingClientRect();
+      scroller2.scrollTop = Math.max(0, scroller2.scrollTop + stgR.top + stgR.height / 2 - window.innerHeight / 2);
+      const pets = [...stage.querySelectorAll(".placed-item.is-char")];
+      const savedCare = JSON.stringify(petCare);
+      const temp = JSON.parse(savedCare || "{}");
+      pets.forEach((el, i) => {
+        const id = placedItems[Number(el.dataset.idx)].id;
+        temp[id] = Object.assign({ happy: 20, full: 40, pats: 0, snacks: 0 }, temp[id] || {}, { name: "이름표" + (i + 1) });
+      });
+      petCare = temp;
+      renderRoomStage();
+      const tagRes = [];
+      [...stage.querySelectorAll(".placed-item.is-char")].forEach(el => {
+        const tag = el.querySelector(".pet-name-tag");
+        if (!tag) return;
+        const r = rectOf(tag);
+        const pts = [[r.left+3,r.top+3],[r.left+r.width/2,r.top+r.height/2],[r.right-3,r.top+3],[r.left+3,r.bottom-3],[r.right-3,r.bottom-3],[r.left+r.width/2,r.top+2],[r.left+r.width/2,r.bottom-2]];
+        let bad = 0, by = "";
+        for (const [x,y] of pts) {
+          const e = document.elementFromPoint(x, y);
+          const o = ownerItem(e);
+          if (o && o !== el) { bad++; by = o.dataset.idx + ":" + placedItems[Number(o.dataset.idx)].id; }
+        }
+        tagRes.push({ idx: el.dataset.idx, id: placedItems[Number(el.dataset.idx)].id, bad, by, z: getComputedStyle(el).zIndex });
+      });
+      const bubbleRes = [];
+      [...stage.querySelectorAll(".placed-item.is-char")].forEach(el => {
+        if (typeof showBubble !== "function") return;
+        showBubble(el, "테스트 말풍선!");
+        const b = el.querySelector(".speech-bubble");
+        if (!b) return;
+        const r = rectOf(b);
+        const pts = [[r.left+3,r.top+3],[r.left+r.width/2,r.top+r.height/2],[r.right-3,r.top+3],[r.left+3,r.bottom-3],[r.right-3,r.bottom-3]];
+        let bad = 0, by = "";
+        for (const [x,y] of pts) {
+          const e = document.elementFromPoint(x, y);
+          const o = ownerItem(e);
+          if (o && o !== el) { bad++; by = o.dataset.idx + ":" + placedItems[Number(o.dataset.idx)].id; }
+        }
+        bubbleRes.push({ idx: el.dataset.idx, id: placedItems[Number(el.dataset.idx)].id, bad, by });
+      });
+      petCare = JSON.parse(savedCare);
+      renderRoomStage();
+      out.room = { stageW: Math.round(sr.width), stageH: Math.round(sr.height), petCount: pets.length, tagRes, bubbleRes };
+    }
+    return JSON.stringify(out);
+  }
+
+  async function runOne(w, h) {
+    return new Promise((resolve) => {
+      const f = document.createElement("iframe");
+      f.width = String(w); f.height = String(h);
+      f.dataset.w = String(w);
+      const url = new URL(location.href);
+      url.search = "?v=" + encodeURIComponent(v) + "-w" + w;
+      f.src = url.href;
+      let fired = false;
+      f.addEventListener("load", () => {
+        if (fired) return; fired = true;
+        (async () => {
+          const fw = f.contentWindow;
+          // 원격 상태 병합이 끝날 때까지 대기
+          const t0 = Date.now();
+          let ready = false;
+          while (Date.now() - t0 < 9000) {
+            try {
+              const c = fw.document.querySelectorAll("#shopGrid .shop-card").length;
+              const st = fw.eval("typeof dbStatus !== 'undefined' ? dbStatus : 'x'");
+              if (c >= 94 && (st === "saved" || st === "idle" || st === "pending")) { ready = true; break; }
+            } catch (e) {}
+            await new Promise(r => setTimeout(r, 150));
+          }
+          // 실데이터 쓰기 차단
+          try { fw.eval("fsDb = null; try { sendDbPayload = async (p) => ({ updatedAt: p.updatedAt }); } catch(e) {}"); } catch (e) { log("block fail " + e); }
+          try { fw.document.querySelector('.nav-btn[data-tab="room"]').click(); } catch (e) { log("tab fail " + e); }
+          await new Promise(r => setTimeout(r, 500));
+          if (shot) {
+            try {
+              const cat = qs.get("cat");
+              if (cat) {
+                const tb = fw.document.querySelector('#shopTabs .shop-tab[data-cat="' + cat + '"]');
+                if (tb) tb.click();
+              }
+              await new Promise(r => setTimeout(r, 250));
+              const sc = fw.document.scrollingElement || fw.document.documentElement;
+              const target = (shot === "room") ? fw.document.getElementById("roomStage") : fw.document.getElementById("shopGrid");
+              if (target) {
+                const tr = target.getBoundingClientRect();
+                sc.scrollTop = Math.max(0, sc.scrollTop + tr.top - 24);
+              }
+              await new Promise(r => setTimeout(r, 300));
+            } catch (e) { log("shot fail " + e); }
+            resolve({ w, h, ready, shot: true });
+            return;
+          }
+          let parsed = null;
+          try { parsed = JSON.parse(fw.eval("(" + measure.toString() + ")()")); } catch (e) { log("measure fail " + e); }
+          resolve({ w, h, ready, data: parsed });
+        })();
+      });
+      framesBox.appendChild(f);
+    });
+  }
+
+  (async () => {
+    const results = [];
+    for (const [w, h] of widths) {
+      results.push(await runOne(w, h));
+    }
+    const summary = {
+      v,
+      when: new Date().toISOString(),
+      results: results.map(r => ({ w: r.w, h: r.h, ready: r.ready,
+        shop: r.data ? Object.fromEntries(Object.entries(r.data.shop).map(([k, val]) => [k, { n: val.n, escaped: val.escaped, bboxOverlap: val.bboxOverlap, textCovered: val.textCovered, badgeTextOverlap: val.badgeTextOverlap, maxOverlap: val.maxOverlap }])) : null,
+        shopBad: r.data ? Object.fromEntries(Object.entries(r.data.shop).map(([k, val]) => [k, val.bad])) : null,
+        room: r.data ? r.data.room : null }))
+    };
+    window.__state.summary = summary;
+    resultEl.textContent = JSON.stringify(summary);
+    window.__state.done = true;
+  })();
+})();
+</script>
+</body>
+</html>
