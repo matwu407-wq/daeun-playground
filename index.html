@@ -543,6 +543,8 @@ body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
   font-family: 'Jua', 'Pretendard', sans-serif; font-size: 11.5px; font-weight: 800;
   box-shadow: 0 3px 8px rgba(0,0,0,0.12); z-index: 36;
 }
+/* 무대 바로 아래에 붙는 이름표 레이어: 모든 아이템(z 10~440)보다 위 */
+.pet-name-tag.stage-tag { bottom: auto; top: 0; transform: translate(-50%, -100%); z-index: 500; }
 .placed-item.has-name .speech-bubble { bottom: calc(100% + 26px); }
 .pet-sheet-backdrop {
   position: fixed; inset: 0; z-index: 130; display: none;
@@ -5325,7 +5327,7 @@ function renderRoomStage() {
   const bgId = roomBgFor(currentRoom);
   const bgObj = ROOM_BGS.find(x => x.id === bgId) || ROOM_BGS[0];
   stage.className = `room-stage ${bgObj.cls}`;
-  stage.querySelectorAll(".placed-item").forEach(el => el.remove());
+  stage.querySelectorAll(".placed-item, .pet-name-tag.stage-tag").forEach(el => el.remove());
 
   const roamBtn = document.getElementById("roomRoamBtn");
   roamBtn.classList.toggle("active", roamOn);
@@ -5345,8 +5347,9 @@ function renderRoomStage() {
     el.dataset.idx = String(idx);
     const isQuad = CHAR_BODIES[item.id] && CHAR_BODIES[item.id].type === "quad";
     const w = (item.size || 78) * placedScale(p) * ROOM_ITEM_BASE_SCALE * fit * (isQuad ? 1.18 : 1);
+    const hPx = item.isChar ? Math.round(w * (isQuad ? 0.96 : 1.36)) : Math.round(w);
     el.style.width = Math.round(w) + "px";
-    el.style.height = (item.isChar ? Math.round(w * (isQuad ? 0.96 : 1.36)) : Math.round(w)) + "px";
+    el.style.height = hPx + "px";
     el.style.left = placedX(p) + "%";
     el.style.top = placedY(p) + "%";
     el.style.zIndex = String(10 + idx);
@@ -5356,10 +5359,15 @@ function renderRoomStage() {
       const care = petCareOf(p.id);
       if (care && care.name) {
         el.classList.add("has-name");
+        // 이름표는 무대 위 별도 레이어(z 500)로 붙여 어떤 아이템 그림에도 가리지 않게 한다
         const tag = document.createElement("div");
-        tag.className = "pet-name-tag";
+        tag.className = "pet-name-tag stage-tag";
+        tag.dataset.idx = String(idx);
+        tag.dataset.offset = String(Math.round(hPx / 2) + 4);
         tag.textContent = care.name;
-        el.appendChild(tag);
+        tag.style.left = placedX(p) + "%";
+        tag.style.top = "calc(" + placedY(p) + "% - " + tag.dataset.offset + "px)";
+        stage.appendChild(tag);
       }
     }
 
@@ -5383,6 +5391,8 @@ function renderRoomStage() {
       placedItems[idx].y = Math.round(ny * 10) / 10;
       el.style.left = placedItems[idx].x + "%";
       el.style.top = placedItems[idx].y + "%";
+      const dragTag = stage.querySelector('.pet-name-tag.stage-tag[data-idx="' + idx + '"]');
+      if (dragTag) { dragTag.style.left = placedItems[idx].x + "%"; dragTag.style.top = "calc(" + placedItems[idx].y + "% - " + dragTag.dataset.offset + "px)"; }
     });
     el.addEventListener("pointerup", () => {
       if (!dragging) return;
@@ -5428,6 +5438,8 @@ setInterval(() => {
         walkEl.classList.toggle("flipped", !!cur.flip);
         walkEl.style.left = cur.x + "%";
         walkEl.style.top = cur.y + "%";
+        const walkTag = stage.querySelector('.pet-name-tag.stage-tag[data-idx="' + wi + '"]');
+        if (walkTag) { walkTag.style.left = cur.x + "%"; walkTag.style.top = "calc(" + cur.y + "% - " + walkTag.dataset.offset + "px)"; }
         saveRoomState();
       }
     }
