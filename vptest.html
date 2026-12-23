@@ -196,7 +196,7 @@
             try {
               const c = fw.document.querySelectorAll("#shopGrid .shop-card").length;
               const st = fw.eval("typeof dbStatus !== 'undefined' ? dbStatus : 'x'");
-              if (c >= 94 && (st === "saved" || st === "idle" || st === "pending")) { ready = true; break; }
+              if (c >= 94 && st === "saved") { ready = true; break; }
             } catch (e) {}
             await new Promise(r => setTimeout(r, 60));
           }
