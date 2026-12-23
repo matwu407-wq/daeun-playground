@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다은이 놀이터 2단계 검증 하네스 (임시)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #e9ecf2; }
+  #frameWrap { display: flex; justify-content: center; }
+  iframe { border: 0; background: #FFF9EE; display: block; }
+  #result { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<div id="frameWrap"><iframe id="app"></iframe></div>
+<pre id="result">LOADING</pre>
+<script>
+(function () {
+  const qs = new URLSearchParams(location.search);
+  const step = qs.get("step") || "home";
+  const v = qs.get("v") || String(Date.now());
+  const wpx = Number(qs.get("w") || 1020);
+  const hpx = Number(qs.get("h") || 1150);
+  const frame = document.getElementById("app");
+  frame.style.width = wpx + "px";
+  frame.style.height = hpx + "px";
+  const resultEl = document.getElementById("result");
+  try { Object.keys(localStorage).filter(k => k.indexOf("daeun") === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+
+  function block(fw) {
+    try { fw.eval("fsDb = null; try { sendDbPayload = async (p) => ({ updatedAt: p.updatedAt }); } catch (e) {}"); } catch (e) {}
+  }
+
+  async function waitReady(fw) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < 12000) {
+      try {
+        const st = fw.eval("typeof dbStatus !== 'undefined' ? dbStatus : 'x'");
+        const hm = fw.eval("typeof homeMode !== 'undefined' ? homeMode : null");
+        if (hm !== null && (st === "saved" || st === "idle" || st === "saved")) return true;
+      } catch (e) {}
+      await new Promise(r => setTimeout(r, 80));
+    }
+    return false;
+  }
+
+  async function run(fw, fd) {
+    const ev = (js) => fw.eval(js);
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const scrollToEl = (el, offset) => {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      fd.scrollingElement.scrollTop = Math.max(0, fd.scrollingElement.scrollTop + r.top - (offset == null ? 70 : offset));
+    };
+    const out = {};
+    if (step === "home") {
+      out.homeMode = ev("homeMode");
+      out.groups = [...fd.querySelectorAll(".home-group-card h2")].map(e => e.textContent);
+    } else if (step === "ten") {
+      ev("activateTab('math'); mMode = 'ten'; mSyncModeUI(); nextMath(); newTenProblem('make10');");
+      await sleep(150);
+      out.q = fd.getElementById("tenQuestion").textContent;
+      out.before = ev("JSON.stringify(tenTarget)");
+      ev("(function(){ for (let i = tenTarget.a; i < tenTarget.a + tenTarget.b; i++) if (!tenCellsState[i]) tenToggleCell(i); })()");
+      await sleep(100);
+      out.readout = fd.getElementById("tenReadout").textContent;
+      ev("tenCheck()");
+      await sleep(150);
+      out.feedback = fd.getElementById("tenFeedback").textContent;
+      scrollToEl(fd.getElementById("tenBox"), 120);
+    } else if (step === "meet") {
+      ev("activateTab('mission');");
+      await sleep(150);
+      ev("""
+        (function(){
+          wrongNotes = [
+            { id: 'dictation::받아쓰기 2번: 들려주는 문장을 그대로 써 보세요::친구와 놀아요', type: 'dictation', emoji: '✏️', prompt: '받아쓰기 2번: 들려주는 문장을 그대로 써 보세요', answer: '친구와 놀아요', audio: 'audio/dict_1.mp3', hint: '천천히 다시 들어 보세요', count: 2, ts: Date.now() },
+            { id: 'math::3 + 4 = ?::7', type: 'math', emoji: '✏️', prompt: '3 + 4 = ?', answer: '7', options: ['7','8','6','9'], hint: '손가락으로 세어 봐요', count: 1, ts: Date.now() - 10 },
+            { id: 'science::봄에 피는 대표적인 꽃은?::벚꽃', type: 'science', emoji: '🌸', prompt: '봄에 피는 대표적인 꽃은?', answer: '벚꽃', options: ['벚꽃','단풍잎','해바라기','눈꽃'], hint: '', count: 1, ts: Date.now() - 20 },
+            { id: 'hangul::지난주 문제::옛문제', type: 'hangul', emoji: '🔤', prompt: '지난주 문제', answer: '옛문제', options: ['옛문제','다른것'], hint: '', count: 1, ts: Date.now() - 900000 }
+          ];
+          saveLearningState();
+          startMeetSession();
+          renderWrongReview();
+          const el = document.getElementById('wrongReview');
+          const r = el.getBoundingClientRect();
+          document.scrollingElement.scrollTop = Math.max(0, document.scrollingElement.scrollTop + r.top - 90);
+        })()
+      """);
+      await sleep(200);
+      out.badge = fd.getElementById("wrongBadge").textContent;
+      out.header = (fd.getElementById("wrongReview").textContent || "").slice(0, 80);
+    } else if (step === "parent_settings") {
+      fd.getElementById("parentStarBtn").click();
+      fd.getElementById("parentLockA").value = "0908";
+      fd.getElementById("parentUnlockBtn").click();
+      await sleep(100);
+      const tab = fd.querySelector('[data-pmtab="settings"]');
+      if (tab) tab.click();
+      await sleep(150);
+      ev("setTabHidden('sleep', true);");
+      await sleep(100);
+      out.toggles = fd.querySelectorAll("#pmTabToggles [data-pmtabtoggle]").length;
+    } else if (step === "parent_summary") {
+      ev("""
+        recordMission('math'); recordMission('math'); recordMission('hangul'); recordMission('science');
+        (function(){
+          const d = lastNDates(7);
+          studyHistory[d[0]] = { solved: 8, byType: { math: 4, hangul: 2, english: 2 }, flowers: 1 };
+          studyHistory[d[2]] = { solved: 6, byType: { hangul: 3, science: 3 }, flowers: 1 };
+          studyHistory[d[d.length - 1]] = { solved: 4, byType: { math: 2, hangul: 1, science: 1 }, flowers: 0 };
+          saveHistory();
+        })();
+      """);
+      fd.getElementById("parentStarBtn").click();
+      fd.getElementById("parentLockA").value = "0908";
+      fd.getElementById("parentUnlockBtn").click();
+      await sleep(100);
+      const tab = fd.querySelector('[data-pmtab="summary"]');
+      if (tab) tab.click();
+      await sleep(150);
+      out.summary = fd.getElementById("parentSummaryBox").textContent.replace(/\s+/g, " ").slice(0, 200);
+    } else if (step === "parent_backup") {
+      fd.getElementById("parentStarBtn").click();
+      fd.getElementById("parentLockA").value = "0908";
+      fd.getElementById("parentUnlockBtn").click();
+      await sleep(100);
+      const tab = fd.querySelector('[data-pmtab="backup"]');
+      if (tab) tab.click();
+      await sleep(100);
+      ev("previewRestoreFromText(buildBackupJson());");
+      await sleep(150);
+      out.preview = fd.getElementById("parentRestorePreview").textContent.replace(/\s+/g, " ").slice(0, 180);
+    } else if (step === "trace_item") {
+      ev("activateTab('hangul');");
+      await sleep(200);
+      fd.getElementById("traceOpenBtn").click();
+      await sleep(120);
+      ev("selectTraceItem(0);");
+      await sleep(120);
+      // 캔버스에 손가락으로 ㄱ 따라쓰기 흉내
+      const c = fd.getElementById("traceCanvas");
+      const r = c.getBoundingClientRect();
+      const X = (v) => r.left + 20 + (r.width - 40) * v / 100;
+      const Y = (v) => r.top + 20 + (r.height - 40) * v / 100;
+      function mkTouch(x, y) { return new fw.Touch({ identifier: 21, target: c, clientX: x, clientY: y, pageX: x, pageY: y }); }
+      const pts = [[20, 30], [35, 27], [55, 25], [78, 26], [80, 45], [79, 65], [78, 78]];
+      try {
+        const ts = new fw.TouchEvent("touchstart", { bubbles: true, cancelable: true, touches: [mkTouch(X(pts[0][0]), Y(pts[0][1]))], targetTouches: [mkTouch(X(pts[0][0]), Y(pts[0][1]))], changedTouches: [mkTouch(X(pts[0][0]), Y(pts[0][1]))] });
+        c.dispatchEvent(ts);
+        for (let i = 1; i < pts.length; i++) {
+          const tm = new fw.TouchEvent("touchmove", { bubbles: true, cancelable: true, touches: [mkTouch(X(pts[i][0]), Y(pts[i][1]))], targetTouches: [mkTouch(X(pts[i][0]), Y(pts[i][1]))], changedTouches: [mkTouch(X(pts[i][0]), Y(pts[i][1]))] });
+          c.dispatchEvent(tm);
+        }
+        const te = new fw.TouchEvent("touchend", { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [mkTouch(X(78), Y(78))] });
+        c.dispatchEvent(te);
+      } catch (e) { out.touchErr = String(e); }
+      await sleep(120);
+      out.ink = ev("traceHasInk");
+      scrollToEl(fd.getElementById("traceBox"), 90);
+    } else if (step === "trace_name") {
+      ev("activateTab('hangul');");
+      await sleep(200);
+      fd.getElementById("traceOpenBtn").click();
+      await sleep(120);
+      ev("setTraceName('다은');");
+      await sleep(150);
+      const c = fd.getElementById("traceCanvas");
+      const r = c.getBoundingClientRect();
+      function mkTouch(x, y) { return new fw.Touch({ identifier: 31, target: c, clientX: x, clientY: y, pageX: x, pageY: y }); }
+      try {
+        const ts = new fw.TouchEvent("touchstart", { bubbles: true, cancelable: true, touches: [mkTouch(r.left + 40, r.top + 60)], targetTouches: [mkTouch(r.left + 40, r.top + 60)], changedTouches: [mkTouch(r.left + 40, r.top + 60)] });
+        c.dispatchEvent(ts);
+        for (let i = 0; i < 16; i++) {
+          const tm = new fw.TouchEvent("touchmove", { bubbles: true, cancelable: true, touches: [mkTouch(r.left + 60 + i * 9, r.top + 70 + Math.sin(i / 2) * 14)], targetTouches: [mkTouch(r.left + 60 + i * 9, r.top + 70 + Math.sin(i / 2) * 14)], changedTouches: [mkTouch(r.left + 60 + i * 9, r.top + 70 + Math.sin(i / 2) * 14)] });
+          c.dispatchEvent(tm);
+        }
+        const te = new fw.TouchEvent("touchend", { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [mkTouch(r.left + 200, r.top + 70)] });
+        c.dispatchEvent(te);
+      } catch (e) { out.touchErr = String(e); }
+      await sleep(120);
+      out.target = fd.getElementById("traceTarget").textContent;
+      out.nameLocal = localStorage.getItem("daeun_child_name");
+      scrollToEl(fd.getElementById("traceBox"), 90);
+    } else if (step === "school") {
+      ev("activateTab('science');");
+      await sleep(200);
+      const pill = fd.querySelector('[data-scmode="school"]');
+      if (pill) pill.click();
+      await sleep(200);
+      out.q = fd.getElementById("sciQuestion").textContent;
+      const ans = ev("scCurrent.ans");
+      [...fd.querySelectorAll("#sciChoices .choice-btn")].forEach(b => { if (b.textContent === ans) b.click(); });
+      await sleep(250);
+      out.bubble = fd.getElementById("sciBubble").textContent.slice(0, 80);
+      out.feedback = fd.getElementById("sciFeedback").textContent;
+      scrollToEl(fd.getElementById("sciQuestion"), 150);
+    } else if (step === "hanja") {
+      ev("activateTab('hanja');");
+      await sleep(200);
+      const th = fd.querySelector('[data-jtheme="number"]');
+      if (th) th.click();
+      await sleep(200);
+      ev("nextHanja();");
+      await sleep(150);
+      out.title = fd.getElementById("hanjaDeckTitle").textContent;
+      out.today = fd.getElementById("todayHanjaBox").textContent.replace(/\s+/g, " ").slice(0, 60);
+      scrollToEl(fd.getElementById("panel-hanja"), 70);
+    } else if (step === "english") {
+      ev("activateTab('english');");
+      await sleep(200);
+      out.q = fd.getElementById("eQuestion").textContent;
+      const ans = ev("eCurrent.answer");
+      [...fd.querySelectorAll("#eChoices .e-pic-btn")].forEach(b => { if (b.textContent === ans) b.click(); });
+      await sleep(250);
+      out.feedback = fd.getElementById("eFeedback").textContent;
+      scrollToEl(fd.getElementById("eQuestion"), 150);
+    } else if (step === "thought_ox") {
+      ev("activateTab('court');");
+      await sleep(200);
+      const ox = fd.querySelector('#courtChoices .court-ox-btn');
+      if (ox) ox.click();
+      await sleep(120);
+      const rc = fd.querySelector('#courtReasons .court-reason-btn');
+      if (rc) rc.click();
+      await sleep(120);
+      out.say = fd.getElementById("courtSayLine").textContent.slice(0, 120);
+      scrollToEl(fd.getElementById("courtQuestion"), 110);
+    } else if (step === "thought_done") {
+      ev("activateTab('court');");
+      await sleep(200);
+      const ox = fd.querySelector('#courtChoices .court-ox-btn');
+      if (ox) ox.click();
+      await sleep(100);
+      const rc = fd.querySelector('#courtReasons .court-reason-btn');
+      if (rc) rc.click();
+      await sleep(100);
+      fd.getElementById("courtSubmitBtn").click();
+      await sleep(200);
+      out.verdict = fd.getElementById("courtVerdict").textContent.replace(/\s+/g, " ").slice(0, 160);
+      scrollToEl(fd.getElementById("courtVerdict"), 220);
+    }
+    return out;
+  }
+
+  frame.addEventListener("load", async () => {
+    const fw = frame.contentWindow, fd = frame.contentDocument;
+    block(fw);
+    const ready = await waitReady(fw);
+    block(fw);
+    await new Promise(r => setTimeout(r, 150));
+    try { window.__state = { done: true, step: step, result: Object.assign({ ready: ready }, await run(fw, fd)) }; }
+    catch (e) { window.__state = { done: true, step: step, result: { error: String(e && e.stack || e), ready: ready } }; }
+    resultEl.textContent = "DONE " + JSON.stringify(window.__state.result);
+    document.title = "DONE " + step;
+    try { Object.keys(localStorage).filter(k => k.indexOf("daeun") === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  });
+  frame.src = "index.html?v=" + encodeURIComponent(v);
+})();
+</script>
+</body>
+</html>
