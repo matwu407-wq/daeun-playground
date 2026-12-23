@@ -230,6 +230,8 @@
           }
           let parsed = null;
           try { parsed = JSON.parse(fw.eval("(" + measure.toString() + ")()")); } catch (e) { log("measure fail " + e); }
+          // 다음 프레임 검사 전에 이 프레임을 제거해 산책 인터벌이 로컬 저장을 다시 건드리지 않게 한다
+          try { f.remove(); } catch (e) {}
           resolve({ w, h, ready, data: parsed });
         })();
       });
