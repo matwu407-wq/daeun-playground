@@ -164,7 +164,7 @@
       const f = document.createElement("iframe");
       f.width = String(w); f.height = String(h);
       f.dataset.w = String(w);
-      const url = new URL(location.href);
+      const url = new URL("./", location.href);
       url.search = "?v=" + encodeURIComponent(v) + "-w" + w;
       f.src = url.href;
       let fired = false;
