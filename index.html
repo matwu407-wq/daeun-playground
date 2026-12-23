@@ -1089,6 +1089,80 @@ body:not(.home-mode) .home-hub { display: none; }
 .choice-btn.wrong:disabled { opacity: 1; }
 .hint-warm { animation: hintNudge 0.45s ease; }
 @keyframes hintNudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* ================= PHASE 2: 입학 핵심 ================= */
+.modal-box { max-height: 88vh; overflow-y: auto; }
+/* 10 가르기·모으기 텐프레임 */
+.ten-box { margin-top: 12px; }
+.ten-stages { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+.ten-question { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 24px; text-align: center; color: var(--math); margin: 6px 0 10px; line-height: 1.35; }
+.ten-frame { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 440px; margin: 0 auto; padding: 12px; border-radius: 18px; background: #EAF4FA; border: 2px solid #B7DCEE; }
+.ten-cell { position: relative; aspect-ratio: 1 / 1; min-height: 44px; border-radius: 14px; border: 2px dashed #9CC9E0; background: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; padding: 0; }
+.ten-cell::after { content: ""; width: 62%; height: 62%; border-radius: 50%; background: #DCEFF8; transition: transform 0.12s ease, background 0.12s ease; }
+.ten-cell.filled::after { background: radial-gradient(circle at 35% 30%, #FFB56B, #F97316 70%); transform: scale(1); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.12); }
+.ten-cell.filled.top::after { background: radial-gradient(circle at 35% 30%, #7DD3FC, #0EA5E9 70%); }
+.ten-cell.given { cursor: default; border-style: solid; border-color: #B7DCEE; }
+.ten-cell.given::after { opacity: 0.95; }
+.ten-cell:active { transform: scale(0.96); }
+.ten-readout { text-align: center; margin-top: 10px; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 20px; color: #1E5F80; }
+.ten-readout #tenFormula { font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #B45309; }
+.ten-progress { font-size: 12.5px; color: var(--muted); font-weight: 700; text-align: center; margin-top: 6px; }
+/* 다시 만나기 */
+.meet-hint { margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; background: #FFF7E0; border: 1.5px dashed #F2C14E; font-size: 13.5px; font-weight: 700; color: #8A5A00; line-height: 1.45; }
+/* 부모 메뉴 확장 */
+.pm-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.pm-tabs .pill-btn { min-height: 38px; font-size: 13px; padding: 0 10px; }
+.pm-panel { display: block; }
+.pm-help { margin: 0 0 10px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+.pm-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface-soft); margin-bottom: 10px; }
+.pm-toggle-row small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.pm-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+.pm-toggles .pill-btn { min-height: 40px; font-size: 12.5px; padding: 0 10px; }
+.pm-toggles .pill-btn:not(.active) { opacity: 0.55; text-decoration: line-through; }
+.pm-summary { display: grid; gap: 8px; }
+.pm-stat-card { padding: 10px 12px; border-radius: 14px; background: var(--surface-soft); font-size: 13.5px; line-height: 1.65; }
+.pm-stat-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 15px; color: #7C4D00; margin-bottom: 2px; }
+.pm-preview { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: #EEF6FF; border: 1.5px solid #BFDBFE; font-size: 13px; line-height: 1.6; }
+.pm-msg { margin-top: 8px; font-size: 13px; font-weight: 700; color: #15803D; }
+/* 바른 획순 따라쓰기 */
+.trace-entry { margin-top: 12px; }
+.trace-box { margin-top: 12px; padding: 12px 14px; border-radius: 18px; background: #F2F7FF; border: 1.5px solid #C7DBFB; }
+.trace-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.trace-char-list { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.trace-char-btn { min-width: 44px; min-height: 44px; padding: 0 8px; border-radius: 12px; border: 2px solid #C7DBFB; background: #FFFFFF; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16px; color: #1E3A8A; cursor: pointer; }
+.trace-char-btn.active { border-color: #3B82F6; background: #DBEAFE; }
+.trace-guide-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.trace-guide-row .pill-btn { min-height: 40px; font-size: 12.5px; padding: 0 10px; }
+.trace-target { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 20px; color: #1D4ED8; text-align: center; margin-bottom: 6px; }
+.trace-canvas-wrap { touch-action: none; overscroll-behavior: contain; border-radius: 16px; overflow: hidden; border: 2px solid #BFD7F8; background: #FFFFFF; }
+.trace-canvas-wrap canvas { display: block; width: 100%; height: 280px; touch-action: none; overscroll-behavior: contain; cursor: crosshair; background: #FFFFFF; }
+.trace-order { margin-top: 8px; font-size: 13px; font-weight: 700; color: #1E40AF; text-align: center; line-height: 1.5; }
+.trace-name-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.trace-name-row .dict-input { flex: 1; min-width: 150px; }
+.trace-privacy { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+/* 오늘의 생각 (O/X + 이유 카드 + 말하기) */
+.court-ox-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.court-ox-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 84px; padding: 10px 8px; border-radius: 18px; border: 2.5px solid #D8C7F5; background: #FFFFFF; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 14px; color: var(--ink); cursor: pointer; line-height: 1.3; }
+.court-ox-btn b { font-family: 'JetBrains Mono', monospace; font-size: 30px; line-height: 1; color: #7C3AED; }
+.court-ox-btn.picked { border-color: #7C3AED; background: #F3E8FF; color: #4C1D95; }
+.court-say-guide { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: #F5F0FF; border: 1.5px dashed #C4B5FD; }
+.court-note-label { display: block; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+/* 학교생활 상황 퀴즈 말풍선 */
+.sci-bubble { margin: 0 0 10px; padding: 10px 12px; border-radius: 16px 16px 16px 4px; background: #EAF7EF; border: 1.5px solid #B9E3C6; font-size: 14px; font-weight: 700; color: #1F6A3A; line-height: 1.5; }
+/* 한자 테마 팩 & 오늘의 한자 */
+.hanja-packs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.hanja-packs .pill-btn { min-height: 40px; font-size: 12.5px; padding: 0 10px; }
+.today-hanja-box { margin-bottom: 10px; padding: 10px 12px; border-radius: 16px; background: #FBF2FB; border: 1.5px solid #E6C6E0; }
+.today-hanja-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 15px; color: #7A2E6B; margin-bottom: 6px; }
+.today-hanja-list { display: flex; gap: 8px; flex-wrap: wrap; }
+.today-hanja-chip { display: flex; flex-direction: column; align-items: center; min-width: 56px; min-height: 56px; padding: 4px 8px; border-radius: 14px; border: 2px solid #D9B1D1; background: #FFFFFF; cursor: pointer; }
+.today-hanja-chip b { font-family: 'Hahmlet', serif; font-size: 26px; line-height: 1.1; color: var(--hanja); }
+.today-hanja-chip small { font-size: 11px; color: var(--muted); font-weight: 700; }
+/* 영어 소리 듣고 그림 고르기 */
+.e-pic-btn { display: flex; align-items: center; justify-content: center; min-height: 84px; font-size: 46px; line-height: 1; padding: 6px; border-radius: 18px; border: 2.5px solid var(--border); background: #FFFFFF; cursor: pointer; }
+.e-pic-btn.correct { border-color: #22C55E; background: #DCFCE7; }
+.e-pic-btn.wrong { border-color: #EF4444; background: #FEE2E2; }
+.e-pic-btn:disabled { cursor: default; }
 </style>
 </head>
 <body class="home-mode">
@@ -1098,7 +1172,7 @@ body:not(.home-mode) .home-hub { display: none; }
       <div class="brand-badge" id="brandBadge">🐣</div>
       <div>
         <h1 class="brand-title">다은이 배움·잘자요 놀이터</h1>
-        <p class="brand-sub">한글 · 받아쓰기 · 숫자·구구단 · 주판 · 8급 한자 · 시계 · 동화 · 영어 · 두뇌퍼즐 · 생각법정 · 과학상식 · 오늘의 미션 · 게임 · 방 꾸미기 · ASMR</p>
+        <p class="brand-sub">한글 · 받아쓰기 · 숫자·구구단 · 주판 · 8급 한자 · 시계 · 동화 · 영어 · 두뇌퍼즐 · 오늘의 생각 · 과학상식 · 오늘의 미션 · 게임 · 방 꾸미기 · ASMR</p>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1144,11 +1218,11 @@ body:not(.home-mode) .home-hub { display: none; }
         </div>
       </article>
       <article class="home-group-card" data-group="think">
-        <div class="home-group-head"><span class="home-group-emoji">🧭</span><div><h2>생각·탐험</h2><p>동화·두뇌퍼즐·생각법정·과학상식·게임</p></div></div>
+        <div class="home-group-head"><span class="home-group-emoji">🧭</span><div><h2>생각·탐험</h2><p>동화·두뇌퍼즐·오늘의 생각·과학상식·게임</p></div></div>
         <div class="home-group-btns">
           <button class="home-tab-btn" data-tab="story" type="button"><span>📖</span>동화</button>
           <button class="home-tab-btn" data-tab="brain" type="button"><span>🧩</span>두뇌퍼즐</button>
-          <button class="home-tab-btn" data-tab="court" type="button"><span>⚖️</span>생각법정</button>
+          <button class="home-tab-btn" data-tab="court" type="button"><span>💭</span>오늘의 생각</button>
           <button class="home-tab-btn" data-tab="science" type="button"><span>🔬</span>과학상식</button>
           <button class="home-tab-btn" data-tab="game" type="button"><span>🎮</span>게임</button>
         </div>
@@ -1175,7 +1249,7 @@ body:not(.home-mode) .home-hub { display: none; }
         <button class="nav-btn" data-tab="story">📖 동화</button>
         <button class="nav-btn" data-tab="english">🍎 영어</button>
         <button class="nav-btn" data-tab="brain">🧩 두뇌퍼즐</button>
-        <button class="nav-btn" data-tab="court">⚖️ 생각법정</button>
+        <button class="nav-btn" data-tab="court">💭 오늘의 생각</button>
         <button class="nav-btn" data-tab="science">🔬 과학상식</button>
         <button class="nav-btn" data-tab="mission">📅 오늘의 미션</button>
         <button class="nav-btn" data-tab="game">🎮 게임</button>
@@ -1228,6 +1302,36 @@ body:not(.home-mode) .home-hub { display: none; }
           <div class="garden-bar"><div class="garden-bar-fill" id="hGardenFill"></div></div>
           <div class="garden-next" id="hGardenNext">5문제 더 맞히면 꽃 1송이 · ⭐ +2 보너스!</div>
         </div>
+        <div class="trace-entry">
+          <button class="btn" id="traceOpenBtn" type="button" style="background:#EEF5FF;color:#1D4ED8;">✍️ 바른 획순 따라쓰기</button>
+        </div>
+        <div class="trace-box" id="traceBox" style="display:none;">
+          <div class="trace-head">
+            <h3 class="section-label" style="margin:0;">✍️ 바른 획순 따라쓰기</h3>
+            <button class="btn" id="traceCloseBtn" type="button" style="min-height:36px;padding:0 12px;background:#F3EDE2;">닫기</button>
+          </div>
+          <div class="trace-char-list" id="traceCharList"></div>
+          <div class="trace-guide-row">
+            <button class="pill-btn" id="traceHintBtn" type="button">점선 가이드 보기</button>
+            <button class="pill-btn" id="traceClearBtn" type="button">🧽 전체 지우기</button>
+            <button class="pill-btn" id="traceNextBtn" type="button">다음 글자 ➜</button>
+            <button class="speak-btn" id="traceSpeakBtn" type="button">🔊 읽어주기</button>
+          </div>
+          <div class="trace-target" id="traceTarget">ㄱ (기역)</div>
+          <div class="trace-canvas-wrap">
+            <canvas id="traceCanvas"></canvas>
+          </div>
+          <div class="trace-order" id="traceOrder">획순: ① 왼쪽 위에서 오른쪽으로 → ② 아래로 ↓</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn btn-primary" id="traceDoneBtn" type="button">🌟 다 썼어요! (+별 1개)</button>
+          </div>
+          <div class="trace-name-row">
+            <input type="text" class="dict-input" id="traceNameInput" maxlength="8" placeholder="내 이름을 적어 보세요 (예: 다은)">
+            <button class="btn btn-primary" id="traceNameBtn" type="button">✏️ 내 이름 따라쓰기</button>
+          </div>
+          <p class="trace-privacy">🔒 적어 넣은 이름은 이 기기에만 저장되고, 인터넷이나 서버로 보내지 않아요. (백업 파일에도 넣지 않아요.)</p>
+          <div class="feedback" id="traceFeedback" style="margin-top:8px;" role="status"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -1247,6 +1351,7 @@ body:not(.home-mode) .home-hub { display: none; }
         </div>
         <p class="klevel-desc" id="mLevelDesc">기본 예비 초1: 한 자리 덧셈·뺄셈과 세 수 계산을 차근차근 연습해요.</p>
         <div class="mode-pills" id="mBasicModes">
+          <button class="pill-btn" data-mmode="ten">10 가르기·모으기</button>
           <button class="pill-btn active" data-mmode="addsub1">한 자리 덧셈·뺄셈</button>
           <button class="pill-btn" data-mmode="three">세 수 계산</button>
         </div>
@@ -1255,13 +1360,33 @@ body:not(.home-mode) .home-hub { display: none; }
           <button class="pill-btn" data-mmode="gugu_low">구구단 (2~5단)</button>
           <button class="pill-btn" data-mmode="gugu_high">구구단 (6~9단)</button>
         </div>
-        <div class="prompt-stage">
+        <div class="prompt-stage" id="mPromptStage">
           <span class="big-emoji" id="mEmoji">✏️</span>
           <p class="question-text" id="mQuestion">3 + 4 = ?</p>
           <p class="question-hint" id="mHint">손가락으로 하나씩 세어 봐도 좋아요!</p>
           <button class="speak-btn" id="mSpeakBtn" type="button">🔊 읽어주기</button>
         </div>
         <div class="choices-grid" id="mChoices"></div>
+        <div class="ten-box" id="tenBox" style="display:none;" aria-live="polite">
+          <div class="ten-stages" id="tenStages">
+            <button class="pill-btn active" type="button" data-tmode="make5">① 5 모으기</button>
+            <button class="pill-btn" type="button" data-tmode="make10">② 10 만들기</button>
+            <button class="pill-btn" type="button" data-tmode="split10">③ 10 가르기</button>
+          </div>
+          <div class="ten-question" id="tenQuestion">2에 ?를 더하면 5가 될까요?</div>
+          <div class="ten-frame" id="tenCells" role="group" aria-label="10칸 구슬 틀"></div>
+          <div class="ten-readout" id="tenReadout">구슬 0개 · <span id="tenFormula">0</span></div>
+          <div style="text-align:center;margin-top:8px;">
+            <button class="speak-btn" id="tenSpeakBtn" type="button">🔊 읽어주기</button>
+          </div>
+          <div class="feedback" id="tenFeedback" style="margin-top:8px;text-align:center;"></div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn btn-primary" id="tenCheckBtn" type="button">✅ 확인</button>
+            <button class="btn" id="tenResetBtn" type="button" style="background:#F3EDE2;">🔄 빈 틀로</button>
+            <button class="btn" id="tenNextBtn" type="button" style="background:#F3EDE2;">다음 문제 ➜</button>
+          </div>
+          <div class="ten-progress" id="tenProgress">이번 세트 0 / 5 · ① 5 모으기</div>
+        </div>
         <div class="feedback-bar">
           <span class="feedback-msg" id="mFeedback"></span>
           <button class="next-btn" id="mNextBtn" type="button">다음 문제 ➜</button>
@@ -1271,7 +1396,7 @@ body:not(.home-mode) .home-hub { display: none; }
       <div class="card">
         <h2 class="section-label">🌟 오늘의 셈·곱셈 실력</h2>
         <p style="margin:0 0 12px;font-size:14px;color:var(--muted);line-height:1.5;">
-          기본에서는 한 자리 덧셈·뺄셈과 세 수 계산, 🔥 도전에서는 두 자리 받아올림·내림과 2~9단 구구단을 풀어요! 맞히면 ⭐을 모아서 방 꾸미기 친구들을 살 수 있어요.
+          기본에서는 10 가르기·모으기(텐프레임)와 한 자리 덧셈·뺄셈, 세 수 계산, 🔥 도전에서는 두 자리 받아올림·내림과 2~9단 구구단을 풀어요! 맞히면 ⭐을 모아서 방 꾸미기 친구들을 살 수 있어요.
         </p>
         <div class="garden-box" id="mGardenBox" aria-live="polite">
           <div class="garden-head"><span class="garden-title">🌷 내 꽃밭</span><span class="garden-count" id="mFlowerCount">0송이</span></div>
@@ -1348,6 +1473,11 @@ body:not(.home-mode) .home-hub { display: none; }
 
       <div class="card">
         <h2 class="section-label" id="hanjaDeckTitle">🀄 눌러서 익히는 8급·기초 한자</h2>
+        <div class="hanja-packs" id="hanjaThemePills" role="tablist" aria-label="한자 테마 팩">
+          <button class="pill-btn active" type="button" data-jtheme="all">🌟 전체</button>
+          <button class="pill-btn" type="button" data-jtheme="today">☀️ 오늘의 한자 (1~3자)</button>
+        </div>
+        <div class="today-hanja-box" id="todayHanjaBox"></div>
         <div class="hanja-detail-box" id="hanjaDetail">
           <div style="font-family:'Hahmlet',serif;font-size:40px;font-weight:800;color:var(--hanja);" id="hdChar">一</div>
           <div>
@@ -1449,7 +1579,8 @@ body:not(.home-mode) .home-hub { display: none; }
     <div class="split-grid">
       <div class="card">
         <div class="mode-pills">
-          <button class="pill-btn active" data-emode="word">그림 보고 영어 단어</button>
+          <button class="pill-btn active" data-emode="listen">🔊 소리 듣고 그림 고르기</button>
+          <button class="pill-btn" data-emode="word">그림 보고 영어 단어</button>
           <button class="pill-btn" data-emode="sentence">영어 문장·인사말</button>
         </div>
         <div class="prompt-stage">
@@ -1511,7 +1642,7 @@ body:not(.home-mode) .home-hub { display: none; }
         </div>
         <div class="dict-selfgrade-row" id="dictSelfGradeRow">
           <button class="btn btn-ok" id="dictSelfOkBtn" type="button">⭕ 똑같이 썼어요! (+별 1개)</button>
-          <button class="btn btn-no" id="dictSelfNoBtn" type="button">❌ 다시 써 볼래요 (오답노트 저장)</button>
+          <button class="btn btn-no" id="dictSelfNoBtn" type="button">❌ 다시 써 볼래요 (다시 만나기에 저장)</button>
         </div>
 
         <div class="dict-keyboard-box">
@@ -1718,7 +1849,7 @@ body:not(.home-mode) .home-hub { display: none; }
         <h2 class="section-label">💡 두뇌퍼즐 혼자 하는 법</h2>
         <p style="margin:0 0 12px;font-size:14px;color:var(--muted);line-height:1.65;">
           규칙을 찾고, 다른 하나를 가려내고, 이야기 속 셈을 풀어 보는 사고력 놀이예요.<br>
-          • 맞히면 ⭐ 별을 받고, 틀리면 <b>「오답 복습 노트」</b>에 차곡차곡 모여요.<br>
+          • 맞히면 ⭐ 별을 받고, 틀리면 <b>「다시 만나기」</b>에 차곡차곡 모여요.<br>
           • 문제는 들어올 때마다 새로 나와요!
         </p>
         <div style="background:var(--surface-soft);border-radius:16px;padding:16px;text-align:center;">
@@ -1734,11 +1865,11 @@ body:not(.home-mode) .home-hub { display: none; }
     <div class="split-grid">
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <h2 class="section-label" style="margin:0;">⚖️ 생각법정 · 혼자 논술</h2>
-          <span class="badge" id="courtBadge">생각법정</span>
+          <h2 class="section-label" style="margin:0;">💭 오늘의 생각 · 생각을 말해요</h2>
+          <span class="badge" id="courtBadge">오늘의 생각</span>
         </div>
         <div class="mode-pills">
-          <button class="pill-btn active" data-ctmode="court">⚖️ 생각법정</button>
+          <button class="pill-btn active" data-ctmode="court">💭 오늘의 생각</button>
           <button class="pill-btn" data-ctmode="trick">🃏 삐꾸 판사 이기기</button>
         </div>
 
@@ -1750,15 +1881,21 @@ body:not(.home-mode) .home-hub { display: none; }
             <button class="speak-btn" id="courtSpeakBtn" type="button">🔊 읽어주기</button>
           </div>
           <div class="court-step" id="courtStep1">
-            <h3 class="section-label">① 내 생각을 골라요</h3>
-            <div class="court-choices" id="courtChoices"></div>
+            <h3 class="section-label">① 내 생각은 O일까요, X일까요?</h3>
+            <div class="court-ox-row" id="courtChoices"></div>
           </div>
           <div class="court-step" id="courtStep2" style="display:none;">
-            <h3 class="section-label">② 왜 그렇게 생각하는지 골라요</h3>
+            <h3 class="section-label">② 왜 그렇게 생각하는지 이유 카드를 골라요</h3>
             <div class="court-reason-grid" id="courtReasons"></div>
-            <textarea class="court-textarea" id="courtReasonText" placeholder="내 생각을 한 줄로 더 적어 볼까요? (예: 잠옷은 집에서 입는 거니까)"></textarea>
+            <div class="court-say-guide" id="courtSayGuide">
+              <div style="font-weight:800;color:#5B21B6;margin-bottom:4px;">🗣️ 이제 엄마·아빠에게 말로 설명해 볼까요?</div>
+              <div id="courtSayLine" style="font-size:15px;line-height:1.6;"></div>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">마이크로 녹음하지 않아요. 소리 내어 말해 보면 생각이 더 또렷해져요!</div>
+            </div>
+            <label class="court-note-label" for="courtReasonText">말한 생각을 한 줄로 적어 둘까요? (선택)</label>
+            <textarea class="court-textarea" id="courtReasonText" placeholder="예: 잠옷은 집에서 입는 거니까"></textarea>
             <div style="margin-top:10px;">
-              <button class="next-btn" id="courtSubmitBtn" type="button" style="background:#7C3AED;">⚖️ 판사님께 말하기 (+별 1개)</button>
+              <button class="next-btn" id="courtSubmitBtn" type="button" style="background:#7C3AED;">🗣️ 다 말했어요! (+별 1개)</button>
             </div>
           </div>
           <div class="court-verdict" id="courtVerdict"></div>
@@ -1787,7 +1924,7 @@ body:not(.home-mode) .home-hub { display: none; }
       <div class="card">
         <h2 class="section-label">📜 내 생각 일지</h2>
         <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.6;">
-          생각법정에서 말한 내 생각이 여기에 차곡차곡 쌓여요.<br>
+          오늘의 생각에서 말한 내 생각이 여기에 차곡차곡 쌓여요.<br>
           정답은 없어요! <b>왜 그렇게 생각했는지</b> 말해 보는 것이 제일 중요해요.
         </p>
         <div id="courtLogList" style="font-size:14px;line-height:1.8;color:var(--muted);">아직 기록이 없어요. 첫 생각을 말해 볼까요?</div>
@@ -1809,6 +1946,7 @@ body:not(.home-mode) .home-hub { display: none; }
           <button class="pill-btn" data-scmode="nature">🐾 동물·식물</button>
           <button class="pill-btn" data-scmode="water">💧 물·자연</button>
           <button class="pill-btn" data-scmode="safety">🛟 안전·생활</button>
+          <button class="pill-btn" data-scmode="school">🏫 학교생활</button>
         </div>
         <div class="prompt-stage">
           <span class="quiz-tag" id="sciTag">계절·날씨</span>
@@ -1817,6 +1955,7 @@ body:not(.home-mode) .home-hub { display: none; }
           <p class="question-hint" id="sciHint">생각해 보고 골라 보세요!</p>
           <button class="speak-btn" id="sciSpeakBtn" type="button">🔊 읽어주기</button>
         </div>
+        <div class="sci-bubble" id="sciBubble" style="display:none;"></div>
         <div class="choices-grid" id="sciChoices"></div>
         <div class="feedback-bar">
           <span class="feedback-msg" id="sciFeedback"></span>
@@ -1827,7 +1966,7 @@ body:not(.home-mode) .home-hub { display: none; }
         <h2 class="section-label">🌱 예비 초1 통합교과 맛보기</h2>
         <p style="margin:0 0 12px;font-size:14px;color:var(--muted);line-height:1.65;">
           봄·여름·가을·겨울, 동물과 식물, 물·얼음·수증기, 교통안전과 생활 습관을 퀴즈로 배워요.<br>
-          • 맞히면 ⭐ 별을 받고, 틀린 문제는 <b>「오답 복습 노트」</b>로 가요.
+          • 맞히면 ⭐ 별을 받고, 틀린 문제는 <b>「다시 만나기」</b>로 가요.
         </p>
         <div style="background:var(--surface-soft);border-radius:16px;padding:16px;text-align:center;">
           <div style="font-size:13px;color:var(--muted);">오늘 맞힌 과학상식</div>
@@ -1858,10 +1997,13 @@ body:not(.home-mode) .home-hub { display: none; }
     </div>
     <div class="card" style="margin-top:16px;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <h2 class="section-label" style="margin:0;">🔁 오답 복습 노트</h2>
+        <h2 class="section-label" style="margin:0;">🔁 다시 만나기</h2>
         <span class="badge" id="wrongBadge">0문제</span>
       </div>
-      <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">틀린 문제가 여기에 모여요. 다시 풀어서 맞히면 오답노트에서 지워지고 ⭐ 별 +1개를 받아요!</p>
+      <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">틀린 문제는 여기에 모여요. 한 번에 3문제씩 가볍게 다시 만나고, 다시 맞히면 여기서 지워지며 ⭐ 별 +1개를 받아요!</p>
+      <div style="margin:0 0 12px;">
+        <button class="btn btn-primary" id="startMeetBtn" type="button">🔁 다시 만나기 시작 (한 번에 3문제)</button>
+      </div>
       <div class="wrong-list" id="wrongList"></div>
       <div class="wrong-review" id="wrongReview"></div>
     </div>
@@ -2003,6 +2145,9 @@ let thoughtLog = [];       // [{ date, topicId, emoji, title, choice, reason, ts
 let dictDone = {};         // { [dictIdx]: true } — completed dictation sentences
 let dictStarred = {};      // { [dictIdx]: true } — 받아쓰기 문장별 별 지급 기록 (중복 지급 방지, 저장됨)
 let garden = { count: 0, flowers: 0 };   // 누적 꽃밭 — 문제를 맞힌 누적 횟수(깎이지 않음), 5번마다 꽃 1송이
+let studyHistory = {};      // { "YYYY-MM-DD": { solved, byType:{}, flowers } } — 기기 로컬 학습 요약
+let parentPrefs = { hiddenTabs: [], challengeOn: true };  // 부모 메뉴 설정 (기기 로컬)
+let childName = "";         // 내 이름 쓰기 — 기기 localStorage에만 저장, 원격·백업 전송 금지
 
 try {
   if (typeof firebase !== "undefined" && firebase.initializeApp) {
@@ -2312,7 +2457,7 @@ function shuffle(arr) {
 const TAB_LABELS = {
   hangul: "🔤 한글", dictation: "✏️ 받아쓰기", math: "🔢 숫자·곱셈", abacus: "🧮 주판",
   hanja: "🀄 한자", clock: "⏰ 시계", story: "📖 동화", english: "🍎 영어",
-  brain: "🧩 두뇌퍼즐", court: "⚖️ 생각법정", science: "🔬 과학상식", mission: "📅 오늘의 미션",
+  brain: "🧩 두뇌퍼즐", court: "💭 오늘의 생각", science: "🔬 과학상식", mission: "📅 오늘의 미션",
   game: "🎮 게임", room: "🎀 방 꾸미기", sleep: "🌙 ASMR"
 };
 let homeMode = true;
@@ -3211,9 +3356,9 @@ try {
   const savedMLevel = localStorage.getItem("daeun_mlevel");
   if (savedMLevel === "basic" || savedMLevel === "challenge") mLevel = savedMLevel;
 } catch (e) {}
-const M_LEVEL_MODES = { basic: ["addsub1", "three"], challenge: ["two", "gugu_low", "gugu_high"] };
+const M_LEVEL_MODES = { basic: ["addsub1", "three", "ten"], challenge: ["two", "gugu_low", "gugu_high"] };
 const M_LEVEL_DESC = {
-  basic: "기본 예비 초1: 한 자리 덧셈·뺄셈과 세 수 계산을 차근차근 연습해요.",
+  basic: "기본 예비 초1: 10 가르기·모으기, 한 자리 덧셈·뺄셈과 세 수 계산을 차근차근 연습해요.",
   challenge: "🔥 도전 초2: 두 자리 받아올림·내림과 2~9단 구구단에 도전해요!"
 };
 if (M_LEVEL_MODES[mLevel].indexOf(mMode) === -1) mMode = M_LEVEL_MODES[mLevel][0];
@@ -3232,6 +3377,17 @@ function mSetLevel(level) {
   if (chalBox) chalBox.style.display = mLevel === "challenge" ? "" : "none";
   const desc = document.getElementById("mLevelDesc");
   if (desc) desc.textContent = M_LEVEL_DESC[mLevel];
+  if (typeof mSyncModeUI === "function") mSyncModeUI();
+}
+
+function mSyncModeUI() {
+  const isTen = mMode === "ten";
+  const tb = document.getElementById("tenBox");
+  if (tb) tb.style.display = isTen ? "" : "none";
+  const ps = document.getElementById("mPromptStage");
+  if (ps) ps.style.display = isTen ? "none" : "";
+  const ch = document.getElementById("mChoices");
+  if (ch) ch.style.display = isTen ? "none" : "";
 }
 
 function speakMathText(qText) {
@@ -3242,6 +3398,12 @@ function nextMath() {
   mSolved = false;
   mWrongThis = false;
   document.getElementById("mFeedback").textContent = "";
+  mSyncModeUI();
+  if (mMode === "ten") {
+    document.getElementById("mChoices").innerHTML = "";
+    newTenProblem();
+    return;
+  }
   let ans = 0, qText = "", emoji = "✏️", hint = "손가락으로 하나씩 세어 봐도 좋아요!";
   if (M_LEVEL_MODES[mLevel].indexOf(mMode) === -1) mMode = M_LEVEL_MODES[mLevel][0];
 
@@ -3335,12 +3497,159 @@ document.querySelectorAll("[data-mmode]").forEach(b => {
   b.addEventListener("click", () => {
     mMode = b.dataset.mmode;
     document.querySelectorAll("[data-mmode]").forEach(x => x.classList.toggle("active", x === b));
+    mSyncModeUI();
     nextMath();
   });
 });
 document.getElementById("mNextBtn").addEventListener("click", nextMath);
 document.getElementById("mSpeakBtn").addEventListener("click", () => {
+  if (mMode === "ten") { speakKorean(tenQuestionText()); return; }
   speakKorean(speakMathText(document.getElementById("mQuestion").textContent));
+});
+
+// ---------- 10 가르기·모으기 (텐프레임에 구슬을 직접 탭해서 채우기) ----------
+let tenStage = "make5";                 // make5 | make10 | split10
+let tenTarget = { a: 2, b: 3, sum: 5 }; // a: 미리 놓인 구슬, b: 아이가 채워야 할 구슬, sum: 전체
+let tenCellsState = new Array(10).fill(false);
+let tenSolved = false, tenWrongThis = false, tenSetSolved = 0;
+
+function tenStageName(st) {
+  return st === "make5" ? "① 5 모으기" : st === "make10" ? "② 10 만들기" : "③ 10 가르기";
+}
+
+function tenQuestionText() {
+  const a = tenTarget.a;
+  if (tenStage === "make5") return `${a}에 ?를 더하면 5가 될까요?`;
+  if (tenStage === "make10") return `${a}와 ?를 모으면 10이 될까요?`;
+  return `10은 ${a}과 ?일까요?`;
+}
+
+function tenOptionsFor(b) {
+  const set = new Set([b]);
+  let d = 1;
+  while (set.size < 4 && d < 10) {
+    if (b + d <= 10) set.add(b + d);
+    if (b - d >= 1) set.add(b - d);
+    d++;
+  }
+  let k = 1;
+  while (set.size < 4 && k < 12) { set.add(Math.max(1, (b + k) % 10 || 1)); k++; }
+  return shuffle([...set]).map(String);
+}
+
+function tenChildCount() {
+  let n = 0;
+  for (let i = tenTarget.a; i < 10; i++) if (tenCellsState[i]) n++;
+  return n;
+}
+
+function tenRenderFrame() {
+  const box = document.getElementById("tenCells");
+  if (!box) return;
+  let html = "";
+  for (let i = 0; i < 10; i++) {
+    const cls = ["ten-cell"];
+    if (i < 5) cls.push("top");
+    if (tenCellsState[i]) cls.push("filled");
+    if (i < tenTarget.a) cls.push("given");
+    html += `<button class="${cls.join(" ")}" type="button" data-tenidx="${i}" aria-label="${i + 1}번 칸 ${tenCellsState[i] ? "구슬 있음" : "비어 있음"}"></button>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll(".ten-cell").forEach(btn => {
+    btn.addEventListener("click", () => tenToggleCell(Number(btn.dataset.tenidx)));
+  });
+  const x = tenChildCount();
+  const total = tenTarget.a + x;
+  const ro = document.getElementById("tenReadout");
+  if (ro) ro.innerHTML = `구슬 ${total}개 · <span id="tenFormula">${tenTarget.a} + ${x} = ${total}</span>`;
+}
+
+function tenToggleCell(i) {
+  if (tenSolved) return;
+  if (!(i >= 0 && i < 10)) return;
+  if (i < tenTarget.a) return;   // 미리 놓인 구슬은 그대로 두어요
+  tenCellsState[i] = !tenCellsState[i];
+  playBeadClick();
+  tenRenderFrame();
+}
+
+function newTenProblem(stage) {
+  if (stage === "make5" || stage === "make10" || stage === "split10") tenStage = stage;
+  if (tenSetSolved >= 5) tenSetSolved = 0;
+  tenSolved = false;
+  tenWrongThis = false;
+  let a, sum;
+  if (tenStage === "make5") {
+    sum = 5;
+    a = 1 + Math.floor(Math.random() * 3);     // 1~3
+  } else if (tenStage === "make10") {
+    sum = 10;
+    a = 1 + Math.floor(Math.random() * 8);     // 1~8
+  } else {
+    sum = 10;
+    a = 2 + Math.floor(Math.random() * 7);     // 2~8
+  }
+  const b = sum - a;
+  tenTarget = { a: a, b: b, sum: sum };
+  tenCellsState = new Array(10).fill(false);
+  for (let i = 0; i < a; i++) tenCellsState[i] = true;   // 첫 묶음은 미리 놓아 둔다
+  document.getElementById("tenQuestion").textContent = tenQuestionText();
+  const f0 = document.getElementById("tenFeedback");
+  if (f0) { f0.textContent = ""; f0.className = "feedback"; }
+  document.getElementById("tenProgress").textContent = `이번 세트 ${tenSetSolved} / 5 · ${tenStageName(tenStage)}`;
+  document.querySelectorAll("[data-tmode]").forEach(x => x.classList.toggle("active", x.dataset.tmode === tenStage));
+  tenRenderFrame();
+  return tenTarget;
+}
+
+function tenCheck() {
+  if (tenSolved) return null;
+  const fb = document.getElementById("tenFeedback");
+  const x = tenChildCount();
+  const a = tenTarget.a, b = tenTarget.b, sum = tenTarget.sum;
+  if (x === b) {
+    tenSolved = true;
+    let reward = 1;
+    const notes = [];
+    if (addGardenCorrect()) { reward += 2; notes.push("🌷 꽃 1송이 피었어요! 보너스 +2"); }
+    addStar(reward);
+    renderGarden();
+    tenSetSolved++;
+    const q = tenQuestionText();
+    const opts = tenOptionsFor(b);
+    fb.textContent = `정답! ${a} + ${b} = ${sum} ⭐ +${reward}${notes.length ? " (" + notes.join(" · ") + ")" : ""}`;
+    fb.className = "feedback ok";
+    document.getElementById("tenProgress").textContent = `이번 세트 ${tenSetSolved} / 5 · ${tenStageName(tenStage)}` + (tenSetSolved >= 5 ? " 🎉 세트 완성!" : "");
+    playChime(true);
+    quizCorrect("math", "🔟", q, String(b), opts, tenWrongThis);
+    return true;
+  }
+  tenWrongThis = true;
+  // 틀려도 꽃밭은 그대로! 부드럽게 다시 세어 보도록 안내
+  fb.textContent = `아직 ${sum}이(가) 안 됐어요. 구슬을 다시 세어 보고 빈 칸을 채워 볼까요?`;
+  fb.className = "feedback warn";
+  playChime(false);
+  quizWrong("math", "🔟", tenQuestionText(), String(b), tenOptionsFor(b), `${a}에서 ${sum}까지 몇 칸이 더 비었는지 세어 보세요.`);
+  return false;
+}
+
+function tenResetFrame() {
+  tenSolved = false;
+  tenCellsState = new Array(10).fill(false);
+  for (let i = 0; i < tenTarget.a; i++) tenCellsState[i] = true;
+  const fb = document.getElementById("tenFeedback");
+  if (fb) { fb.textContent = ""; fb.className = "feedback"; }
+  tenRenderFrame();
+}
+
+document.querySelectorAll("[data-tmode]").forEach(btn => {
+  btn.addEventListener("click", () => newTenProblem(btn.dataset.tmode));
+});
+document.getElementById("tenCheckBtn").addEventListener("click", tenCheck);
+document.getElementById("tenResetBtn").addEventListener("click", tenResetFrame);
+document.getElementById("tenNextBtn").addEventListener("click", () => newTenProblem());
+document.getElementById("tenSpeakBtn").addEventListener("click", () => {
+  speakKorean(tenQuestionText());
 });
 
 // ======================== 3. ABACUS (초급 커리큘럼 + 정답 알려줘) ========================
@@ -3652,31 +3961,115 @@ const HANJA_LIST = [
 
 let jMode = "meaning", jSolved = false;
 
+// 한자 테마 팩: 기존 HANJA_LIST(63자)는 그대로 두고 6~8자씩 주제별로 묶는다.
+const HANJA_THEMES = [
+  { id: "number", name: "숫자", emoji: "🔢", chars: ["一", "二", "三", "四", "五", "六", "七", "八"] },
+  { id: "nature", name: "자연", emoji: "🌳", chars: ["日", "月", "火", "水", "木", "金", "土", "山"] },
+  { id: "earth", name: "땅과 빛깔", emoji: "🌏", chars: ["川", "田", "天", "地", "生", "白", "靑", "赤"] },
+  { id: "family", name: "사람·가족", emoji: "👨‍👩‍👧", chars: ["人", "口", "大", "小", "女", "子", "父", "母"] },
+  { id: "body", name: "몸과 친구", emoji: "👋", chars: ["心", "手", "足", "目", "耳", "兄", "弟", "友"] },
+  { id: "school", name: "학교", emoji: "🏫", chars: ["校", "學", "敎", "室", "門", "先", "民", "王"] },
+  { id: "direction", name: "방향·나라", emoji: "🧭", chars: ["南", "北", "東", "西", "國", "軍", "韓"] },
+  { id: "life", name: "생활", emoji: "🏠", chars: ["九", "十", "萬", "年", "外", "長", "中", "寸"] }
+];
+let jTheme = "all";
+
+function hanjaByChar(c) { return HANJA_LIST.find(h => h.c === c); }
+
+// 오늘의 한자: 날짜에서 정해지는 1~3자 (하루 동안은 늘 같은 글자)
+function todayHanjaChars() {
+  const key = todayKey();
+  let seed = 0;
+  for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
+  const count = 1 + (seed % 3);
+  const start = seed % HANJA_LIST.length;
+  const out = [];
+  for (let i = 0; i < count; i++) out.push(HANJA_LIST[(start + i) % HANJA_LIST.length]);
+  return out;
+}
+
+function hanjaPool() {
+  if (jTheme === "today") return todayHanjaChars();
+  if (jTheme !== "all") {
+    const th = HANJA_THEMES.find(t => t.id === jTheme);
+    if (th) {
+      const list = th.chars.map(hanjaByChar).filter(Boolean);
+      if (list.length) return list;
+    }
+  }
+  return HANJA_LIST;
+}
+
+function showHanjaDetail(h) {
+  if (!h) return;
+  document.getElementById("hdChar").textContent = h.c;
+  document.getElementById("hdMean").textContent = h.m;
+  document.getElementById("hdTip").textContent = h.tip;
+}
+
 function renderHanjaDeck() {
   const deck = document.getElementById("jDeck");
   const title = document.getElementById("hanjaDeckTitle");
-  if (title) title.textContent = `🀄 눌러서 익히는 8급·기초 한자 ${HANJA_LIST.length}자`;
-  deck.innerHTML = HANJA_LIST.map((h, i) => `
-    <button class="deck-item" type="button" data-jidx="${i}">
+  const pool = hanjaPool();
+  let themeLabel = "";
+  if (jTheme === "today") themeLabel = " ☀️ 오늘의 한자";
+  else if (jTheme !== "all") {
+    const th = HANJA_THEMES.find(t => t.id === jTheme);
+    if (th) themeLabel = ` · ${th.emoji} ${th.name} 팩`;
+  }
+  if (title) title.textContent = `🀄 눌러서 익히는 8급·기초 한자 ${pool.length}자${themeLabel}`;
+  deck.innerHTML = pool.map(h => {
+    const idx = HANJA_LIST.indexOf(h);
+    return `
+    <button class="deck-item" type="button" data-jidx="${idx}">
       <span class="hj">${h.c}</span>
       <span class="lb">${h.m}</span>
-    </button>
-  `).join("");
+    </button>`;
+  }).join("");
   deck.querySelectorAll(".deck-item").forEach(b => {
     b.addEventListener("click", () => {
-      const h = HANJA_LIST[Number(b.dataset.jidx)];
-      document.getElementById("hdChar").textContent = h.c;
-      document.getElementById("hdMean").textContent = h.m;
-      document.getElementById("hdTip").textContent = h.tip;
+      showHanjaDetail(HANJA_LIST[Number(b.dataset.jidx)]);
       playChime(true);
     });
+  });
+  // 오늘의 한자 1~3자 상자
+  const box = document.getElementById("todayHanjaBox");
+  if (box) {
+    const today = todayHanjaChars();
+    box.innerHTML = `<div class="today-hanja-title">☀️ 오늘의 한자 ${today.length}자</div><div class="today-hanja-list">` +
+      today.map(h => `<button class="today-hanja-chip" type="button" data-jchar="${escapeHtml(h.c)}"><b>${h.c}</b><small>${escapeHtml(h.m)}</small></button>`).join("") + `</div>`;
+    box.querySelectorAll(".today-hanja-chip").forEach(b => b.addEventListener("click", () => {
+      showHanjaDetail(hanjaByChar(b.dataset.jchar));
+      playChime(true);
+    }));
+  }
+  const pills = document.getElementById("hanjaThemePills");
+  if (pills) pills.querySelectorAll("[data-jtheme]").forEach(b => b.classList.toggle("active", b.dataset.jtheme === jTheme));
+}
+
+function setHanjaTheme(id) {
+  jTheme = String(id || "all");
+  if (jTheme !== "all" && jTheme !== "today" && !HANJA_THEMES.some(t => t.id === jTheme)) jTheme = "all";
+  document.querySelectorAll("[data-jtheme]").forEach(b => b.classList.toggle("active", b.dataset.jtheme === jTheme));
+  renderHanjaDeck();
+  return jTheme;
+}
+
+function initHanjaThemePills() {
+  const pills = document.getElementById("hanjaThemePills");
+  if (!pills) return;
+  if (pills.insertAdjacentHTML) pills.insertAdjacentHTML("beforeend", HANJA_THEMES.map(t =>
+    `<button class="pill-btn" type="button" data-jtheme="${t.id}">${t.emoji} ${t.name}</button>`).join(""));
+  if (pills.querySelectorAll) pills.querySelectorAll("[data-jtheme]").forEach(b => {
+    b.addEventListener("click", () => { setHanjaTheme(b.dataset.jtheme); nextHanja(); });
   });
 }
 
 function nextHanja() {
   jSolved = false;
   document.getElementById("jFeedback").textContent = "";
-  const item = pickFromBag("hanja_" + jMode, HANJA_LIST);
+  const pool = hanjaPool();
+  const item = pickFromBag("hanja_" + jMode + "_" + jTheme, pool.length ? pool : HANJA_LIST);
   const distractors = shuffle(HANJA_LIST.filter(x => x.c !== item.c)).slice(0, 3);
   const charEl = document.getElementById("jChar");
 
@@ -4060,7 +4453,7 @@ const EN_SENTENCES = [
   { emoji: "🌈", q: "'무슨 색을 좋아해요?'는 영어로?", ans: "What color do you like?", opts: ["What color do you like?", "What is this?", "Where are you?", "Can you swim?"] }
 ];
 
-let eMode = "word", eCurrent = null, eSolved = false;
+let eMode = "listen", eCurrent = null, eSolved = false;
 
 function renderEnglishDeck() {
   const deck = document.getElementById("eDeck");
@@ -4078,17 +4471,49 @@ function renderEnglishDeck() {
   });
 }
 
+function setEnglishMode(mode) {
+  eMode = (mode === "listen" || mode === "word" || mode === "sentence") ? mode : "listen";
+  document.querySelectorAll("[data-emode]").forEach(x => x.classList.toggle("active", x.dataset.emode === eMode));
+  nextEnglish();
+  return eMode;
+}
+
+function speakEnglishWord(item) {
+  if (!item) return;
+  playWordFile(item.audio, item.en, "en-US");
+}
+
 function nextEnglish() {
   eSolved = false;
   document.getElementById("eFeedback").textContent = "";
   const grid = document.getElementById("eChoices");
   const speakBtn = document.getElementById("eSpeakBtn");
 
+  if (eMode === "listen") {
+    // 기초 모드: 소리를 듣고 알맞은 그림(이모지)을 고른다. 마이크는 쓰지 않는다.
+    const item = pickFromBag("en_listen", EN_DECK);
+    const pics = shuffle(EN_DECK.filter(x => x.emoji !== item.emoji)).slice(0, 3).map(x => x.emoji);
+    const opts = shuffle([item.emoji, ...pics]);
+    eCurrent = { mode: "listen", audio: item.audio, text: item.en, answer: item.emoji, options: opts, ko: item.ko };
+    speakBtn.style.display = "inline-flex";
+    document.getElementById("eEmoji").textContent = "🔊";
+    document.getElementById("eQuestion").textContent = "들려주는 영어를 듣고 알맞은 그림을 골라 보세요!";
+    document.getElementById("eHint").textContent = "🔊 읽어주기를 다시 눌러 소리를 한 번 더 들어 봐요!";
+    document.getElementById("eFeedback").textContent = "";
+    document.getElementById("eFeedback").className = "feedback";
+    grid.innerHTML = opts.map(e => `<button class="choice-btn e-pic-btn" type="button" data-emoji="${escapeHtml(e)}">${e}</button>`).join("");
+    const btns = grid.querySelectorAll ? grid.querySelectorAll(".choice-btn") : [];
+    btns.forEach(btn => btn.addEventListener("click", () => eSubmitAnswer(btn.dataset.emoji || btn.textContent)));
+    speakEnglishWord(item);
+    return;
+  }
+
+  document.getElementById("eFeedback").className = "feedback";
   if (eMode === "word") {
     const item = pickFromBag("en_word", EN_DECK);
     const distractors = shuffle(EN_DECK.filter(x => x.en !== item.en)).slice(0, 3).map(x => x.en);
     const opts = shuffle([item.en, ...distractors]);
-    eCurrent = { audio: item.audio, text: item.en };
+    eCurrent = { mode: "word", audio: item.audio, text: item.en, answer: item.en, options: opts };
     speakBtn.style.display = "inline-flex";
     document.getElementById("eEmoji").textContent = item.emoji;
     document.getElementById("eQuestion").textContent = `"${item.ko}"는 영어로 무엇일까요?`;
@@ -4109,7 +4534,7 @@ function nextEnglish() {
     });
   } else {
     const item = pickFromBag("en_sent", EN_SENTENCES);
-    eCurrent = { audio: null, text: item.ans };
+    eCurrent = { mode: "sentence", audio: null, text: item.ans, answer: item.ans, options: item.opts };
     speakBtn.style.display = "none";
     document.getElementById("eEmoji").textContent = item.emoji;
     document.getElementById("eQuestion").textContent = item.q;
@@ -4130,12 +4555,31 @@ function nextEnglish() {
   }
 }
 
+function eSubmitAnswer(choice) {
+  if (!eCurrent || eCurrent.mode !== "listen" || eSolved) return null;
+  const fb = document.getElementById("eFeedback");
+  const ok = String(choice) === String(eCurrent.answer);
+  const prompt = `"${eCurrent.text}"을(를) 듣고 알맞은 그림 고르기`;
+  if (ok) {
+    eSolved = true;
+    addStar(1);
+    fb.textContent = `Great! ${eCurrent.text} ⭐ +1`;
+    fb.className = "feedback ok";
+    playChime(true);
+    document.getElementById("eEmoji").textContent = eCurrent.answer;
+    playWordFile(eCurrent.audio, eCurrent.text, "en-US");
+    quizCorrect("english", eCurrent.answer, prompt, eCurrent.answer, eCurrent.options, false);
+    return true;
+  }
+  fb.textContent = "아직 아니에요. 소리를 한 번 더 듣고 골라 볼까요?";
+  fb.className = "feedback err";
+  playChime(false);
+  quizWrong("english", "🔊", prompt, eCurrent.answer, eCurrent.options, "소리를 다시 듣고 그림을 살펴봐요!");
+  return false;
+}
+
 document.querySelectorAll("[data-emode]").forEach(b => {
-  b.addEventListener("click", () => {
-    eMode = b.dataset.emode;
-    document.querySelectorAll("[data-emode]").forEach(x => x.classList.toggle("active", x === b));
-    nextEnglish();
-  });
+  b.addEventListener("click", () => setEnglishMode(b.dataset.emode));
 });
 document.getElementById("eNextBtn").addEventListener("click", nextEnglish);
 document.getElementById("eSpeakBtn").addEventListener("click", () => eCurrent && playWordFile(eCurrent.audio, eCurrent.text, "en-US"));
@@ -6291,12 +6735,12 @@ const DAILY_MISSIONS = [
   { key: "lang", emoji: "🔤", label: "한글·영어·한자 3문제", target: 3, types: ["hangul", "hanja", "english"] },
   { key: "dict", emoji: "✏️", label: "받아쓰기 2문장", target: 2, types: ["dictation"] },
   { key: "num", emoji: "🧩", label: "숫자·두뇌퍼즐 3문제", target: 3, types: ["math", "brain"] },
-  { key: "sci", emoji: "🔬", label: "과학 상식 2문제", target: 2, types: ["science"] },
-  { key: "court", emoji: "⚖️", label: "생각법정 1개", target: 1, types: ["court"] }
+  { key: "sci", emoji: "🔬", label: "과학 상식 2문제", target: 2, types: ["science", "school"] },
+  { key: "court", emoji: "💭", label: "오늘의 생각 1개", target: 1, types: ["court"] }
 ];
 const TYPE_LABELS = {
   hangul: "한글", hanja: "한자", english: "영어", dictation: "받아쓰기",
-  math: "숫자·곱셈", brain: "두뇌퍼즐", science: "과학상식", court: "생각법정", clock: "시계"
+  math: "숫자·곱셈", brain: "두뇌퍼즐", science: "과학상식", school: "학교생활", court: "오늘의 생각", clock: "시계"
 };
 
 function escapeHtml(s) {
@@ -6387,6 +6831,7 @@ function saveLearningState() {
 function recordMission(type, poolItem) {
   ensureDailyMission();
   dailyMission.counts[type] = (dailyMission.counts[type] || 0) + 1;
+  recordHistory(type, "solved");
   if (poolItem && !poolItem.svg && Array.isArray(poolItem.options) && poolItem.options.length >= 2) {
     const pid = `${poolItem.type || type}::${poolItem.prompt}::${poolItem.answer}`;
     dailyMission.pool = dailyMission.pool.filter(p => p.pid !== pid);
@@ -6456,7 +6901,7 @@ function renderTodayStats() {
     const lines = Object.keys(TYPE_LABELS).filter(t => c[t]).map(t => `• ${TYPE_LABELS[t]}: ${c[t]}문제`);
     statsEl.innerHTML = `오늘 푼 문제: <b>${total}개</b><br>` +
       (lines.length ? lines.join("<br>") : "아직 오늘 푼 문제가 없어요. 첫 문제를 풀어 볼까요?") +
-      `<br><br>오늘 생각법정 기록: <b>${thoughtLog.filter(l => l.date === todayKey()).length}개</b><br>오답 복습 노트: <b>${wrongNotes.length}문제</b>`;
+      `<br><br>오늘의 생각 기록: <b>${thoughtLog.filter(l => l.date === todayKey()).length}개</b><br>다시 만나기에 기다리는 문제: <b>${wrongNotes.length}문제</b>`;
   }
   const bEl = document.getElementById("brainToday");
   if (bEl) bEl.textContent = `${(dailyMission && dailyMission.counts && dailyMission.counts.brain) || 0}문제`;
@@ -6480,7 +6925,7 @@ function addGardenCorrect() {
   garden.count += 1;
   let bloomed = false;
   const flowers = Math.floor(garden.count / 5);
-  if (flowers > garden.flowers) { garden.flowers = flowers; bloomed = true; }
+  if (flowers > garden.flowers) { garden.flowers = flowers; bloomed = true; recordHistory(null, "flower"); }
   saveGardenLocal();
   return bloomed;
 }
@@ -6501,6 +6946,107 @@ function renderGarden() {
     const nxt = document.getElementById(pre + "GardenNext");
     if (nxt) nxt.textContent = nextText;
   });
+}
+
+// ---------- 기기 로컬 기록: 학습 요약(최근 7일) · 부모 설정 · 아이 이름(기기 전용) ----------
+const HISTORY_LS = "daeun_history_v1";
+const PREFS_LS = "daeun_parent_prefs_v1";
+const CHILD_NAME_LS = "daeun_child_name";
+
+function saveHistory() {
+  try { localStorage.setItem(HISTORY_LS, JSON.stringify(studyHistory)); } catch (e) {}
+}
+
+function recordHistory(type, kind) {
+  if (typeof studyHistory !== "object" || studyHistory === null || Array.isArray(studyHistory)) studyHistory = {};
+  const d = todayKey();
+  const h = studyHistory[d] || (studyHistory[d] = { solved: 0, byType: {}, flowers: 0 });
+  if (!h.byType || typeof h.byType !== "object") h.byType = {};
+  if (kind === "flower") {
+    h.flowers = (h.flowers || 0) + 1;
+  } else {
+    h.solved = (h.solved || 0) + 1;
+    if (type) h.byType[type] = (h.byType[type] || 0) + 1;
+  }
+  saveHistory();
+}
+
+function lastNDates(n) {
+  const out = [];
+  const base = new Date();
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
+    const p = x => String(x).padStart(2, "0");
+    out.push(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`);
+  }
+  return out;
+}
+
+function computeParentSummary() {
+  ensureDailyMission();
+  const days = lastNDates(7);
+  const today = days[days.length - 1];
+  const th = studyHistory[today] || { solved: 0, byType: {}, flowers: 0 };
+  const missionCounts = (dailyMission && dailyMission.counts) || {};
+  const missionTotal = Object.values(missionCounts).reduce((a, b) => a + (Number(b) || 0), 0);
+  const todaySolved = Math.max(th.solved || 0, missionTotal);
+  const todayFlowers = th.flowers || 0;
+  let weekSolved = 0, weekFlowers = 0;
+  const byType = {};
+  days.forEach(d => {
+    const h = studyHistory[d];
+    if (!h) return;
+    weekSolved += h.solved || 0;
+    weekFlowers += h.flowers || 0;
+    Object.keys(h.byType || {}).forEach(k => { byType[k] = (byType[k] || 0) + h.byType[k]; });
+  });
+  if (weekSolved < todaySolved) weekSolved = todaySolved;
+  let favorite = null, favN = 0;
+  Object.keys(byType).forEach(k => { if (byType[k] > favN) { favN = byType[k]; favorite = k; } });
+  return {
+    today, days,
+    todaySolved, todayFlowers,
+    weekSolved, weekFlowers,
+    favoriteType: favorite ? (TYPE_LABELS[favorite] || favorite) : null,
+    favoriteCount: favN,
+    waiting: wrongNotes.length,
+    flowersTotal: garden.flowers,
+    gardenCount: garden.count
+  };
+}
+
+function renderParentSummary() {
+  const el = document.getElementById("parentSummaryBox");
+  if (!el) return null;
+  const s = computeParentSummary();
+  const favLine = s.favoriteType
+    ? `이번 주 즐겨 찾은 영역: <b>${escapeHtml(s.favoriteType)}</b> (${s.favoriteCount}문제)`
+    : "이번 주는 아직 학습 기록이 없어요.";
+  el.innerHTML = `
+    <div class="pm-stat-card"><div class="pm-stat-title">☀️ 오늘 (${escapeHtml(s.today)})</div>
+      <div>오늘 푼 문제: <b>${s.todaySolved}개</b></div>
+      <div>오늘 피운 꽃: <b>${s.todayFlowers}송이</b></div></div>
+    <div class="pm-stat-card"><div class="pm-stat-title">🗓️ 최근 7일</div>
+      <div>이번 주 푼 문제: <b>${s.weekSolved}개</b></div>
+      <div>이번 주 피운 꽃: <b>${s.weekFlowers}송이</b></div>
+      <div>${favLine}</div></div>
+    <div class="pm-stat-card"><div class="pm-stat-title">🌷 지금</div>
+      <div>꽃밭: <b>${s.flowersTotal}송이</b> (누적 ${s.gardenCount}문제)</div>
+      <div>다시 만나기 기다리는 문제: <b>${s.waiting}개</b></div></div>`;
+  return s;
+}
+
+function loadLocalExtras() {
+  try {
+    const raw = localStorage.getItem(HISTORY_LS);
+    if (raw) {
+      const h = JSON.parse(raw);
+      if (h && typeof h === "object" && !Array.isArray(h)) studyHistory = h;
+    }
+  } catch (e) { studyHistory = {}; }
+  loadParentPrefs();
+  loadChildName();
+  traceName = childName;
 }
 
 // ---------- Wrong note store ----------
@@ -6554,14 +7100,17 @@ function quizCorrect(type, emoji, prompt, answer, options, wasWrong, extra) {
 }
 
 let wrongReviewId = null;
+let meetQueue = [], meetTotal = 0, meetActive = false;
 
 function renderWrongNotesUI() {
   const listEl = document.getElementById("wrongList");
   const badge = document.getElementById("wrongBadge");
   if (!listEl) return;
   if (badge) badge.textContent = `${wrongNotes.length}문제`;
+  const startBtn = document.getElementById("startMeetBtn");
+  if (startBtn) startBtn.disabled = wrongNotes.length === 0;
   if (!wrongNotes.length) {
-    listEl.innerHTML = `<div class="wrong-empty">🎉 오답 노트가 비어 있어요! 틀린 문제가 생기면 여기에 차곡차곡 모여요.</div>`;
+    listEl.innerHTML = `<div class="wrong-empty">🎉 다시 만나기 목록이 비어 있어요! 틀린 문제가 생기면 여기에 차곡차곡 모여요.</div>`;
   } else {
     listEl.innerHTML = wrongNotes.map(n => `
       <button class="wrong-card ${n.id === wrongReviewId ? "active" : ""}" type="button" data-wid="${escapeHtml(n.id)}">
@@ -6579,7 +7128,26 @@ function renderWrongNotesUI() {
   }
 }
 
+// 한 번에 최대 3문제씩 가볍게 다시 만나는 복습 세션 (최근 오답 우선)
+function startMeetSession() {
+  const pool = wrongNotes.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 3);
+  if (!pool.length) {
+    showToast("지금은 다시 만날 문제가 없어요!");
+    return false;
+  }
+  meetQueue = pool.map(n => n.id);
+  meetTotal = pool.length;
+  meetActive = true;
+  wrongReviewId = meetQueue[0];
+  renderWrongNotesUI();
+  renderWrongReview();
+  return true;
+}
+
 function openWrongReview(id) {
+  meetActive = false;
+  meetQueue = [];
+  meetTotal = 0;
   wrongReviewId = id;
   renderWrongNotesUI();
   renderWrongReview();
@@ -6591,9 +7159,10 @@ function renderWrongReview() {
   const note = wrongNotes.find(n => n.id === wrongReviewId);
   if (!note) { box.classList.remove("show"); box.innerHTML = ""; return; }
   const hasOpts = Array.isArray(note.options) && note.options.length >= 2;
+  const progressTag = meetActive ? `<span class="wc-tag" style="color:#B44123;font-size:12px;">${meetTotal - meetQueue.length + 1} / ${meetTotal}</span>` : "";
   let inner = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-      <div style="font-family:'Jua','Pretendard',sans-serif;font-size:18px;color:#B44123;">🔁 다시 풀어 보기 <span class="wc-tag" style="color:var(--muted);font-size:12px;">${TYPE_LABELS[note.type] || "문제"}</span></div>
+      <div style="font-family:'Jua','Pretendard',sans-serif;font-size:18px;color:#B44123;">🔁 다시 만나기 ${progressTag} <span class="wc-tag" style="color:var(--muted);font-size:12px;">${TYPE_LABELS[note.type] || "문제"}</span></div>
       <button class="btn" id="wrongCloseBtn" type="button" style="min-height:36px;padding:0 12px;">닫기</button>
     </div>
     <div style="text-align:center;margin-bottom:8px;">`;
@@ -6602,6 +7171,11 @@ function renderWrongReview() {
       <div style="font-size:44px;line-height:1.2;">${note.emoji || "❓"}</div>
       <div style="font-family:'Jua','Pretendard',sans-serif;font-size:22px;line-height:1.4;margin-top:4px;">${escapeHtml(note.prompt)}</div>
     </div>`;
+  if ((note.count || 1) >= 2) {
+    inner += note.hint
+      ? `<div class="meet-hint">💡 두 번 만난 문제예요! 힌트: ${escapeHtml(note.hint)}</div>`
+      : `<div class="meet-hint">💡 두 번 만난 문제예요! 천천히 기억을 떠올려 보세요.</div>`;
+  }
   if (note.audio) inner += `<div style="text-align:center;margin-bottom:8px;"><button class="btn" id="wrongPlayAudio" type="button" style="background:#FFF0EB;color:#B44123;">🔊 다시 듣기</button></div>`;
   if (hasOpts) {
     inner += `<div class="choices-grid" id="wrongReviewChoices"></div>`;
@@ -6613,7 +7187,10 @@ function renderWrongReview() {
   box.innerHTML = inner;
   box.classList.add("show");
 
-  document.getElementById("wrongCloseBtn").addEventListener("click", () => { wrongReviewId = null; renderWrongNotesUI(); });
+  document.getElementById("wrongCloseBtn").addEventListener("click", () => {
+    meetActive = false; meetQueue = []; meetTotal = 0; wrongReviewId = null;
+    renderWrongNotesUI();
+  });
   if (note.audio) {
     document.getElementById("wrongPlayAudio").addEventListener("click", () => {
       try {
@@ -6634,7 +7211,7 @@ function renderWrongReview() {
         btn.classList.add(ok ? "correct" : "wrong");
         if (ok) {
           playChime(true);
-          fb.textContent = "정답! 오답노트에서 지웠어요. ⭐ +1";
+          fb.textContent = "정답! 다시 만나기에서 지웠어요. ⭐ +1";
           fb.className = "feedback ok";
           finishWrongReview(note);
         } else {
@@ -6651,7 +7228,7 @@ function renderWrongReview() {
       if (!val) { fb.textContent = "정답을 먼저 써 보세요!"; fb.className = "feedback warn"; return; }
       if (val === target) {
         playChime(true);
-        fb.textContent = "정답! 오답노트에서 지웠어요. ⭐ +1";
+        fb.textContent = "정답! 다시 만나기에서 지웠어요. ⭐ +1";
         fb.className = "feedback ok";
         finishWrongReview(note);
       } else {
@@ -6665,17 +7242,38 @@ function renderWrongReview() {
 
 function finishWrongReview(note) {
   addStar(1);
-  showToast("🔁 오답을 다시 맞혔어요! ⭐ +1");
+  recordHistory(note.type || "review", "solved");
+  showToast("🔁 다시 만났어요! ⭐ +1");
   const id = note.id;
   wrongNotes = wrongNotes.filter(n => n.id !== id);
-  if (wrongReviewId === id) wrongReviewId = null;
   saveLearningState();
   const box = document.getElementById("wrongReview");
+  if (meetActive) {
+    meetQueue = meetQueue.filter(q => q !== id);
+    const nextId = meetQueue.find(q => wrongNotes.some(n => n.id === q));
+    if (nextId) {
+      wrongReviewId = nextId;
+      renderWrongNotesUI();
+      renderWrongReview();
+      return;
+    }
+    const doneCount = meetTotal;
+    meetActive = false; meetQueue = []; meetTotal = 0; wrongReviewId = null;
+    renderWrongNotesUI();
+    if (box) {
+      box.classList.add("show");
+      box.innerHTML = `<div class="feedback ok" style="font-size:16px;line-height:1.6;">🌷 다시 만나기 ${doneCount}문제를 모두 다시 만났어요! 정말 멋져요, 다은아!</div>`;
+    }
+    return;
+  }
+  if (wrongReviewId === id) wrongReviewId = null;
   if (box) {
     box.classList.add("show");
-    box.innerHTML = `<div class="feedback ok" style="font-size:16px;">✅ 정답이에요! 오답노트에서 지웠어요. ⭐ +1 — 멋져요, 다은아!</div>`;
+    box.innerHTML = `<div class="feedback ok" style="font-size:16px;">✅ 정답이에요! 다시 만나기에서 지웠어요. ⭐ +1 — 멋져요, 다은아!</div>`;
   }
 }
+
+document.getElementById("startMeetBtn").addEventListener("click", startMeetSession);
 
 function refreshLearningUI() {
   if (!document.getElementById("missionList")) return;
@@ -6783,7 +7381,7 @@ document.getElementById("brainSpeakBtn").addEventListener("click", () => {
 });
 
 // ======================== SCIENCE & LIFE QUIZ (기초 과학·생활 상식) ========================
-const SCI_CATS = { seasons: "🍂 계절·날씨", nature: "🐾 동물·식물", water: "💧 물·자연", safety: "🛟 안전·생활" };
+const SCI_CATS = { seasons: "🍂 계절·날씨", nature: "🐾 동물·식물", water: "💧 물·자연", safety: "🛟 안전·생활", school: "🏫 학교생활" };
 const SCIENCE_LIST = [
   { cat: "seasons", emoji: "🌸", q: "봄에 피는 대표적인 꽃은?", ans: "벚꽃", opts: ["벚꽃", "단풍잎", "해바라기", "눈꽃"], hint: "봄에는 분홍빛 꽃이 피어요." },
   { cat: "seasons", emoji: "🍁", q: "가을에 나뭇잎은 어떻게 될까요?", ans: "빨갛고 노랗게 물들어요", opts: ["빨갛고 노랗게 물들어요", "새하얗게 얼어요", "초록색으로만 남아요", "꽃이 활짝 펴요"], hint: "가을에는 단풍이 들어요." },
@@ -6832,7 +7430,68 @@ const SCIENCE_LIST = [
 
 let scMode = "all", scSolved = false;
 
+
+// 예비 초1 학교생활 상황 퀴즈 12문항 — 전부 자체 창작. 격려 중심 + 한 줄 이유(말풍선).
+const SCHOOL_LIST = [
+  { cat: "school", emoji: "🚻", q: "수업 중에 화장실이 가고 싶을 때는 어떻게 할까요?", ans: "선생님께 손을 들고 조용히 말해요", opts: ["선생님께 손을 들고 조용히 말해요", "말없이 교실을 나가요", "참다가 집에 가서 가요", "친구에게만 몰래 말해요"], why: "손을 들고 \"선생님, 화장실 가도 돼요?\" 하고 말하면 안전하게 다녀올 수 있어요.", hint: "선생님께 먼저 알려 주세요!" },
+  { cat: "school", emoji: "🎒", q: "알림장에 적힌 준비물을 깜빡했을 때는 어떻게 할까요?", ans: "선생님께 솔직하게 말씀드려요", opts: ["선생님께 솔직하게 말씀드려요", "아무 말 없이 숨겨요", "친구 것을 가져요", "학교에 안 오겠다고 해요"], why: "누구나 깜빡할 수 있어요. 솔직하게 말하면 선생님이 함께 방법을 찾아 주세요.", hint: "솔직하게 말하는 용기를 내요!" },
+  { cat: "school", emoji: "🏃", q: "복도에서 신나서 뛰고 싶을 때는 어떻게 할까요?", ans: "천천히 걸어요", opts: ["천천히 걸어요", "빨리 뛰어요", "친구와 달리기 시합을 해요", "넘어져도 계속 뛰어요"], why: "복도는 친구들과 부딪히기 쉬워요. 천천히 걸으면 나도 친구도 안전해요.", hint: "다칠 수 있어요. 천천히 걸어요!" },
+  { cat: "school", emoji: "🍽️", q: "급식에서 먹기 힘든 반찬이 나왔을 때는 어떻게 할까요?", ans: "조금만 먹어 보고 선생님께 말해요", opts: ["조금만 먹어 보고 선생님께 말해요", "몰래 쓰레기통에 버려요", "친구 접시에 옮겨요", "아예 밥을 안 먹어요"], why: "먹어 보니 괜찮을 수도 있어요. 힘들면 선생님께 말하고 도움을 받아요.", hint: "먼저 조금 먹어 보고 선생님께 말해요." },
+  { cat: "school", emoji: "✏️", q: "친구가 내 지우개를 말없이 가져갔을 때는 어떻게 할까요?", ans: "차분히 \"내 지우개 돌려줄래?\" 하고 말해요", opts: ["차분히 \"내 지우개 돌려줄래?\" 하고 말해요", "크게 소리 지르며 뺏어요", "몰래 친구 가방을 뒤져요", "아무 말도 하지 않고 참아요"], why: "차분히 말하면 친구도 알아차리고 사이좋게 돌려받을 수 있어요.", hint: "말로 차분히 이야기해요!" },
+  { cat: "school", emoji: "🔍", q: "잃어버린 물건을 찾고 싶을 때는 어떻게 할까요?", ans: "선생님께 말씀드리고 친구들과 함께 찾아요", opts: ["선생님께 말씀드리고 친구들과 함께 찾아요", "아무에게도 말하지 않아요", "친구 물건을 가져요", "울면서 집에 가요"], why: "선생님께 알리고 함께 찾으면 더 빨리 찾을 수 있어요.", hint: "혼자 찾지 말고 선생님께 알려요!" },
+  { cat: "school", emoji: "🤢", q: "몸이 아프거나 어지러울 때는 어떻게 할까요?", ans: "바로 선생님께 말해요", opts: ["바로 선생님께 말해요", "괜찮은 척 참아요", "친구에게만 말하고 계속 놀아요", "아무도 모르게 집에 가요"], why: "몸이 아플 때는 참지 말고 바로 선생님께 말하는 게 가장 안전해요.", hint: "아프면 바로 선생님께 말해요!" },
+  { cat: "school", emoji: "❓", q: "모르는 문제가 나왔을 때는 어떻게 할까요?", ans: "손을 들고 선생님께 물어봐요", opts: ["손을 들고 선생님께 물어봐요", "몰래 친구 답을 써요", "그냥 비워 둬요", "찍어서 써요"], why: "모르는 건 부끄러운 게 아니에요. 물어보면 알게 돼요!", hint: "손을 들고 물어보는 용기를 내요!" },
+  { cat: "school", emoji: "🧸", q: "친구와 같은 놀잇감을 동시에 갖고 싶을 때는 어떻게 할까요?", ans: "같이 놀자고 말하거나 순서를 정해요", opts: ["같이 놀자고 말하거나 순서를 정해요", "무조건 내가 먼저 써요", "친구 것을 빼앗아요", "화를 내고 돌아서요"], why: "같이 놀거나 순서를 정하면 둘 다 즐겁게 놀 수 있어요.", hint: "함께 쓰는 방법을 이야기해 봐요!" },
+  { cat: "school", emoji: "🚸", q: "하교 때 보호자가 늦게 오면 어떻게 할까요?", ans: "선생님 곁에서 안전하게 기다려요", opts: ["선생님 곁에서 안전하게 기다려요", "혼자 집으로 가요", "아는 사람이면 아무 차나 타요", "큰길로 뛰어가요"], why: "약속한 곳에서 선생님과 함께 기다리면 안전하게 만날 수 있어요.", hint: "혼자 가지 말고 선생님 곁에서 기다려요!" },
+  { cat: "school", emoji: "🙇", q: "아침에 교실에 들어가 선생님을 만나면 어떻게 할까요?", ans: "\"선생님, 안녕하세요!\" 하고 인사해요", opts: ["\"선생님, 안녕하세요!\" 하고 인사해요", "아무 말 없이 자리에 앉아요", "가방을 던져요", "친구에게만 인사해요"], why: "밝게 인사하면 선생님도 나도 기분 좋게 하루를 시작해요.", hint: "먼저 밝게 인사해 봐요!" },
+  { cat: "school", emoji: "🚶", q: "줄을 서야 할 때는 어떻게 해야 할까요?", ans: "차례대로 줄을 지켜 서요", opts: ["차례대로 줄을 지켜 서요", "앞으로 새치기해요", "줄을 서지 않아요", "친구를 밀어요"], why: "차례를 지키면 모두가 빠르고 안전하게 순서를 기다릴 수 있어요.", hint: "차례대로 차분히 줄을 서요!" }
+];
+let scCurrent = null;
+
+function nextSchoolQuestion() {
+  scSolved = false;
+  document.getElementById("sciFeedback").textContent = "";
+  document.getElementById("sciFeedback").className = "feedback";
+  const item = pickFromBag("sci_school", SCHOOL_LIST);
+  scCurrent = item;
+  document.getElementById("sciTag").textContent = SCI_CATS.school;
+  document.getElementById("sciEmoji").textContent = item.emoji;
+  document.getElementById("sciQuestion").textContent = item.q;
+  document.getElementById("sciHint").textContent = item.hint;
+  const bubble = document.getElementById("sciBubble");
+  if (bubble) { bubble.style.display = "none"; bubble.innerHTML = ""; }
+  const opts = shuffle(item.opts);
+  renderChoices(document.getElementById("sciChoices"), opts, item.ans, (ok, btn) => {
+    schoolAnswer(btn ? btn.textContent : "", ok);
+  });
+}
+
+function schoolAnswer(choice, okArg) {
+  if (!scCurrent || scSolved) return null;
+  const item = scCurrent;
+  const ok = typeof okArg === "boolean" ? okArg : String(choice) === item.ans;
+  const fb = document.getElementById("sciFeedback");
+  const bubble = document.getElementById("sciBubble");
+  if (ok) {
+    scSolved = true;
+    addStar(1);
+    playChime(true);
+    fb.textContent = "정말 씩씩해요! 학교에서 바로 써먹을 수 있어요! ⭐ +1";
+    fb.className = "feedback ok";
+    if (bubble) { bubble.style.display = "block"; bubble.innerHTML = `💬 ${escapeHtml(item.why)}`; }
+    quizCorrect("school", item.emoji, item.q, item.ans, item.opts, false);
+    return true;
+  }
+  fb.textContent = "이 방법도 좋아요! 그런데 조금 더 안전한 방법이 있어요. 다시 골라 볼까요?";
+  fb.className = "feedback warn";
+  playChime(false);
+  if (bubble) { bubble.style.display = "block"; bubble.innerHTML = `💬 ${escapeHtml(item.why)}`; }
+  quizWrong("school", item.emoji, item.q, item.ans, item.opts, item.why);
+  return false;
+}
+
 function nextScience() {
+  if (scMode === "school") { nextSchoolQuestion(); return; }
   scSolved = false;
   let scWrongThis = false;
   document.getElementById("sciFeedback").textContent = "";
@@ -7069,38 +7728,71 @@ function nextCourtTopic() {
   renderCourtTopic();
 }
 
+function courtOxLetter(i) { return i === 0 ? "O" : "X"; }
+
+function updateCourtSayLine() {
+  const line = document.getElementById("courtSayLine");
+  if (!line) return;
+  const t = COURT_TOPICS[courtIdx];
+  if (!t || courtChoiceIdx < 0) { line.textContent = ""; return; }
+  const c = t.choices[courtChoiceIdx];
+  const r = (courtReasonIdx >= 0 && c.reasons[courtReasonIdx]) ? c.reasons[courtReasonIdx] : "";
+  line.innerHTML = `“${escapeHtml(t.title)}” → 나는 <b>${courtOxLetter(courtChoiceIdx)}</b>!` +
+    (r ? ` 왜냐하면 <b>${escapeHtml(r)}</b>` : "") +
+    (courtReasonIdx >= 0 ? " — 이렇게 엄마·아빠에게 소리 내어 말해 보세요! (마이크 녹음은 하지 않아요)" : " — 먼저 이유 카드를 골라 보세요.");
+}
+
+function courtSelectReason(i) {
+  const t = COURT_TOPICS[courtIdx];
+  if (!t || courtChoiceIdx < 0) return;
+  courtReasonIdx = i;
+  const rBox = document.getElementById("courtReasons");
+  rBox.querySelectorAll(".court-reason-btn").forEach((x, idx) => x.classList.toggle("picked", idx === i));
+  updateCourtSayLine();
+  playBeadClick();
+}
+
+function courtSelectChoice(i) {
+  const t = COURT_TOPICS[courtIdx];
+  if (!t) return;
+  courtChoiceIdx = Number(i);
+  courtReasonIdx = -1;
+  const box = document.getElementById("courtChoices");
+  box.querySelectorAll(".court-choice-btn").forEach((b, idx) => b.classList.toggle("picked", idx === courtChoiceIdx));
+  const c = t.choices[courtChoiceIdx];
+  const rBox = document.getElementById("courtReasons");
+  rBox.innerHTML = c.reasons.map((r, idx) => `<button class="court-reason-btn" type="button" data-ri="${idx}">💬 ${escapeHtml(r)}</button>`).join("");
+  rBox.querySelectorAll(".court-reason-btn").forEach(rb => {
+    rb.addEventListener("click", () => courtSelectReason(Number(rb.dataset.ri)));
+  });
+  document.getElementById("courtStep2").style.display = "block";
+  const v = document.getElementById("courtVerdict");
+  v.classList.remove("show");
+  v.innerHTML = "";
+  updateCourtSayLine();
+  playBeadClick();
+}
+
 function renderCourtTopic() {
   const t = COURT_TOPICS[courtIdx];
   if (!t) return;
+  courtChoiceIdx = -1;
+  courtReasonIdx = -1;
   document.getElementById("courtTag").textContent = "오늘의 생각 주제";
   document.getElementById("courtEmoji").textContent = t.emoji;
   document.getElementById("courtQuestion").textContent = t.title;
   document.getElementById("courtReasonText").value = "";
   document.getElementById("courtStep2").style.display = "none";
   document.getElementById("courtReasons").innerHTML = "";
+  const sayLine = document.getElementById("courtSayLine");
+  if (sayLine) sayLine.textContent = "";
   const v = document.getElementById("courtVerdict");
   v.classList.remove("show");
   v.innerHTML = "";
   const box = document.getElementById("courtChoices");
-  box.innerHTML = t.choices.map((c, i) => `<button class="court-choice-btn" type="button" data-ci="${i}">${escapeHtml(c.label)}</button>`).join("");
+  box.innerHTML = t.choices.map((c, i) => `<button class="court-choice-btn court-ox-btn" type="button" data-ci="${i}"><b>${courtOxLetter(i)}</b><span>${escapeHtml(c.label)}</span></button>`).join("");
   box.querySelectorAll(".court-choice-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      courtChoiceIdx = Number(btn.dataset.ci);
-      courtReasonIdx = -1;
-      box.querySelectorAll(".court-choice-btn").forEach(b => b.classList.toggle("picked", b === btn));
-      const c = t.choices[courtChoiceIdx];
-      const rBox = document.getElementById("courtReasons");
-      rBox.innerHTML = c.reasons.map((r, i) => `<button class="court-reason-btn" type="button" data-ri="${i}">💬 ${escapeHtml(r)}</button>`).join("");
-      rBox.querySelectorAll(".court-reason-btn").forEach(rb => {
-        rb.addEventListener("click", () => {
-          courtReasonIdx = Number(rb.dataset.ri);
-          rBox.querySelectorAll(".court-reason-btn").forEach(x => x.classList.toggle("picked", x === rb));
-        });
-      });
-      document.getElementById("courtStep2").style.display = "block";
-      v.classList.remove("show");
-      playBeadClick();
-    });
+    btn.addEventListener("click", () => courtSelectChoice(Number(btn.dataset.ci)));
   });
 }
 
@@ -7108,15 +7800,16 @@ function submitCourt() {
   const t = COURT_TOPICS[courtIdx];
   const v = document.getElementById("courtVerdict");
   if (courtChoiceIdx < 0) {
-    showToast("① 내 생각을 먼저 골라 주세요!");
-    return;
+    showToast("① O나 X를 먼저 골라 주세요!");
+    return false;
   }
   const own = document.getElementById("courtReasonText").value.trim();
   if (courtReasonIdx < 0 && !own) {
-    showToast("② 왜 그렇게 생각하는지 골라 보거나 한 줄 적어 주세요!");
-    return;
+    showToast("② 이유 카드를 골라 보거나 한 줄로 적어 주세요!");
+    return false;
   }
   const c = t.choices[courtChoiceIdx];
+  const ox = courtOxLetter(courtChoiceIdx);
   const reason = (courtReasonIdx >= 0 ? c.reasons[courtReasonIdx] : "") + (own ? (courtReasonIdx >= 0 ? " / " : "") + own : "");
   const key = "court:" + t.id;
   const alreadyToday = thoughtLog.some(l => l.date === todayKey() && l.topicId === t.id);
@@ -7127,15 +7820,17 @@ function submitCourt() {
     gotStar = true;
   }
   recordMission("court");
-  thoughtLog.unshift({ date: todayKey(), topicId: t.id, emoji: t.emoji, title: t.title, choice: c.label, reason, ts: Date.now() });
+  thoughtLog.unshift({ date: todayKey(), topicId: t.id, emoji: t.emoji, title: t.title, ox: ox, choice: `${ox} — ${c.label}`, reason, ts: Date.now() });
   if (thoughtLog.length > 60) thoughtLog.length = 60;
-  v.innerHTML = `<div class="court-verdict-title">👩‍⚖️ 판사 다은이의 생각을 잘 읽었어요!</div>
-    <div>${t.emoji} <b>${escapeHtml(t.title)}</b><br>다은이의 생각: <b>${escapeHtml(c.label)}</b><br>다은이의 이유: <b>${escapeHtml(reason)}</b></div>
+  v.innerHTML = `<div class="court-verdict-title">👏 다은이의 생각을 잘 들었어요!</div>
+    <div>${t.emoji} <b>${escapeHtml(t.title)}</b><br>다은이의 생각: <b>${escapeHtml(ox)} — ${escapeHtml(c.label)}</b><br>다은이의 이유: <b>${escapeHtml(reason)}</b></div>
     <div style="margin-top:10px;">${c.extend}</div>
-    <div style="margin-top:10px;font-weight:700;color:#4C1D95;">${gotStar ? "생각을 멋지게 말했어요! ⭐ 별 +1개" : "오늘 이미 이 주제로 생각을 말했어요. 다른 주제에도 도전해 봐요!"}</div>`;
+    <div style="margin-top:10px;font-weight:700;color:#4C1D95;">${gotStar ? "생각을 멋지게 말했어요! ⭐ 별 +1개" : "오늘 이미 이 주제로 생각을 말했어요. 다른 주제에도 도전해 봐요!"}</div>
+    <div style="margin-top:8px;font-size:13px;color:var(--muted);">🗣️ 방금 말한 생각을 엄마·아빠에게 한 번 더 들려줄까요?</div>`;
   v.classList.add("show");
   playChime(true);
   saveLearningState();
+  return true;
 }
 
 function renderCourtLog() {
@@ -7207,7 +7902,7 @@ document.querySelectorAll("[data-ctmode]").forEach(btn => {
     document.querySelectorAll("[data-ctmode]").forEach(x => x.classList.toggle("active", x === btn));
     document.getElementById("courtMain").style.display = courtMode === "court" ? "block" : "none";
     document.getElementById("courtTrick").style.display = courtMode === "trick" ? "block" : "none";
-    document.getElementById("courtBadge").textContent = courtMode === "court" ? "생각법정" : "삐꾸 판사";
+    document.getElementById("courtBadge").textContent = courtMode === "court" ? "오늘의 생각" : "삐꾸 판사";
     if (courtMode === "court" && !courtStarted) nextCourtTopic();
     if (courtMode === "trick") renderTrick();
   });
@@ -7615,7 +8310,7 @@ document.getElementById("dictSelfNoBtn").addEventListener("click", () => {
   addWrongNote({ type: "dictation", emoji: "✏️", prompt: dictNotePrompt(), answer: item.text, audio: item.audio, hint: hint });
   playChime(false);
   speakKorean("괜찮아요. 천천히 다시 들어 보세요.");
-  fb.textContent = "괜찮아요! 오답노트에 저장했어요. 연습장을 지우고 한 번 더 써 보세요. ✏️";
+  fb.textContent = "괜찮아요! 다시 만나기에 저장했어요. (오답노트 → 다시 만나기) 연습장을 지우고 한 번 더 써 보세요. ✏️";
   fb.className = "feedback err";
   document.getElementById("dictSelfGradeRow").classList.remove("show");
 });
@@ -7671,7 +8366,7 @@ const parentModalHtml = `
 <div class="modal-backdrop" id="parentModal">
   <div class="modal-box">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-      <h3 style="margin:0;font-family:'Jua','Pretendard',sans-serif;font-size:20px;">🔑 부모님 별 선물</h3>
+      <h3 style="margin:0;font-family:'Jua','Pretendard',sans-serif;font-size:20px;">🔑 부모님 메뉴</h3>
       <button class="btn" id="closeParentModal" style="min-height:34px;padding:0 10px;background:#F3EDE2;">닫기</button>
     </div>
     <div id="parentLockStep">
@@ -7684,18 +8379,46 @@ const parentModalHtml = `
       <div id="parentLockErr" style="color:#DC2626;font-size:12.5px;margin-top:6px;"></div>
     </div>
     <div id="parentGiftStep" style="display:none;">
-      <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">다은이에게 줄 별 개수를 눌러 주세요! (현재 ⭐ <b id="parentCurStars">0</b>)</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <button class="btn btn-primary" onclick="giftStars(5)">⭐ +5개</button>
-        <button class="btn btn-primary" onclick="giftStars(10)">⭐ +10개</button>
-        <button class="btn btn-primary" onclick="giftStars(30)">⭐ +30개</button>
-        <button class="btn" style="background:#FEE2E2;color:#991B1B;" onclick="giftStars(-5)">-5개</button>
+      <div class="pm-tabs" id="parentMenuTabs">
+        <button class="pill-btn active" type="button" data-pmtab="gift">⭐ 별 선물</button>
+        <button class="pill-btn" type="button" data-pmtab="settings">⚙️ 영역·난이도</button>
+        <button class="pill-btn" type="button" data-pmtab="summary">📊 오늘·주간 요약</button>
+        <button class="pill-btn" type="button" data-pmtab="backup">💾 백업·복원</button>
       </div>
-      <div style="display:flex;gap:8px;">
-        <input type="number" class="dict-input" id="customStarInput" placeholder="직접 입력 (예: 20)" style="font-size:15px;padding:8px 12px;">
-        <button class="btn" style="background:#EEF5FF;color:#1D4ED8;white-space:nowrap;" onclick="giftCustomStars()">적용</button>
+      <div class="pm-panel" id="pmGift">
+        <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">다은이에게 줄 별 개수를 눌러 주세요! (현재 ⭐ <b id="parentCurStars">0</b>)</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn btn-primary" onclick="giftStars(5)">⭐ +5개</button>
+          <button class="btn btn-primary" onclick="giftStars(10)">⭐ +10개</button>
+          <button class="btn btn-primary" onclick="giftStars(30)">⭐ +30개</button>
+          <button class="btn" style="background:#FEE2E2;color:#991B1B;" onclick="giftStars(-5)">-5개</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input type="number" class="dict-input" id="customStarInput" placeholder="직접 입력 (예: 20)" style="font-size:15px;padding:8px 12px;">
+          <button class="btn" style="background:#EEF5FF;color:#1D4ED8;white-space:nowrap;" onclick="giftCustomStars()">적용</button>
+        </div>
+        <div id="parentGiftMsg" style="color:#15803D;font-size:13px;font-weight:700;margin-top:8px;"></div>
       </div>
-      <div id="parentGiftMsg" style="color:#15803D;font-size:13px;font-weight:700;margin-top:8px;"></div>
+      <div class="pm-panel" id="pmSettings" style="display:none;">
+        <p class="pm-help">홈에 보여 줄 영역과 도전 단계를 골라요. 끄면 아이 홈에서 잠시 숨겨져요.</p>
+        <div class="pm-toggle-row">
+          <label for="pmChallengeToggle"><b>🔥 도전 단계 보여 주기</b><small>숫자·시계의 초2 도전 메뉴</small></label>
+          <button class="pill-btn active" type="button" id="pmChallengeToggle">켜짐</button>
+        </div>
+        <div class="pm-toggles" id="pmTabToggles"></div>
+      </div>
+      <div class="pm-panel" id="pmSummary" style="display:none;">
+        <div id="parentSummaryBox" class="pm-summary"></div>
+      </div>
+      <div class="pm-panel" id="pmBackup" style="display:none;">
+        <p class="pm-help">별·꽃밭·다시 만나기·오늘의 생각 같은 기록을 이 기기에 파일 하나로 안전하게 보관해요.<br><b>내 이름 쓰기에서 적은 이름은 백업 파일에 넣지 않아요.</b></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" type="button" id="parentBackupBtn">💾 백업 파일 저장 (JSON)</button>
+          <label class="btn" style="background:#EEF5FF;color:#1D4ED8;cursor:pointer;margin:0;">📂 백업 불러오기<input type="file" id="parentRestoreFile" accept=".json,application/json" style="display:none;"></label>
+        </div>
+        <div id="parentRestorePreview" class="pm-preview" style="display:none;"></div>
+        <div id="parentRestoreMsg" class="pm-msg"></div>
+      </div>
     </div>
   </div>
 </div>`;
@@ -7704,9 +8427,16 @@ document.getElementById("parentStarBtn").addEventListener("click", () => {
   document.getElementById("parentLockA").value = "";
   document.getElementById("parentLockErr").textContent = "";
   document.getElementById("parentGiftMsg").textContent = "";
+  document.getElementById("parentRestoreMsg").textContent = "";
   document.getElementById("parentLockStep").style.display = "block";
   document.getElementById("parentGiftStep").style.display = "none";
   document.getElementById("parentModal").classList.add("open");
+  pendingRestoreBackup = null;
+  const pv = document.getElementById("parentRestorePreview");
+  if (pv) pv.style.display = "none";
+  if (typeof showParentPanel === "function") showParentPanel("gift");
+  if (typeof renderParentSettings === "function") renderParentSettings();
+  if (typeof renderParentSummary === "function") renderParentSummary();
 });
 document.getElementById("closeParentModal").addEventListener("click", () => {
   document.getElementById("parentModal").classList.remove("open");
@@ -7716,6 +8446,8 @@ document.getElementById("parentUnlockBtn").addEventListener("click", () => {
     document.getElementById("parentLockStep").style.display = "none";
     document.getElementById("parentGiftStep").style.display = "block";
     document.getElementById("parentCurStars").textContent = stars;
+    if (typeof renderParentSettings === "function") renderParentSettings();
+    if (typeof renderParentSummary === "function") renderParentSummary();
   } else {
     document.getElementById("parentLockErr").textContent = "비밀번호가 맞지 않아요!";
   }
@@ -7778,6 +8510,488 @@ if (fsDb) {
   dbLoadGate = loadPromise;
   if (lsGetSafe(DB_LS_DIRTY) === "1" && dbRev > dbSavedRev) flushDbSave();
 }
+
+
+// ======================== 바른 획순 따라쓰기 (자체 좌표 + 십자 보조선 + 점선 가이드) ========================
+// 외부 폰트·이미지 없이 자체 좌표(0~100)로 그린 기초 자모·글자 획순.
+const TRACE_ITEMS = [
+  { id: "giyeok", label: "ㄱ (기역)", say: "기역", strokes: [[[16, 24], [82, 24], [82, 82]]], tips: "① 왼쪽 위에서 오른쪽으로 → ② 아래로 ↓" },
+  { id: "nieun", label: "ㄴ (니은)", say: "니은", strokes: [[[20, 20], [20, 80], [84, 80]]], tips: "① 위에서 아래로 ↓ ② 오른쪽으로 →" },
+  { id: "digeut", label: "ㄷ (디귿)", say: "디귿", strokes: [[[18, 24], [82, 24], [82, 82], [18, 82]]], tips: "① 오른쪽으로 → ② 아래로 ↓ ③ 왼쪽으로 ←" },
+  { id: "rieul", label: "ㄹ (리을)", say: "리을", strokes: [[[16, 20], [82, 20], [82, 50], [16, 50], [16, 80], [82, 80]]], tips: "한 줄로 → ↓ ← ↓ → 차례로 그어요" },
+  { id: "mieum", label: "ㅁ (미음)", say: "미음", strokes: [[[20, 20], [80, 20], [80, 80], [20, 80], [20, 20]]], tips: "① → ② ↓ ③ ← ④ ↑ 시작점으로" },
+  { id: "bieup", label: "ㅂ (비읍)", say: "비읍", strokes: [[[20, 20], [20, 80]], [[80, 20], [80, 80]], [[20, 50], [80, 50]], [[20, 80], [80, 80]]], tips: "① 왼쪽 세로 ↓ ② 오른쪽 세로 ↓ ③ 가운데 가로 → ④ 아래 가로 →" },
+  { id: "siot", label: "ㅅ (시옷)", say: "시옷", strokes: [[[50, 20], [20, 80]], [[50, 38], [80, 80]]], tips: "① 왼쪽 아래로 ↓ ② 오른쪽 아래로 ↓" },
+  { id: "ieung", label: "ㅇ (이응)", say: "이응", strokes: [[[50, 20], [70, 26], [80, 50], [70, 74], [50, 80], [30, 74], [20, 50], [30, 26], [50, 20]]], tips: "동그랗게 한 바퀴 시계 반대 방향으로 돌아요" },
+  { id: "a", label: "ㅏ", say: "아", strokes: [[[36, 14], [36, 86]], [[36, 50], [68, 50]]], tips: "① 세로 ↓ ② 오른쪽으로 →" },
+  { id: "eo", label: "ㅓ", say: "어", strokes: [[[30, 50], [62, 50]], [[62, 14], [62, 86]]], tips: "① 왼쪽으로 ← ② 세로 ↓" },
+  { id: "o", label: "ㅗ", say: "오", strokes: [[[50, 18], [50, 50]], [[14, 50], [86, 50]]], tips: "① 짧게 아래로 ↓ ② 가로로 →" },
+  { id: "u", label: "ㅜ", say: "우", strokes: [[[14, 50], [86, 50]], [[50, 50], [50, 82]]], tips: "① 가로로 → ② 짧게 아래로 ↓" },
+  { id: "eu", label: "ㅡ", say: "으", strokes: [[[14, 50], [86, 50]]], tips: "왼쪽에서 오른쪽으로 →" },
+  { id: "i", label: "ㅣ", say: "이", strokes: [[[50, 14], [50, 86]]], tips: "위에서 아래로 ↓" },
+  { id: "ga", label: "가", say: "가", strokes: [[[14, 22], [46, 22], [46, 46]], [[58, 16], [58, 86]], [[58, 54], [86, 54]]], tips: "① ㄱ → ↓ ② ㅣ 세로 ↓ ③ ㅏ 가로 →" },
+  { id: "na", label: "나", say: "나", strokes: [[[16, 20], [16, 46], [42, 46]], [[56, 16], [56, 86]], [[56, 54], [86, 54]]], tips: "① ㄴ ↓ → ② ㅣ 세로 ↓ ③ ㅏ 가로 →" }
+];
+let traceIdx = 0, traceShowGuide = true, traceNameMode = false, traceName = "", traceDrawing = false, traceHasInk = false;
+let traceRewarded = {};
+
+// 기기에만 저장된 이름을 읽는다 (localStorage: daeun_child_name)
+function loadChildName() {
+  try { childName = localStorage.getItem(CHILD_NAME_LS) || ""; } catch (e) { childName = ""; }
+  return childName;
+}
+
+const traceCanvas = document.getElementById("traceCanvas");
+const tCtx = traceCanvas.getContext("2d");
+
+function traceGuideSize() {
+  const rect = traceCanvas.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width) || 320);
+  const h = Math.max(260, Math.round(w * 0.86));
+  return { w, h };
+}
+
+function drawTraceGrid(w, h) {
+  tCtx.save();
+  tCtx.setLineDash([]);
+  tCtx.lineWidth = 2;
+  tCtx.strokeStyle = "#CFE0FA";
+  tCtx.strokeRect(8, 8, w - 16, h - 16);
+  // 십자 보조선 (가운데 가로·세로 점선)
+  tCtx.setLineDash([9, 9]);
+  tCtx.strokeStyle = "#E7A6A0";
+  tCtx.lineWidth = 2;
+  tCtx.beginPath(); tCtx.moveTo(8, h / 2); tCtx.lineTo(w - 8, h / 2); tCtx.stroke();
+  tCtx.beginPath(); tCtx.moveTo(w / 2, 8); tCtx.lineTo(w / 2, h - 8); tCtx.stroke();
+  tCtx.restore();
+}
+
+function drawTraceStroke(points, w, h, opts) {
+  if (!points || !points.length) return;
+  const sx = (w - 24) / 100, sy = (h - 24) / 100;
+  const X = x => 12 + x * sx, Y = y => 12 + y * sy;
+  tCtx.save();
+  if (opts && opts.dashed) {
+    tCtx.setLineDash([10, 9]);
+    tCtx.lineWidth = 5;
+    tCtx.strokeStyle = opts.color || "#F2B8AE";
+  } else {
+    tCtx.setLineDash([]);
+    tCtx.lineWidth = 6;
+    tCtx.strokeStyle = (opts && opts.color) ? opts.color : "#E7C6BF";
+  }
+  tCtx.lineCap = "round"; tCtx.lineJoin = "round";
+  tCtx.beginPath();
+  tCtx.moveTo(X(points[0][0]), Y(points[0][1]));
+  for (let i = 1; i < points.length; i++) tCtx.lineTo(X(points[i][0]), Y(points[i][1]));
+  tCtx.stroke();
+  tCtx.restore();
+}
+
+function drawTraceGuide() {
+  const w = traceCanvas.width, h = traceCanvas.height;
+  if (!w || !h) return;
+  tCtx.save();
+  drawTraceGrid(w, h);
+  if (traceShowGuide) {
+    if (traceNameMode && traceName) {
+      // 자기 이름: 글자 모양을 점선으로 보여 준다 (기기 안에서만).
+      const chars = traceName.split("");
+      const size = Math.min(h * 0.55, (w - 40) / Math.max(1, chars.length) * 0.92);
+      tCtx.save();
+      tCtx.setLineDash([10, 9]);
+      tCtx.lineWidth = 3.5;
+      tCtx.strokeStyle = "#C4B5FD";
+      tCtx.font = `800 ${Math.round(size)}px Jua, Pretendard, sans-serif`;
+      tCtx.textAlign = "center";
+      tCtx.textBaseline = "middle";
+      const step = (w - 30) / chars.length;
+      chars.forEach((ch, i) => {
+        tCtx.strokeText(ch, 15 + step * (i + 0.5), h / 2 + 2);
+      });
+      tCtx.restore();
+    } else {
+      const item = TRACE_ITEMS[traceIdx];
+      if (!item) { tCtx.restore(); return; }
+      // 점선 가이드: 전체 획을 연한 점선으로 보여 주고 시작점에 작은 번호를 표시
+      item.strokes.forEach((s, i) => drawTraceStroke(s, w, h, { dashed: true, color: i === 0 ? "#F1AFA5" : "#C9DDF8" }));
+      const sx = (w - 24) / 100, sy = (h - 24) / 100;
+      item.strokes.forEach((s, i) => {
+        const px = 12 + s[0][0] * sx, py = 12 + s[0][1] * sy;
+        tCtx.save();
+        tCtx.setLineDash([]);
+        tCtx.fillStyle = "#EE6C4D";
+        tCtx.beginPath(); tCtx.arc(px, py, 11, 0, Math.PI * 2); tCtx.fill();
+        tCtx.fillStyle = "#FFFFFF";
+        tCtx.font = "800 13px Pretendard, sans-serif";
+        tCtx.textAlign = "center"; tCtx.textBaseline = "middle";
+        tCtx.fillText(String(i + 1), px, py + 1);
+        tCtx.restore();
+      });
+    }
+  }
+  tCtx.restore();
+}
+
+function resizeTraceCanvas() {
+  const { w, h } = traceGuideSize();
+  if (traceCanvas.width !== w || traceCanvas.height !== h) {
+    traceCanvas.width = w;
+    traceCanvas.height = h;
+    traceHasInk = false;
+  }
+  drawTraceGuide();
+}
+
+function clearTraceInk() {
+  tCtx.clearRect(0, 0, traceCanvas.width, traceCanvas.height);
+  traceHasInk = false;
+}
+
+function tracePenStyle() {
+  tCtx.lineCap = "round"; tCtx.lineJoin = "round";
+  tCtx.globalCompositeOperation = "source-over";
+  tCtx.lineWidth = 7;
+  tCtx.strokeStyle = "#2D3E66";
+}
+function getTracePos(e) {
+  const rect = traceCanvas.getBoundingClientRect();
+  const pt = e.touches ? e.touches[0] : e;
+  return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+}
+traceCanvas.addEventListener("mousedown", (e) => { traceDrawing = true; tracePenStyle(); traceHasInk = true; const p = getTracePos(e); tCtx.beginPath(); tCtx.moveTo(p.x, p.y); });
+traceCanvas.addEventListener("mousemove", (e) => { if (!traceDrawing) return; const p = getTracePos(e); tCtx.lineTo(p.x, p.y); tCtx.stroke(); });
+window.addEventListener("mouseup", () => { traceDrawing = false; });
+traceCanvas.addEventListener("touchstart", (e) => { e.preventDefault(); traceDrawing = true; tracePenStyle(); traceHasInk = true; const p = getTracePos(e); tCtx.beginPath(); tCtx.moveTo(p.x, p.y); }, { passive: false });
+traceCanvas.addEventListener("touchmove", (e) => { e.preventDefault(); if (!traceDrawing) return; const p = getTracePos(e); tCtx.lineTo(p.x, p.y); tCtx.stroke(); }, { passive: false });
+traceCanvas.addEventListener("touchend", (e) => { e.preventDefault(); traceDrawing = false; }, { passive: false });
+traceCanvas.addEventListener("touchcancel", () => { traceDrawing = false; });
+
+function renderTraceCharList() {
+  const list = document.getElementById("traceCharList");
+  if (!list) return;
+  list.innerHTML = TRACE_ITEMS.map((it, i) => `<button class="trace-char-btn ${i === traceIdx && !traceNameMode ? "active" : ""}" type="button" data-traceidx="${i}">${escapeHtml(it.label.split(" ")[0])}</button>`).join("");
+  list.querySelectorAll(".trace-char-btn").forEach(b => b.addEventListener("click", () => selectTraceItem(Number(b.dataset.traceidx))));
+}
+
+function traceSelectNameMode(name) {
+  traceName = name;
+  traceNameMode = !!name;
+  if (name) {
+    document.getElementById("traceTarget").textContent = `${name} (내 이름)`;
+    document.getElementById("traceOrder").textContent = "점선 글씨를 따라 또박또박 써 보세요. 획순을 생각하며 천천히!";
+    clearTraceInk();
+    drawTraceGuide();
+  }
+  renderTraceCharList();
+}
+
+function selectTraceItem(i) {
+  if (!(i >= 0 && i < TRACE_ITEMS.length)) return;
+  traceIdx = i;
+  traceNameMode = false;
+  const it = TRACE_ITEMS[i];
+  document.getElementById("traceTarget").textContent = it.label;
+  document.getElementById("traceOrder").textContent = "획순: " + it.tips;
+  renderTraceCharList();
+  clearTraceInk();
+  drawTraceGuide();
+  const fb = document.getElementById("traceFeedback");
+  if (fb) { fb.textContent = ""; fb.className = "feedback"; }
+}
+
+// 자기 이름은 기기 localStorage(daeun_child_name)에만 저장한다.
+// buildDbPayload / buildBackupObject / 서버 요청 어디에도 넣지 않는다.
+function setTraceName(raw) {
+  const name = String(raw || "").trim().replace(/\s+/g, "").slice(0, 8);
+  childName = name;
+  traceName = name;
+  try {
+    if (name) localStorage.setItem(CHILD_NAME_LS, name);
+    else localStorage.removeItem(CHILD_NAME_LS);
+  } catch (e) {}
+  traceSelectNameMode(name);
+  const fb = document.getElementById("traceFeedback");
+  if (fb) {
+    if (name) { fb.textContent = `✏️ ${name} 글씨를 점선으로 보여 줄게요. 손가락으로 따라 써 보세요! (이 이름은 이 기기에만 저장돼요.)`; fb.className = "feedback ok"; }
+    else { fb.textContent = "이름을 적어 주세요!"; fb.className = "feedback warn"; }
+  }
+  return childName;
+}
+
+function traceDone() {
+  const fb = document.getElementById("traceFeedback");
+  if (!traceHasInk) {
+    if (fb) { fb.textContent = "아직 쓴 글씨가 없어요. 먼저 점선 위에 손가락으로 따라 써 볼까요?"; fb.className = "feedback warn"; }
+    return false;
+  }
+  const key = todayKey() + "::" + (traceNameMode ? "name" : TRACE_ITEMS[traceIdx].id);
+  let got = false;
+  if (!traceRewarded[key]) { traceRewarded[key] = true; addStar(1); got = true; }
+  playChime(true);
+  if (fb) {
+    fb.textContent = got ? "🌟 와! 바른 획순으로 멋지게 썼어요! ⭐ +1" : "🌟 또박또박 정말 잘 썼어요! 다른 글자에도 도전해 볼까요?";
+    fb.className = "feedback ok";
+  }
+  return true;
+}
+
+document.getElementById("traceOpenBtn").addEventListener("click", () => {
+  const box = document.getElementById("traceBox");
+  if (box) box.style.display = "";
+  const inp = document.getElementById("traceNameInput");
+  if (inp && !inp.value && childName) inp.value = childName;
+  setTimeout(() => { resizeTraceCanvas(); drawTraceGuide(); }, 30);
+  selectTraceItem(traceIdx);
+});
+document.getElementById("traceCloseBtn").addEventListener("click", () => { const box = document.getElementById("traceBox"); if (box) box.style.display = "none"; });
+document.getElementById("traceHintBtn").addEventListener("click", () => {
+  traceShowGuide = !traceShowGuide;
+  document.getElementById("traceHintBtn").textContent = traceShowGuide ? "점선 가이드 보기" : "점선 가이드 숨기기";
+  drawTraceGuide();
+});
+document.getElementById("traceClearBtn").addEventListener("click", () => { clearTraceInk(); drawTraceGuide(); });
+document.getElementById("traceNextBtn").addEventListener("click", () => selectTraceItem((traceIdx + 1) % TRACE_ITEMS.length));
+document.getElementById("traceNameBtn").addEventListener("click", () => setTraceName(document.getElementById("traceNameInput").value));
+document.getElementById("traceDoneBtn").addEventListener("click", traceDone);
+document.getElementById("traceSpeakBtn").addEventListener("click", () => {
+  if (traceNameMode && traceName) speakKorean(traceName);
+  else if (TRACE_ITEMS[traceIdx]) speakKorean(TRACE_ITEMS[traceIdx].say + " " + TRACE_ITEMS[traceIdx].tips);
+});
+
+// ======================== 부모 메뉴 확장: 영역·난이도 설정 · 요약 · 백업/복원 ========================
+function loadParentPrefs() {
+  try {
+    const raw = localStorage.getItem(PREFS_LS);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === "object") {
+        parentPrefs = {
+          hiddenTabs: Array.isArray(p.hiddenTabs) ? p.hiddenTabs.filter(t => typeof t === "string") : [],
+          challengeOn: p.challengeOn !== false
+        };
+      }
+    }
+  } catch (e) { parentPrefs = { hiddenTabs: [], challengeOn: true }; }
+  return parentPrefs;
+}
+function saveParentPrefs() { try { localStorage.setItem(PREFS_LS, JSON.stringify(parentPrefs)); } catch (e) {} }
+function isTabHidden(tab) { return parentPrefs.hiddenTabs.indexOf(tab) >= 0; }
+function setTabHidden(tab, hidden) {
+  if (!tab) return;
+  if (hidden) { if (!isTabHidden(tab)) parentPrefs.hiddenTabs.push(tab); }
+  else parentPrefs.hiddenTabs = parentPrefs.hiddenTabs.filter(t => t !== tab);
+  saveParentPrefs();
+  applyParentPrefs();
+  renderParentSettings();
+}
+function toggleTabHidden(tab) { setTabHidden(tab, !isTabHidden(tab)); return parentPrefs.hiddenTabs.indexOf(tab) < 0; }
+function setChallengeVisible(on) {
+  parentPrefs.challengeOn = !!on;
+  saveParentPrefs();
+  applyParentPrefs();
+  renderParentSettings();
+  return parentPrefs.challengeOn;
+}
+function applyParentPrefs() {
+  document.querySelectorAll(".home-tab-btn, .nav-btn").forEach(b => {
+    if (!b.dataset) return;
+    const hidden = b.dataset.tab && isTabHidden(b.dataset.tab);
+    b.style.display = hidden ? "none" : "";
+    if (hidden) b.setAttribute("aria-hidden", "true"); else b.removeAttribute("aria-hidden");
+  });
+  document.querySelectorAll(".home-group-card").forEach(card => {
+    const btns = card.querySelectorAll ? Array.from(card.querySelectorAll(".home-tab-btn")) : [];
+    const anyVisible = btns.some(b => b.dataset && !isTabHidden(b.dataset.tab));
+    card.style.display = btns.length && !anyVisible ? "none" : "";
+  });
+  document.querySelectorAll('[data-mlevel="challenge"], [data-clevel="challenge"]').forEach(b => {
+    b.style.display = parentPrefs.challengeOn ? "" : "none";
+  });
+  if (!parentPrefs.challengeOn) {
+    if (typeof mLevel !== "undefined" && mLevel === "challenge" && typeof mSetLevel === "function") mSetLevel("basic");
+    if (typeof cLevel !== "undefined" && cLevel === "challenge" && typeof cSetLevel === "function") cSetLevel("basic");
+  }
+  if (typeof activeTab === "string" && activeTab !== "home" && isTabHidden(activeTab) && typeof goHome === "function") goHome();
+}
+function renderParentSettings() {
+  const box = document.getElementById("pmTabToggles");
+  if (box) {
+    box.innerHTML = Object.keys(TAB_LABELS).map(t => {
+      const on = !isTabHidden(t);
+      return `<button class="pill-btn ${on ? "active" : ""}" type="button" data-pmtabtoggle="${t}">${TAB_LABELS[t]} ${on ? "켜짐" : "꺼짐"}</button>`;
+    }).join("");
+    box.querySelectorAll("[data-pmtabtoggle]").forEach(b => b.addEventListener("click", () => toggleTabHidden(b.dataset.pmtabtoggle)));
+  }
+  const ch = document.getElementById("pmChallengeToggle");
+  if (ch) {
+    ch.textContent = parentPrefs.challengeOn ? "켜짐" : "꺼짐";
+    ch.classList.toggle("active", parentPrefs.challengeOn);
+  }
+}
+function showParentPanel(name) {
+  const map = { gift: "pmGift", settings: "pmSettings", summary: "pmSummary", backup: "pmBackup" };
+  Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if (el) el.style.display = k === name ? "block" : "none"; });
+  document.querySelectorAll("[data-pmtab]").forEach(b => b.classList.toggle("active", b.dataset.pmtab === name));
+  if (name === "summary") renderParentSummary();
+  if (name === "settings") renderParentSettings();
+}
+
+// ---------- 데이터 백업(JSON) & 복원 ----------
+const BACKUP_APP_ID = "daeun-playground";
+const BACKUP_SCHEMA_VERSION = 1;
+let pendingRestoreBackup = null;
+
+function buildBackupObject() {
+  ensureDailyMission();
+  return {
+    app: BACKUP_APP_ID,
+    schemaVersion: BACKUP_SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    note: "아이 이름(내 이름 쓰기)은 기기 전용이라 백업에 넣지 않아요.",
+    data: JSON.parse(JSON.stringify({
+      stars,
+      ownedIds, ownedBgs, currentBg, roomBgs: normalizedRoomBgs(), placedItems, roamOn,
+      dailyMission, wrongNotes, thoughtLog, dictDone, dictStarred, garden, petCare,
+      studyHistory,
+      parentPrefs: { hiddenTabs: parentPrefs.hiddenTabs.slice(), challengeOn: parentPrefs.challengeOn }
+    }))
+  };
+}
+function buildBackupJson() { return JSON.stringify(buildBackupObject(), null, 2); }
+function validateBackupObject(obj) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { ok: false, error: "백업 파일을 읽을 수 없어요." };
+  if (obj.app !== BACKUP_APP_ID) return { ok: false, error: "다은이 놀이터 백업 파일이 아니에요." };
+  if (!obj.data || typeof obj.data !== "object" || Array.isArray(obj.data)) return { ok: false, error: "백업 내용이 비어 있어요." };
+  if (typeof obj.schemaVersion !== "number" || obj.schemaVersion < 1 || obj.schemaVersion > BACKUP_SCHEMA_VERSION) return { ok: false, error: "이 버전에서는 열 수 없는 백업이에요." };
+  return { ok: true };
+}
+function summarizeBackup(obj) {
+  const d = (obj && obj.data) || {};
+  return {
+    exportedAt: (obj && obj.exportedAt) || "",
+    schemaVersion: obj && obj.schemaVersion,
+    stars: typeof d.stars === "number" ? d.stars : 0,
+    flowers: d.garden && typeof d.garden.flowers === "number" ? d.garden.flowers : 0,
+    gardenCount: d.garden && typeof d.garden.count === "number" ? d.garden.count : 0,
+    wrongCount: Array.isArray(d.wrongNotes) ? d.wrongNotes.length : 0,
+    thoughtCount: Array.isArray(d.thoughtLog) ? d.thoughtLog.length : 0,
+    ownedCount: Array.isArray(d.ownedIds) ? d.ownedIds.length : 0,
+    hasName: Object.prototype.hasOwnProperty.call(d, "childName")
+  };
+}
+function parseBackupJson(text) {
+  let obj = null;
+  try { obj = JSON.parse(String(text || "")); } catch (e) { return { ok: false, error: "JSON 파일을 읽지 못했어요." }; }
+  const v = validateBackupObject(obj);
+  if (!v.ok) return v;
+  return { ok: true, backup: obj, summary: summarizeBackup(obj) };
+}
+function previewRestoreFromText(text) {
+  const r = parseBackupJson(text);
+  const box = document.getElementById("parentRestorePreview");
+  const msg = document.getElementById("parentRestoreMsg");
+  pendingRestoreBackup = null;
+  if (!r.ok) {
+    if (box) { box.style.display = "block"; box.innerHTML = `<div style="color:#DC2626;font-weight:700;">⚠️ ${escapeHtml(r.error)}</div>`; }
+    if (msg) msg.textContent = "";
+    return r;
+  }
+  pendingRestoreBackup = r.backup;
+  const s = r.summary;
+  const when = s.exportedAt ? String(s.exportedAt).replace("T", " ").slice(0, 16) : "알 수 없음";
+  if (box) {
+    box.style.display = "block";
+    box.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">📂 불러온 백업 미리보기 (${escapeHtml(when)})</div>
+      <div>⭐ 별 ${s.stars}개 · 🌷 꽃 ${s.flowers}송이(누적 ${s.gardenCount}문제)</div>
+      <div>🔁 다시 만나기 ${s.wrongCount}문제 · 💭 오늘의 생각 ${s.thoughtCount}개 · 🛍️ 내 물건 ${s.ownedCount}개</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">${s.hasName ? "⚠️ 이름 항목은 복원하지 않아요." : "아이 이름은 들어 있지 않아요."}</div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" type="button" id="parentRestoreApplyBtn">✅ 이 백업으로 복원하기</button>
+        <button class="btn" type="button" id="parentRestoreCancelBtn" style="background:#F3EDE2;">취소</button>
+      </div>`;
+    const ap = document.getElementById("parentRestoreApplyBtn");
+    if (ap) ap.addEventListener("click", applyPendingRestore);
+    const cn = document.getElementById("parentRestoreCancelBtn");
+    if (cn) cn.addEventListener("click", () => { pendingRestoreBackup = null; if (box) box.style.display = "none"; if (msg) msg.textContent = ""; });
+  }
+  if (msg) msg.textContent = "아래 내용을 확인한 뒤 [이 백업으로 복원하기]를 눌러 주세요.";
+  return r;
+}
+function applyBackupData(data) {
+  if (!data || typeof data !== "object") return false;
+  // 복원 전 현재 상태를 기기 안에 임시 스냅샷으로 남긴다.
+  try { localStorage.setItem("daeun_pre_restore_backup", JSON.stringify(buildBackupObject())); } catch (e) {}
+  if (typeof data.stars === "number" && isFinite(data.stars)) stars = Math.max(0, Math.floor(data.stars));
+  if (Array.isArray(data.ownedIds)) ownedIds = data.ownedIds.slice();
+  if (Array.isArray(data.ownedBgs)) ownedBgs = data.ownedBgs.slice();
+  if (typeof data.currentBg === "string" && data.currentBg) currentBg = data.currentBg;
+  if (data.roomBgs && typeof data.roomBgs === "object" && !Array.isArray(data.roomBgs)) roomBgs = data.roomBgs;
+  if (Array.isArray(data.placedItems)) placedItems = data.placedItems;
+  if (typeof data.roamOn === "boolean") roamOn = data.roamOn;
+  if (data.petCare && typeof data.petCare === "object" && !Array.isArray(data.petCare)) petCare = data.petCare;
+  if (data.dailyMission && typeof data.dailyMission === "object") dailyMission = normalizeDailyMission(data.dailyMission);
+  if (Array.isArray(data.wrongNotes)) wrongNotes = data.wrongNotes.filter(n => n && n.id && n.answer !== undefined && n.answer !== null);
+  if (Array.isArray(data.thoughtLog)) thoughtLog = data.thoughtLog;
+  if (data.dictDone && typeof data.dictDone === "object") dictDone = data.dictDone;
+  if (data.dictStarred && typeof data.dictStarred === "object" && !Array.isArray(data.dictStarred)) dictStarred = data.dictStarred;
+  if (data.garden && typeof data.garden === "object" && !Array.isArray(data.garden)) garden = normalizeGarden(data.garden);
+  if (data.studyHistory && typeof data.studyHistory === "object" && !Array.isArray(data.studyHistory)) { studyHistory = data.studyHistory; saveHistory(); }
+  if (data.parentPrefs && typeof data.parentPrefs === "object" && !Array.isArray(data.parentPrefs)) {
+    parentPrefs = {
+      hiddenTabs: Array.isArray(data.parentPrefs.hiddenTabs) ? data.parentPrefs.hiddenTabs.filter(t => typeof t === "string") : [],
+      challengeOn: data.parentPrefs.challengeOn !== false
+    };
+    saveParentPrefs(); applyParentPrefs(); renderParentSettings();
+  }
+  // childName은 기기 전용이므로 백업에 들어 있어도 무시하고, 기기의 이름을 바꾸지 않는다.
+  try { localStorage.setItem("daeun_learn_v1", JSON.stringify({ dailyMission, wrongNotes, thoughtLog, dictDone, dictStarred, garden })); } catch (e) {}
+  markLocalDirty();
+  saveStars(false);
+  renderRoomTabs(); renderRoomBgs(); renderShop(); renderRoomStage();
+  refreshLearningUI();
+  renderParentSummary();
+  return true;
+}
+function applyPendingRestore() {
+  const msg = document.getElementById("parentRestoreMsg");
+  if (!pendingRestoreBackup) return false;
+  const ok = applyBackupData(pendingRestoreBackup.data);
+  pendingRestoreBackup = null;
+  const box = document.getElementById("parentRestorePreview");
+  if (box) box.style.display = "none";
+  if (msg) msg.textContent = ok ? "✅ 백업을 복원했어요! (복원 전 상태는 기기에 잠시 안전하게 남겨 두었어요)" : "⚠️ 복원하지 못했어요.";
+  return ok;
+}
+function downloadBackupFile() {
+  const json = buildBackupJson();
+  try {
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `daeun_backup_${todayKey()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} if (a.remove) a.remove(); }, 500);
+    const msg = document.getElementById("parentRestoreMsg");
+    if (msg) msg.textContent = "💾 백업 파일을 저장했어요!";
+    return true;
+  } catch (e) { return false; }
+}
+
+document.querySelectorAll("[data-pmtab]").forEach(b => b.addEventListener("click", () => showParentPanel(b.dataset.pmtab)));
+document.getElementById("pmChallengeToggle").addEventListener("click", () => setChallengeVisible(!parentPrefs.challengeOn));
+document.getElementById("parentBackupBtn").addEventListener("click", downloadBackupFile);
+document.getElementById("parentRestoreFile").addEventListener("change", (e) => {
+  try {
+    const f = e && e.target && e.target.files && e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => previewRestoreFromText(String(reader.result || ""));
+    reader.readAsText(f);
+  } catch (err) {}
+});
 
 // ======================== GAME MODE (3 STUDY MINI GAMES) ========================
 const STUDY_PAIRS = [
@@ -8056,6 +9270,11 @@ renderTrick();
 resetReviewGame();
 initHomeHub();
 renderGarden();
+loadLocalExtras();
+applyParentPrefs();
+initHanjaThemePills();
+renderTraceCharList();
+renderParentSettings();
 </script>
 </body>
 </html>
