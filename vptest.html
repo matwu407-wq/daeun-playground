@@ -122,6 +122,20 @@
       });
       petCare = temp;
       renderRoomStage();
+      // 이름표·말풍선은 pointer-events:none 이라 elementFromPoint에 안 잡히므로
+      // elementsFromPoint로 그 지점에 걸린 다른 placed-item들의 z순서를 비교해 '위에 그려지는' 아이템을 찾는다.
+      const zOf = (el) => { const n = parseInt(getComputedStyle(el).zIndex, 10); return isFinite(n) ? n : 0; };
+      const domIdx = (el) => Array.prototype.indexOf.call(el.parentNode.children, el);
+      const paintedAbove = (el, x, y) => {
+        const stack = document.elementsFromPoint(x, y);
+        for (const e of stack) {
+          const o = (e && e.closest) ? e.closest(".placed-item") : null;
+          if (!o || o === el) continue;
+          const zo = zOf(o), ze = zOf(el);
+          if (zo > ze || (zo === ze && domIdx(o) > domIdx(el))) return o;
+        }
+        return null;
+      };
       const tagRes = [];
       [...stage.querySelectorAll(".placed-item.is-char")].forEach(el => {
         const tag = el.querySelector(".pet-name-tag");
@@ -130,9 +144,8 @@
         const pts = [[r.left+3,r.top+3],[r.left+r.width/2,r.top+r.height/2],[r.right-3,r.top+3],[r.left+3,r.bottom-3],[r.right-3,r.bottom-3],[r.left+r.width/2,r.top+2],[r.left+r.width/2,r.bottom-2]];
         let bad = 0, by = "";
         for (const [x,y] of pts) {
-          const e = document.elementFromPoint(x, y);
-          const o = ownerItem(e);
-          if (o && o !== el) { bad++; by = o.dataset.idx + ":" + placedItems[Number(o.dataset.idx)].id; }
+          const o = paintedAbove(el, x, y);
+          if (o) { bad++; by = o.dataset.idx + ":" + placedItems[Number(o.dataset.idx)].id; }
         }
         tagRes.push({ idx: el.dataset.idx, id: placedItems[Number(el.dataset.idx)].id, bad, by, z: getComputedStyle(el).zIndex });
       });
@@ -146,9 +159,8 @@
         const pts = [[r.left+3,r.top+3],[r.left+r.width/2,r.top+r.height/2],[r.right-3,r.top+3],[r.left+3,r.bottom-3],[r.right-3,r.bottom-3]];
         let bad = 0, by = "";
         for (const [x,y] of pts) {
-          const e = document.elementFromPoint(x, y);
-          const o = ownerItem(e);
-          if (o && o !== el) { bad++; by = o.dataset.idx + ":" + placedItems[Number(o.dataset.idx)].id; }
+          const o = paintedAbove(el, x, y);
+          if (o) { bad++; by = o.dataset.idx + ":" + placedItems[Number(o.dataset.idx)].id; }
         }
         bubbleRes.push({ idx: el.dataset.idx, id: placedItems[Number(el.dataset.idx)].id, bad, by });
       });
