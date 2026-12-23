@@ -147,7 +147,7 @@ body.sleep-mode .star-count { color: #F5C451; }
   .split-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
   /* 방 꾸미기 화면은 방을 넓게 보여 주기 위해 한 줄 전체를 쓴다 */
   #panel-room .split-grid { grid-template-columns: 1fr; }
-  #panel-room .shop-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+  #panel-room .shop-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
 }
 
 .mode-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -626,43 +626,96 @@ body.sleep-mode .pill-btn.active { background: #7A84F5; border-color: #7A84F5; }
   gap: 8px; flex-wrap: wrap; margin-top: 12px;
 }
 .shop-tabs {
-  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;
+  display: flex; gap: 8px; flex-wrap: nowrap; margin-bottom: 12px;
+  max-width: 100%; padding: 2px 2px 8px; overflow-x: auto;
+  -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+  scroll-snap-type: x proximity;
 }
+.shop-tabs::-webkit-scrollbar { height: 5px; }
+.shop-tabs::-webkit-scrollbar-thumb { background: rgba(214, 150, 180, 0.55); border-radius: 999px; }
 .shop-tab {
-  border: 1.5px solid var(--border);
-  background: var(--surface-soft);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  color: var(--ink);
+  flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start;
+  border: 1.5px solid rgba(214, 168, 190, 0.65);
+  background: linear-gradient(180deg, #FFFDFB, #FBF0F6);
+  border-radius: 999px; padding: 8px 14px; min-height: 40px;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 13.5px; font-weight: 800; color: #6B4356;
+  cursor: pointer; box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 2px 6px rgba(180,120,150,0.12);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
 }
+.shop-tab:active { transform: scale(0.96); }
 .shop-tab.active {
-  background: #FF6FA5;
-  color: #FFF;
-  border-color: #E05A8E;
+  background: linear-gradient(180deg, #FF8FBB, #E86A9F);
+  color: #FFF; border-color: #D85A8C;
+  box-shadow: 0 3px 10px rgba(224,90,142,0.32), 0 0 0 2px rgba(255,255,255,0.55) inset;
 }
 .shop-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 10px;
 }
 .shop-card {
-  border-radius: 16px; border: 1.5px solid var(--border);
-  background: var(--surface-soft); padding: 10px 8px;
+  position: relative; overflow: hidden;
+  border-radius: 20px; border: 1.5px solid rgba(228, 190, 210, 0.85);
+  background:
+    radial-gradient(circle at 24% 12%, rgba(255,255,255,0.95), rgba(255,255,255,0) 46%),
+    linear-gradient(160deg, #FFFAF5 0%, #FFF2F8 52%, #F2ECFF 100%);
+  padding: 14px 8px 10px;
   text-align: center; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
+  box-shadow: 0 3px 10px rgba(178, 132, 166, 0.14), 0 0 0 2px rgba(255,255,255,0.65) inset;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
 }
-.shop-card.owned { background: #FFF0F6; border-color: rgba(224, 90, 142, 0.45); }
-.shop-card.picked { border-color: #E05A8E; box-shadow: 0 0 0 2px rgba(224,90,142,0.25); }
-.shop-thumb { width: 52px; height: 52px; display: grid; place-items: center; }
-.shop-thumb svg { width: 100%; height: 100%; }
-.shop-name { font-size: 12.5px; font-weight: 800; line-height: 1.2; }
-.shop-price { font-size: 12px; font-weight: 700; color: #C2410C; }
+.shop-card:active { transform: scale(0.97); }
+.shop-card.owned {
+  background:
+    radial-gradient(circle at 24% 12%, rgba(255,255,255,0.95), rgba(255,255,255,0) 46%),
+    linear-gradient(160deg, #FFF3FA 0%, #FFE9F4 60%, #F6E4FF 100%);
+  border-color: rgba(224, 90, 142, 0.45);
+}
+.shop-card.picked {
+  border-color: #E05A8E;
+  box-shadow: 0 0 0 3px rgba(224, 90, 142, 0.28), 0 8px 18px rgba(224, 90, 142, 0.22);
+  transform: translateY(-2px);
+}
+.shop-thumb {
+  position: relative; width: 76px; height: 76px;
+  display: grid; place-items: center;
+  filter: drop-shadow(0 4px 5px rgba(120, 70, 95, 0.22));
+}
+.shop-thumb svg { width: 100%; height: 100%; overflow: visible; }
+.shop-thumb::after {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 22%, rgba(255,255,255,0.62) 0 8%, rgba(255,255,255,0) 46%);
+  pointer-events: none;
+}
+.shop-name { font-size: 13px; font-weight: 800; line-height: 1.2; color: #4F3547; word-break: keep-all; }
+.shop-price { font-size: 12.5px; font-weight: 800; color: #C2410C; }
 .shop-card.owned .shop-price { color: #A6265B; }
-.shop-card.premium { background: linear-gradient(180deg, #FFFBEB, #FEF3C7); border-color: #F59E0B; }
-.shop-card.premium.owned { background: linear-gradient(180deg, #FFFBEB, #FDE68A); border-color: #D97706; }
+.shop-badge {
+  position: absolute; top: 7px; left: 7px; z-index: 2;
+  padding: 2px 7px; border-radius: 999px;
+  font-family: 'Jua', 'Pretendard', sans-serif; font-size: 10px; font-weight: 800; line-height: 1.35;
+  box-shadow: 0 2px 4px rgba(150, 90, 120, 0.22);
+  pointer-events: none;
+}
+.shop-badge.right { left: auto; right: 7px; }
+.shop-badge.new { background: linear-gradient(180deg, #FF9BC4, #E85D97); color: #FFFFFF; }
+.shop-badge.treasure { background: linear-gradient(180deg, #FFE995, #F5BB45); color: #7A4A10; }
+.shop-badge.winter { background: linear-gradient(180deg, #DCF4FF, #9AD8F6); color: #205A7A; }
+.shop-card.premium {
+  border-color: #F0C06A;
+  background:
+    radial-gradient(circle at 24% 12%, rgba(255,255,255,0.98), rgba(255,255,255,0) 46%),
+    linear-gradient(160deg, #FFFDF2 0%, #FFF3CF 55%, #FFE7B8 100%);
+  box-shadow: 0 4px 14px rgba(216, 155, 45, 0.22), 0 0 0 2px rgba(255,255,255,0.7) inset;
+}
+.shop-card.premium.owned {
+  background:
+    radial-gradient(circle at 24% 12%, rgba(255,255,255,0.95), rgba(255,255,255,0) 46%),
+    linear-gradient(160deg, #FFFBE8 0%, #FFEFB8 60%, #FFE2A0 100%);
+  border-color: #D97706;
+}
 .shop-card.premium .shop-price { color: #B45309; }
 
 /* Sleep ASMR */
@@ -1361,15 +1414,16 @@ input[type="range"] { accent-color: #8B95FF; width: 120px; }
       <div class="card">
         <h2 class="section-label">🛍️ 별 상점 · 내 친구들</h2>
         <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
-          공부해서 모은 ⭐로 고양이·요정 친구들과 가구를 사서 방을 예쁘게 꾸며 보세요!
+          공부해서 모은 ⭐로 공주님 소품·디저트·고양이·요정 친구들과 가구를 사서 방을 예쁘게 꾸며 보세요!
         </p>
         <div class="shop-tabs" id="shopTabs">
           <button class="shop-tab active" data-cat="all" type="button">✨ 전체</button>
           <button class="shop-tab" data-cat="cat" type="button">🐾 고양이·냥템</button>
           <button class="shop-tab" data-cat="friend" type="button">🧚 친구들</button>
-          <button class="shop-tab" data-cat="furn" type="button">🛋️ 가구·소품</button>
+          <button class="shop-tab" data-cat="sweet" type="button">🍰 디저트·공주</button>
           <button class="shop-tab" data-cat="xmas" type="button">🎄 겨울·크리스마스</button>
-          <button class="shop-tab" data-cat="premium" type="button">👑 보물·대형</button>
+          <button class="shop-tab" data-cat="furn" type="button">🛋️ 가구·소품</button>
+          <button class="shop-tab" data-cat="treasure" type="button">👑 보물·대형</button>
         </div>
         <div class="shop-grid" id="shopGrid"></div>
       </div>
@@ -4020,8 +4074,837 @@ const SHOP_ITEMS = [
   {
     id: "big_unicorn_carriage", name: "전설의 무지개 유니콘 마차", price: 100, size: 180, isChar: false, glow: true, groups: ["premium"],
     svg: `<svg viewBox="0 0 160 120"><ellipse cx="80" cy="110" rx="68" ry="7" fill="rgba(70,40,110,0.22)"/><path d="M40 78 Q44 30 92 30 Q132 34 134 78 Z" fill="#FBCFE8" stroke="#F472B6" stroke-width="3"/><path d="M50 76 Q56 42 92 42" stroke="#FDE68A" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M92 42 Q120 46 124 76" stroke="#93C5FD" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="40" y="76" width="94" height="12" rx="6" fill="#FDE047"/><circle cx="60" cy="96" r="14" fill="none" stroke="#F59E0B" stroke-width="5"/><line x1="46" y1="96" x2="74" y2="96" stroke="#F59E0B" stroke-width="3"/><line x1="60" y1="82" x2="60" y2="110" stroke="#F59E0B" stroke-width="3"/><circle cx="112" cy="96" r="12" fill="none" stroke="#F59E0B" stroke-width="5"/><line x1="100" y1="96" x2="124" y2="96" stroke="#F59E0B" stroke-width="3"/><line x1="112" y1="84" x2="112" y2="108" stroke="#F59E0B" stroke-width="3"/><path d="M18 72 q-8-18 8-26 q-2 10 4 14 q6-12 18-10 q-6 8 0 12 q8-4 12 4 q-12 8-24 8 Z" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="2"/><polygon points="28,44 32,34 36,46" fill="#C4B5FD"/><polygon points="40,50 46,36 50,52" fill="#FDE047"/><circle cx="24" cy="58" r="2.5" fill="#1E1B4B"/><path d="M12 56 q-6 6 2 12" stroke="#F472B6" stroke-width="4" fill="none" stroke-linecap="round"/><polygon points="78,6 82,14 90,15 84,21 86,29 78,25 70,29 72,21 66,15 74,14" fill="#FDE047"/><circle cx="94" cy="20" r="3" fill="#FFF"/><circle cx="60" cy="14" r="2.5" fill="#FFF"/><circle cx="128" cy="40" r="2.5" fill="#FFF"/><circle cx="34" cy="20" r="2.5" fill="#FFF"/></svg>`
+  },
+  {
+    id: "pr_vainty", name: "리본 공주 화장대", price: 9, size: 104, isChar: false, isNew: true, rich: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 120 110">
+<defs>
+  <linearGradient id="pr_vainty_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1C4"/><stop offset="0.5" stop-color="#F7D37A"/><stop offset="1" stop-color="#DFA23F"/></linearGradient>
+  <radialGradient id="pr_vainty_glass" cx="35%" cy="28%" r="78%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#EAF4FF"/><stop offset="1" stop-color="#B9D9FA"/></radialGradient>
+  <linearGradient id="pr_vainty_pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3EF"/><stop offset="1" stop-color="#FFB3D3"/></linearGradient>
+  <linearGradient id="pr_vainty_cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFBF4"/><stop offset="1" stop-color="#FFE6D4"/></linearGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="60" cy="102" rx="40" ry="5" fill="#E8C9D8" opacity="0.5" stroke="none"/>
+  <ellipse cx="60" cy="44" rx="30" ry="26" fill="url(#pr_vainty_gold)"/>
+  <ellipse cx="60" cy="44" rx="23" ry="19" fill="url(#pr_vainty_glass)"/>
+  <path d="M45 36 Q52 28 64 30" stroke="#FFFFFF" stroke-width="4" fill="none" opacity="0.9"/>
+  <circle cx="73" cy="52" r="2.6" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+  <path d="M37 28 Q44 8 60 22 Q76 8 83 28 Q72 32 60 26 Q48 32 37 28Z" fill="#FF8CBD"/>
+  <path d="M52 28 Q60 20 68 28 Q60 34 52 28Z" fill="#FFB4D4"/>
+  <circle cx="60" cy="27" r="4.6" fill="#F0629A"/>
+  <circle cx="58.6" cy="25.4" r="1.4" fill="#FFD6E8" stroke="none"/>
+  <rect x="16" y="68" width="88" height="11" rx="5.5" fill="url(#pr_vainty_pink)"/>
+  <rect x="24" y="77" width="72" height="12" rx="4" fill="url(#pr_vainty_cream)"/>
+  <rect x="33" y="79" width="23" height="8" rx="3" fill="#FFD3E4" stroke-width="1.4"/>
+  <rect x="64" y="79" width="23" height="8" rx="3" fill="#FFD3E4" stroke-width="1.4"/>
+  <circle cx="44.5" cy="83" r="2.4" fill="url(#pr_vainty_gold)"/>
+  <circle cx="75.5" cy="83" r="2.4" fill="url(#pr_vainty_gold)"/>
+  <path d="M27 89 Q24 98 30 104 M93 89 Q96 98 90 104" stroke-width="2.4" fill="none"/>
+  <rect x="22" y="66" width="9" height="12" rx="4" fill="#FFD9EC" stroke-width="1.5"/>
+  <rect x="29" y="62" width="7" height="7" rx="2" fill="#F7D37A" stroke-width="1.3"/>
+  <path d="M86 61 q4-8 8 0 q-4 4-8 0Z" fill="#FF9AC4" stroke-width="1.5"/>
+  <circle cx="90" cy="61" r="2.4" fill="#FFF3C4" stroke-width="1.2"/>
+  <path d="M100 14 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="24" cy="20" r="2.2" fill="#FFD6E8" stroke="none"/>
+  <circle cx="34" cy="58" r="2" fill="#FFFFFF" stroke="none" opacity="0.8"/>
+</g>
+</svg>`
+  },
+  {
+    id: "pr_shell_bed", name: "조개 진주 침대", price: 11, size: 124, isChar: false, isNew: true, rich: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 140 110">
+<defs>
+  <linearGradient id="pr_shell_bed_shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3FB"/><stop offset="0.5" stop-color="#FFC3E0"/><stop offset="1" stop-color="#DDA9F5"/></linearGradient>
+  <linearGradient id="pr_shell_bed_matt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE4F1"/><stop offset="1" stop-color="#FFA8C9"/></linearGradient>
+  <radialGradient id="pr_shell_bed_pearl" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#FFF4F9"/><stop offset="1" stop-color="#EACFDC"/></radialGradient>
+  <linearGradient id="pr_shell_bed_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0C2"/><stop offset="1" stop-color="#E2A848"/></linearGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="70" cy="102" rx="52" ry="6" fill="#E8C9D8" opacity="0.5" stroke="none"/>
+  <path d="M70 16 Q104 18 116 52 Q108 84 70 90 Q32 84 24 52 Q36 18 70 16Z" fill="url(#pr_shell_bed_shell)"/>
+  <path d="M70 18 Q70 54 70 88 M70 22 Q46 40 34 72 M70 22 Q94 40 106 72 M70 24 Q58 52 52 86 M70 24 Q82 52 88 86" fill="none" stroke="#E89AC4" stroke-width="2"/>
+  <circle cx="70" cy="14" r="10" fill="url(#pr_shell_bed_pearl)"/>
+  <circle cx="66.5" cy="10.5" r="3" fill="#FFFFFF" stroke="none"/>
+  <rect x="20" y="70" width="100" height="20" rx="10" fill="url(#pr_shell_bed_matt)"/>
+  <rect x="26" y="58" width="34" height="20" rx="10" fill="#FFFFFF"/>
+  <path d="M34 66 Q42 60 50 66 Q42 70 34 66Z" fill="#FF9AC4" stroke-width="1.5"/>
+  <path d="M40 70 L40 78 M44 70 L44 78" stroke="#FF9AC4" stroke-width="2"/>
+  <rect x="52" y="82" width="66" height="10" rx="5" fill="#FFF6D8" stroke-width="1.6"/>
+  <circle cx="62" cy="87" r="2.2" fill="url(#pr_shell_bed_pearl)" stroke-width="1"/>
+  <circle cx="72" cy="87" r="2.2" fill="url(#pr_shell_bed_pearl)" stroke-width="1"/>
+  <circle cx="82" cy="87" r="2.2" fill="url(#pr_shell_bed_pearl)" stroke-width="1"/>
+  <circle cx="92" cy="87" r="2.2" fill="url(#pr_shell_bed_pearl)" stroke-width="1"/>
+  <circle cx="102" cy="87" r="2.2" fill="url(#pr_shell_bed_pearl)" stroke-width="1"/>
+  <path d="M30 90 Q24 96 26 100 M110 90 Q116 96 114 100" fill="none" stroke-width="2.4"/>
+  <rect x="22" y="100" width="96" height="6" rx="3" fill="url(#pr_shell_bed_gold)" stroke-width="1.6"/>
+  <path d="M122 22 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="16" cy="44" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "pr_cloud_canopy", name: "핑크 구름 캐노피 텐트", price: 10, size: 124, isChar: false, isNew: true, rich: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 130 120">
+<defs>
+  <linearGradient id="pr_cloud_canopy_cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6FB"/><stop offset="0.6" stop-color="#FFD3E8"/><stop offset="1" stop-color="#F7A9D0"/></linearGradient>
+  <linearGradient id="pr_cloud_canopy_curtain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#FFD9EC" stop-opacity="0.85"/></linearGradient>
+  <linearGradient id="pr_cloud_canopy_floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEBF5"/><stop offset="1" stop-color="#E9C4F7"/></linearGradient>
+  <linearGradient id="pr_cloud_canopy_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0C2"/><stop offset="1" stop-color="#E2A848"/></linearGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="65" cy="108" rx="50" ry="6" fill="#E8C9D8" opacity="0.5" stroke="none"/>
+  <path d="M22 44 Q16 20 36 18 Q40 6 56 12 Q68 0 82 10 Q100 6 104 22 Q120 26 112 46 Q96 58 65 56 Q34 58 22 44Z" fill="url(#pr_cloud_canopy_cloud)"/>
+  <path d="M34 24 Q44 12 58 18" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.85"/>
+  <path d="M30 42 Q26 70 34 100 L52 100 Q40 74 44 44Z" fill="url(#pr_cloud_canopy_curtain)"/>
+  <path d="M100 42 Q104 70 96 100 L78 100 Q90 74 86 44Z" fill="url(#pr_cloud_canopy_curtain)"/>
+  <path d="M32 46 Q40 40 44 48 Q40 54 32 46Z M98 46 Q90 40 86 48 Q90 54 98 46Z" fill="#FF8FBD" stroke-width="1.5"/>
+  <path d="M65 58 Q55 72 56 92 M65 58 Q75 72 74 92" fill="none" stroke-width="1.5"/>
+  <path d="M65 60 l3.6 7.4 8 1 -5.8 5.8 1.4 8 -7.2-3.8 -7.2 3.8 1.4-8 -5.8-5.8 8-1Z" fill="#FFE27A" stroke-width="1.6"/>
+  <path d="M50 66 a9 9 0 1 0 7 14 a7 7 0 1 1 -7 -14Z" fill="#FFF3B0" stroke-width="1.5"/>
+  <ellipse cx="65" cy="100" rx="42" ry="12" fill="url(#pr_cloud_canopy_floor)"/>
+  <ellipse cx="65" cy="97" rx="26" ry="8" fill="#FFFFFF" opacity="0.75" stroke="none"/>
+  <path d="M40 96 q8-10 16 0 q8-10 16 0" fill="none" stroke="#F795C0" stroke-width="2"/>
+  <path d="M112 12 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="16" cy="76" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "pr_heart_box", name: "하트 보석함", price: 6, size: 82, isChar: false, isNew: true, rich: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 100 100">
+<defs>
+  <linearGradient id="pr_heart_box_velvet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB7D6"/><stop offset="0.55" stop-color="#F26EA8"/><stop offset="1" stop-color="#C8447F"/></linearGradient>
+  <linearGradient id="pr_heart_box_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF2C8"/><stop offset="0.5" stop-color="#F7D37A"/><stop offset="1" stop-color="#D99A35"/></linearGradient>
+  <radialGradient id="pr_heart_box_pearl" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.65" stop-color="#FFF5FA"/><stop offset="1" stop-color="#EBC6D8"/></radialGradient>
+  <radialGradient id="pr_heart_box_glow" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#FFF7C8" stop-opacity="0.95"/><stop offset="1" stop-color="#FFF7C8" stop-opacity="0"/></radialGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="50" cy="88" rx="34" ry="5" fill="#E8C9D8" opacity="0.55" stroke="none"/>
+  <circle cx="50" cy="46" r="40" fill="url(#pr_heart_box_glow)" stroke="none"/>
+  <path d="M50 26 Q34 6 20 18 Q12 30 26 44 L50 64 L74 44 Q88 30 80 18 Q66 6 50 26Z" fill="url(#pr_heart_box_velvet)"/>
+  <path d="M50 30 Q38 16 28 24 Q23 32 34 42 L50 55 L66 42 Q77 32 72 24 Q62 16 50 30Z" fill="#FFE3F0" stroke-width="1.5"/>
+  <path d="M50 30 Q38 16 28 24 Q23 32 34 42 L50 55 Z" fill="#FFFFFF" opacity="0.45" stroke="none"/>
+  <path d="M24 62 Q36 76 50 86 Q64 76 76 62 L76 74 Q64 88 50 92 Q36 88 24 74Z" fill="url(#pr_heart_box_velvet)"/>
+  <path d="M24 66 Q50 78 76 66" fill="none" stroke="url(#pr_heart_box_gold)" stroke-width="3"/>
+  <circle cx="50" cy="66" r="7" fill="url(#pr_heart_box_pearl)"/>
+  <circle cx="47.6" cy="63.6" r="2.2" fill="#FFFFFF" stroke="none"/>
+  <path d="M64 34 l2 4.4 4.8 .6 -3.5 3.4 .8 4.8 -4.3-2.2 -4.3 2.2 .8-4.8 -3.5-3.4 4.8-.6Z" fill="#FFE27A" stroke-width="1.3"/>
+  <circle cx="34" cy="34" r="2.4" fill="url(#pr_heart_box_pearl)" stroke-width="1"/>
+  <circle cx="82" cy="16" r="2.2" fill="#FFF0B0" stroke="none"/>
+  <circle cx="16" cy="48" r="2" fill="#FFFFFF" stroke="none" opacity="0.85"/>
+</g>
+</svg>`
+  },
+  {
+    id: "pr_snow_globe", name: "별빛 스노우글로브", price: 7, size: 84, isChar: false, isNew: true, rich: true, glow: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 100 100">
+<defs>
+  <radialGradient id="pr_snow_globe_glass" cx="36%" cy="28%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.45" stop-color="#E6F6FF"/><stop offset="0.85" stop-color="#B8DBFF"/><stop offset="1" stop-color="#8FBFF0"/></radialGradient>
+  <linearGradient id="pr_snow_globe_night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E67C9"/><stop offset="1" stop-color="#B49BEA"/></linearGradient>
+  <linearGradient id="pr_snow_globe_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF2C8"/><stop offset="0.5" stop-color="#F7D37A"/><stop offset="1" stop-color="#D99A35"/></linearGradient>
+  <radialGradient id="pr_snow_globe_halo" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#FFF7C8" stop-opacity="0.85"/><stop offset="1" stop-color="#FFF7C8" stop-opacity="0"/></radialGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="50" cy="46" r="44" fill="url(#pr_snow_globe_halo)" stroke="none"/>
+  <circle cx="50" cy="44" r="31" fill="url(#pr_snow_globe_glass)"/>
+  <path d="M28 58 Q30 38 46 30 Q58 24 70 34 Q80 44 76 58 Q66 66 50 66 Q36 66 28 58Z" fill="url(#pr_snow_globe_night)" stroke="none" opacity="0.85"/>
+  <path d="M50 28 L50 50 M50 32 L44 24 M50 36 L57 26" stroke="#FFE27A" stroke-width="2.4" fill="none"/>
+  <polygon points="50,30 44,44 56,44" fill="#FFC3E0" stroke="#8A586C" stroke-width="1.4"/>
+  <circle cx="50" cy="30" r="3" fill="#FFE27A" stroke-width="1.2"/>
+  <path d="M36 50 l2 4 4.4 .6 -3.2 3.2 .8 4.4 -4-2 -4 2 .8-4.4 -3.2-3.2 4.4-.6Z" fill="#FFE27A" stroke="none"/>
+  <path d="M66 42 l1.6 3.4 3.8 .4 -2.8 2.6 .7 3.8 -3.3-1.8 -3.3 1.8 .7-3.8 -2.8-2.6 3.8-.4Z" fill="#FFF3B0" stroke="none"/>
+  <circle cx="60" cy="34" r="1.6" fill="#FFFFFF" stroke="none"/>
+  <circle cx="40" cy="36" r="1.4" fill="#FFFFFF" stroke="none"/>
+  <circle cx="42" cy="56" r="1.6" fill="#FFFFFF" stroke="none"/>
+  <circle cx="62" cy="56" r="1.4" fill="#FFFFFF" stroke="none"/>
+  <path d="M33 30 Q40 20 52 18" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.9"/>
+  <path d="M27 70 Q50 62 73 70 L76 84 Q50 92 24 84Z" fill="url(#pr_snow_globe_gold)"/>
+  <rect x="42" y="76" width="16" height="7" rx="3.5" fill="#FF8FBD" stroke-width="1.5"/>
+  <path d="M82 12 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="16" cy="24" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "pr_chandelier", name: "드림 샹들리에", price: 12, size: 106, isChar: false, isNew: true, rich: true, glow: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 100 110">
+<defs>
+  <linearGradient id="pr_chandelier_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4CC"/><stop offset="0.5" stop-color="#F8D882"/><stop offset="1" stop-color="#D99A35"/></linearGradient>
+  <linearGradient id="pr_chandelier_crystal1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFC3E0"/></linearGradient>
+  <linearGradient id="pr_chandelier_crystal2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFE4FF"/></linearGradient>
+  <linearGradient id="pr_chandelier_crystal3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6CCFF"/></linearGradient>
+  <radialGradient id="pr_chandelier_glow" cx="50%" cy="45%" r="52%"><stop offset="0" stop-color="#FFF6C4" stop-opacity="0.95"/><stop offset="1" stop-color="#FFF6C4" stop-opacity="0"/></radialGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="50" cy="48" r="46" fill="url(#pr_chandelier_glow)" stroke="none"/>
+  <path d="M50 6 L50 18" stroke-width="2.4" fill="none"/>
+  <circle cx="50" cy="18" r="5" fill="url(#pr_chandelier_gold)"/>
+  <path d="M50 24 Q22 30 18 56 M50 24 Q78 30 82 56 M50 24 Q34 40 32 70 M50 24 Q66 40 68 70" fill="none" stroke="url(#pr_chandelier_gold)" stroke-width="4"/>
+  <path d="M18 56 Q34 66 50 60 Q66 66 82 56" fill="none" stroke="url(#pr_chandelier_gold)" stroke-width="3.5"/>
+  <path d="M32 70 Q50 80 68 70" fill="none" stroke="url(#pr_chandelier_gold)" stroke-width="3.5"/>
+  <path d="M18 56 l0 12 5 5 -5 6 -5-6 5-5Z" fill="url(#pr_chandelier_crystal1)" stroke-width="1.4"/>
+  <path d="M82 56 l0 12 5 5 -5 6 -5-6 5-5Z" fill="url(#pr_chandelier_crystal2)" stroke-width="1.4"/>
+  <path d="M32 70 l0 12 5 5 -5 6 -5-6 5-5Z" fill="url(#pr_chandelier_crystal3)" stroke-width="1.4"/>
+  <path d="M68 70 l0 12 5 5 -5 6 -5-6 5-5Z" fill="url(#pr_chandelier_crystal1)" stroke-width="1.4"/>
+  <path d="M50 80 l0 12 5 5 -5 6 -5-6 5-5Z" fill="url(#pr_chandelier_crystal2)" stroke-width="1.4"/>
+  <circle cx="50" cy="46" r="7" fill="#FFF2B8"/>
+  <circle cx="48" cy="44" r="2.4" fill="#FFFFFF" stroke="none"/>
+  <circle cx="36" cy="34" r="2.4" fill="#FFD6E8" stroke-width="1"/>
+  <circle cx="64" cy="34" r="2.4" fill="#FFD6E8" stroke-width="1"/>
+  <path d="M86 14 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="14" cy="30" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "sw_cake2", name: "딸기 크림 2단 케이크", price: 7, size: 88, isChar: false, isNew: true, rich: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 100 110">
+<defs>
+  <linearGradient id="sw_cake2_cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE0EC"/></linearGradient>
+  <linearGradient id="sw_cake2_berry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC2D8"/><stop offset="1" stop-color="#F2739F"/></linearGradient>
+  <linearGradient id="sw_cake2_gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF0C2"/><stop offset="0.5" stop-color="#F7D37A"/><stop offset="1" stop-color="#D99A35"/></linearGradient>
+  <radialGradient id="sw_cake2_straw" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FF8A9E"/><stop offset="0.6" stop-color="#EF3E5B"/><stop offset="1" stop-color="#C22646"/></radialGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="50" cy="100" rx="36" ry="5" fill="#E8C9D8" opacity="0.55" stroke="none"/>
+  <rect x="18" y="92" width="64" height="7" rx="3.5" fill="url(#sw_cake2_gold)"/>
+  <path d="M26 90 L30 80 L70 80 L74 90Z" fill="#FFF7E6"/>
+  <rect x="22" y="58" width="56" height="26" rx="8" fill="url(#sw_cake2_cream)"/>
+  <path d="M22 62 Q30 70 38 62 Q46 70 54 62 Q62 70 70 62 Q75 64 78 60 L78 58 L22 58Z" fill="url(#sw_cake2_berry)"/>
+  <path d="M28 74 h6 M42 78 h6 M58 74 h6 M68 78 h4" stroke="#FF8FBD" stroke-width="3" fill="none"/>
+  <rect x="32" y="34" width="36" height="24" rx="8" fill="url(#sw_cake2_cream)"/>
+  <path d="M32 38 Q39 45 46 38 Q53 45 60 38 Q64 40 68 36 L68 34 L32 34Z" fill="url(#sw_cake2_berry)"/>
+  <path d="M36 22 Q50 12 64 22 Q58 32 50 30 Q42 32 36 22Z" fill="url(#sw_cake2_cream)"/>
+  <circle cx="50" cy="18" r="7.5" fill="url(#sw_cake2_straw)"/>
+  <path d="M45 12 Q50 6 55 12 Q53 16 50 14 Q47 16 45 12Z" fill="#52B788" stroke-width="1.4"/>
+  <circle cx="40" cy="24" r="3.2" fill="url(#sw_cake2_straw)" stroke-width="1.3"/>
+  <circle cx="60" cy="24" r="3.2" fill="url(#sw_cake2_straw)" stroke-width="1.3"/>
+  <circle cx="50" cy="30" r="2" fill="#FFF2B8" stroke-width="1"/>
+  <circle cx="30" cy="50" r="1.8" fill="#FFF6D8" stroke-width="1"/>
+  <circle cx="70" cy="50" r="1.8" fill="#FFF6D8" stroke-width="1"/>
+  <path d="M84 12 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="14" cy="36" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "sw_macaron_set", name: "마카롱 티타임 세트", price: 6, size: 100, isChar: false, isNew: true, rich: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 120 100">
+<defs>
+  <linearGradient id="sw_macaron_set_tea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD9EA"/><stop offset="1" stop-color="#F28AB8"/></linearGradient>
+  <linearGradient id="sw_macaron_set_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF2C8"/><stop offset="0.5" stop-color="#F7D37A"/><stop offset="1" stop-color="#D99A35"/></linearGradient>
+  <linearGradient id="sw_macaron_set_mint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFF7EA"/><stop offset="1" stop-color="#7FD9C0"/></linearGradient>
+  <linearGradient id="sw_macaron_set_lav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBDCFF"/><stop offset="1" stop-color="#B79BE8"/></linearGradient>
+  <linearGradient id="sw_macaron_set_plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE5F1"/></linearGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="60" cy="88" rx="48" ry="6" fill="#E8C9D8" opacity="0.55" stroke="none"/>
+  <ellipse cx="60" cy="80" rx="46" ry="10" fill="url(#sw_macaron_set_plate)"/>
+  <ellipse cx="60" cy="79" rx="34" ry="6" fill="none" stroke="#F795C0" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <path d="M30 70 Q22 52 38 44 Q38 30 56 30 Q72 30 74 44 Q88 50 80 68 Q68 76 54 74 Q40 76 30 70Z" fill="url(#sw_macaron_set_tea)"/>
+  <path d="M22 50 Q10 48 12 58 Q14 66 26 62" fill="none" stroke-width="3"/>
+  <ellipse cx="56" cy="30" rx="14" ry="4" fill="#FFEAF3"/>
+  <circle cx="56" cy="25" r="4" fill="url(#sw_macaron_set_gold)" stroke-width="1.4"/>
+  <path d="M46 22 q4-8 8-2 M56 22 q4-8 8-2" stroke="#FFFFFF" stroke-width="2.4" fill="none" opacity="0.9"/>
+  <path d="M34 54 Q48 44 62 52 Q58 66 44 66 Q34 62 34 54Z" fill="#FFFFFF" opacity="0.35" stroke="none"/>
+  <ellipse cx="70" cy="64" rx="13" ry="6" fill="#FFFFFF"/>
+  <path d="M58 64 Q70 60 82 64" fill="none" stroke="#F7D37A" stroke-width="2"/>
+  <path d="M84 52 Q92 52 92 62 Q92 72 84 72" fill="none" stroke-width="3"/>
+  <rect x="78" y="54" width="14" height="16" rx="7" fill="url(#sw_macaron_set_tea)"/>
+  <path d="M86 56 v12" stroke="#FFF2C8" stroke-width="2"/>
+  <ellipse cx="92" cy="40" rx="14" ry="6" fill="url(#sw_macaron_set_mint)"/>
+  <rect x="78" y="46" width="28" height="5" rx="2.5" fill="#FFFFFF"/>
+  <ellipse cx="92" cy="54" rx="14" ry="6" fill="url(#sw_macaron_set_mint)"/>
+  <ellipse cx="84" cy="22" rx="13" ry="5.5" fill="url(#sw_macaron_set_lav)"/>
+  <rect x="71" y="27" width="26" height="5" rx="2.5" fill="#FFFFFF"/>
+  <ellipse cx="84" cy="35" rx="13" ry="5.5" fill="url(#sw_macaron_set_lav)"/>
+  <ellipse cx="100" cy="22" rx="8" ry="6" fill="#FFC2D8" stroke-width="1.4"/>
+  <path d="M100 16 q4-6 9-4 q-3 5-9 4Z" fill="#86EFAC" stroke-width="1.2"/>
+  <path d="M104 8 q1.6 4 5.6 5.6 q-4 1.6 -5.6 5.6 q-1.6 -4 -5.6 -5.6 q4 -1.6 5.6 -5.6Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="16" cy="30" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "sw_cotton_machine", name: "솜사탕 머신", price: 8, size: 100, isChar: false, isNew: true, rich: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 110 110">
+<defs>
+  <linearGradient id="sw_cotton_machine_body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3F0"/><stop offset="1" stop-color="#F58FBD"/></linearGradient>
+  <linearGradient id="sw_cotton_machine_mint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8FBF0"/><stop offset="1" stop-color="#8ADCC4"/></linearGradient>
+  <radialGradient id="sw_cotton_machine_fluff" cx="40%" cy="32%" r="72%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#FFD4E8"/><stop offset="1" stop-color="#F58FBD"/></radialGradient>
+  <radialGradient id="sw_cotton_machine_gold" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF2C8"/><stop offset="0.6" stop-color="#F7D37A"/><stop offset="1" stop-color="#D99A35"/></radialGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="55" cy="102" rx="34" ry="5" fill="#E8C9D8" opacity="0.55" stroke="none"/>
+  <path d="M26 26 Q18 30 22 44 Q30 52 42 48 Q56 54 68 46 Q84 50 88 36 Q88 22 74 20 Q68 8 52 10 Q40 6 32 16 Q26 20 26 26Z" fill="url(#sw_cotton_machine_fluff)"/>
+  <path d="M36 22 Q46 12 58 18" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.85"/>
+  <path d="M24 50 L86 50 L78 78 Q56 88 32 78 Z" fill="url(#sw_cotton_machine_mint)"/>
+  <ellipse cx="55" cy="50" rx="31" ry="8" fill="#FFFFFF" opacity="0.85"/>
+  <path d="M20 78 Q55 92 90 78 L92 94 Q55 106 18 94Z" fill="url(#sw_cotton_machine_body)"/>
+  <rect x="40" y="84" width="30" height="9" rx="4.5" fill="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="55" cy="88.5" r="3.2" fill="url(#sw_cotton_machine_gold)" stroke-width="1.2"/>
+  <circle cx="76" cy="90" r="3" fill="url(#sw_cotton_machine_gold)" stroke-width="1.2"/>
+  <path d="M34 88 q6-6 12 0" fill="none" stroke-width="1.6"/>
+  <path d="M58 22 q6-12 12-4 q-4 8-12 4Z" fill="#FF8FBD" stroke-width="1.4"/>
+  <circle cx="70" cy="14" r="2.2" fill="#FFF0B0" stroke-width="1"/>
+  <path d="M24 14 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="94" cy="40" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "sw_mini_oven", name: "파스텔 미니 오븐", price: 9, size: 104, isChar: false, isNew: true, rich: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 120 110">
+<defs>
+  <linearGradient id="sw_mini_oven_body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9FBF1"/><stop offset="1" stop-color="#8ED9C2"/></linearGradient>
+  <linearGradient id="sw_mini_oven_cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#FFE9D8"/></linearGradient>
+  <linearGradient id="sw_mini_oven_glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF7DC"/><stop offset="1" stop-color="#FFD3A1"/></linearGradient>
+  <radialGradient id="sw_mini_oven_gold" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF2C8"/><stop offset="0.6" stop-color="#F7D37A"/><stop offset="1" stop-color="#D99A35"/></radialGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="60" cy="102" rx="42" ry="5" fill="#E8C9D8" opacity="0.55" stroke="none"/>
+  <rect x="16" y="26" width="88" height="72" rx="14" fill="url(#sw_mini_oven_body)"/>
+  <rect x="22" y="32" width="76" height="12" rx="6" fill="url(#sw_mini_oven_cream)"/>
+  <circle cx="34" cy="38" r="3.4" fill="url(#sw_mini_oven_gold)" stroke-width="1.4"/>
+  <circle cx="48" cy="38" r="3.4" fill="url(#sw_mini_oven_gold)" stroke-width="1.4"/>
+  <rect x="66" y="34" width="26" height="8" rx="4" fill="#FFE3F0" stroke-width="1.4"/>
+  <rect x="26" y="50" width="68" height="40" rx="10" fill="url(#sw_mini_oven_glass)"/>
+  <path d="M32 76 Q44 66 56 72 Q68 62 84 72 Q88 82 82 84 L32 84Z" fill="#FFFFFF" opacity="0.35" stroke="none"/>
+  <rect x="24" y="50" width="72" height="8" rx="4" fill="url(#sw_mini_oven_cream)"/>
+  <circle cx="44" cy="78" r="6" fill="#F6C98A"/>
+  <circle cx="44" cy="78" r="1.6" fill="#8A586C" stroke="none"/>
+  <circle cx="60" cy="78" r="6" fill="#F6C98A"/>
+  <circle cx="60" cy="78" r="1.6" fill="#8A586C" stroke="none"/>
+  <circle cx="76" cy="78" r="6" fill="#F6C98A"/>
+  <circle cx="76" cy="78" r="1.6" fill="#8A586C" stroke="none"/>
+  <rect x="30" y="56" width="60" height="4" rx="2" fill="#FFFFFF" opacity="0.7" stroke="none"/>
+  <path d="M36 20 q4-8 0-12 M60 20 q4-8 0-12 M84 20 q4-8 0-12" stroke="#FFFFFF" stroke-width="2.4" fill="none" opacity="0.95"/>
+  <ellipse cx="38" cy="14" rx="8" ry="5" fill="#FFC2D8" stroke-width="1.4"/>
+  <circle cx="60" cy="14" r="6" fill="#FFE27A" stroke-width="1.4"/>
+  <ellipse cx="84" cy="14" rx="8" ry="5" fill="#EBDCFF" stroke-width="1.4"/>
+  <path d="M104 16 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="12" cy="52" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "sw_peach_parfait", name: "복숭아 파르페", price: 5, size: 84, isChar: false, isNew: true, rich: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 100 110">
+<defs>
+  <linearGradient id="sw_peach_parfait_glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="0.5" stop-color="#EAF7FF" stop-opacity="0.75"/><stop offset="1" stop-color="#C5E6FF" stop-opacity="0.9"/></linearGradient>
+  <linearGradient id="sw_peach_parfait_peach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD3B0"/><stop offset="1" stop-color="#FF9A76"/></linearGradient>
+  <linearGradient id="sw_peach_parfait_cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE6EF"/></linearGradient>
+  <radialGradient id="sw_peach_parfait_cherry" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FF8A9E"/><stop offset="0.6" stop-color="#EF3E5B"/><stop offset="1" stop-color="#C22646"/></radialGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="50" cy="100" rx="30" ry="5" fill="#E8C9D8" opacity="0.55" stroke="none"/>
+  <path d="M30 44 L34 90 Q50 98 66 90 L70 44Z" fill="url(#sw_peach_parfait_glass)"/>
+  <path d="M32 62 Q50 68 68 62 L66 90 Q50 98 34 90Z" fill="url(#sw_peach_parfait_peach)" opacity="0.92"/>
+  <path d="M32 50 Q50 56 68 50 L68 60 Q50 66 32 60Z" fill="#FFE3F0"/>
+  <path d="M33 74 Q50 80 67 74 L66 84 Q50 90 34 84Z" fill="#FFFFFF" opacity="0.75"/>
+  <path d="M28 40 Q34 22 50 20 Q66 22 72 40 Q62 50 50 46 Q38 50 28 40Z" fill="url(#sw_peach_parfait_cream)"/>
+  <path d="M36 30 Q42 16 52 18 Q48 28 40 32Z" fill="url(#sw_peach_parfait_peach)" stroke-width="1.6"/>
+  <circle cx="58" cy="16" r="6" fill="url(#sw_peach_parfait_cherry)"/>
+  <path d="M58 10 q4-8 10-6" fill="none" stroke="#52B788" stroke-width="2.4"/>
+  <path d="M24 60 L28 22" stroke="#FF8FBD" stroke-width="5" stroke-linecap="round"/>
+  <path d="M24 60 L28 22" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.8" stroke-dasharray="4 6"/>
+  <path d="M30 44 L34 90 Q50 98 66 90 L70 44" fill="none" stroke="#8A586C" stroke-width="2"/>
+  <path d="M40 54 L42 62" stroke="#FFFFFF" stroke-width="3" opacity="0.8"/>
+  <circle cx="44" cy="56" r="1.6" fill="#FFFFFF" stroke="none"/>
+  <circle cx="60" cy="70" r="1.8" fill="#FFFFFF" stroke="none"/>
+  <path d="M84 18 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+</g>
+</svg>`
+  },
+  {
+    id: "sw_bunny_cookie", name: "토끼 모양 쿠키 접시", price: 4, size: 86, isChar: false, isNew: true, rich: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 110 90">
+<defs>
+  <linearGradient id="sw_bunny_cookie_plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE1EF"/></linearGradient>
+  <radialGradient id="sw_bunny_cookie_dough" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF0D4"/><stop offset="0.6" stop-color="#F6CF9E"/><stop offset="1" stop-color="#DDA368"/></radialGradient>
+  <linearGradient id="sw_bunny_cookie_gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF0C2"/><stop offset="1" stop-color="#E0A23F"/></linearGradient>
+  <linearGradient id="sw_bunny_cookie_pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD9E8"/><stop offset="1" stop-color="#FF9AC4"/></linearGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="55" cy="78" rx="46" ry="10" fill="url(#sw_bunny_cookie_plate)"/>
+  <ellipse cx="55" cy="77" rx="36" ry="6" fill="none" stroke="url(#sw_bunny_cookie_gold)" stroke-width="2"/>
+  <ellipse cx="46" cy="27" rx="6.4" ry="15" fill="url(#sw_bunny_cookie_dough)" transform="rotate(-12 46 27)"/>
+  <ellipse cx="64" cy="27" rx="6.4" ry="15" fill="url(#sw_bunny_cookie_dough)" transform="rotate(12 64 27)"/>
+  <ellipse cx="46" cy="28" rx="2.6" ry="9" fill="#FFB7D0" stroke="none" transform="rotate(-12 46 28)"/>
+  <ellipse cx="64" cy="28" rx="2.6" ry="9" fill="#FFB7D0" stroke="none" transform="rotate(12 64 28)"/>
+  <ellipse cx="55" cy="54" rx="24" ry="17" fill="url(#sw_bunny_cookie_dough)"/>
+  <circle cx="46" cy="52" r="2.6" fill="#5B3A46" stroke="none"/>
+  <circle cx="64" cy="52" r="2.6" fill="#5B3A46" stroke="none"/>
+  <ellipse cx="55" cy="58" rx="3" ry="2.2" fill="#F2789F" stroke="none"/>
+  <path d="M50 62 Q55 66 60 62" fill="none" stroke-width="2"/>
+  <circle cx="38" cy="58" r="3.6" fill="#FFB7D0" stroke="none" opacity="0.85"/>
+  <circle cx="72" cy="58" r="3.6" fill="#FFB7D0" stroke="none" opacity="0.85"/>
+  <path d="M90 36 q10-10 10-18 q-8 2-12 10 q-2 5 2 8Z" fill="url(#sw_bunny_cookie_pink)" stroke-width="1.5"/>
+  <circle cx="90" cy="48" r="4" fill="#FFE27A" stroke-width="1.4"/>
+  <circle cx="18" cy="32" r="2" fill="#FFF0B0" stroke="none"/>
+  <path d="M92 14 q1.6 4 5.6 5.6 q-4 1.6 -5.6 5.6 q-1.6 -4 -5.6 -5.6 q4 -1.6 5.6 -5.6Z" fill="#FFF0B0" stroke="none"/>
+</g>
+</svg>`
+  },
+  {
+    id: "dc_grand_piano", name: "파스텔 그랜드 피아노", price: 13, size: 126, isChar: false, isNew: true, rich: true, cats: ["sweet"],
+    svg: `<svg viewBox="0 0 130 110">
+<defs>
+  <linearGradient id="dc_grand_piano_white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE5F0"/></linearGradient>
+  <linearGradient id="dc_grand_piano_pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD3E8"/><stop offset="1" stop-color="#F58FBD"/></linearGradient>
+  <linearGradient id="dc_grand_piano_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF2C8"/><stop offset="0.5" stop-color="#F7D37A"/><stop offset="1" stop-color="#D99A35"/></linearGradient>
+  <linearGradient id="dc_grand_piano_lid" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF0F7"/><stop offset="1" stop-color="#FFC3DF"/></linearGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="65" cy="100" rx="50" ry="6" fill="#E8C9D8" opacity="0.55" stroke="none"/>
+  <path d="M22 32 Q64 14 106 34 L98 44 Q64 30 30 44Z" fill="url(#dc_grand_piano_lid)"/>
+  <path d="M86 30 Q102 20 112 22" fill="none" stroke="url(#dc_grand_piano_gold)" stroke-width="3"/>
+  <rect x="30" y="48" width="74" height="22" rx="8" fill="url(#dc_grand_piano_pink)"/>
+  <path d="M30 52 Q66 42 104 52 L104 60 Q66 50 30 60Z" fill="url(#dc_grand_piano_white)"/>
+  <rect x="30" y="66" width="74" height="10" rx="4" fill="url(#dc_grand_piano_white)"/>
+  <rect x="36" y="67" width="8" height="8" fill="#FFFFFF" stroke-width="1.3"/>
+  <rect x="47" y="67" width="8" height="8" fill="#FFFFFF" stroke-width="1.3"/>
+  <rect x="58" y="67" width="8" height="8" fill="#FFFFFF" stroke-width="1.3"/>
+  <rect x="69" y="67" width="8" height="8" fill="#FFFFFF" stroke-width="1.3"/>
+  <rect x="80" y="67" width="8" height="8" fill="#FFFFFF" stroke-width="1.3"/>
+  <rect x="91" y="67" width="8" height="8" fill="#FFFFFF" stroke-width="1.3"/>
+  <rect x="41" y="67" width="4" height="5" fill="#4A3340" stroke="none"/>
+  <rect x="52" y="67" width="4" height="5" fill="#4A3340" stroke="none"/>
+  <rect x="74" y="67" width="4" height="5" fill="#4A3340" stroke="none"/>
+  <rect x="85" y="67" width="4" height="5" fill="#4A3340" stroke="none"/>
+  <rect x="95" y="67" width="4" height="5" fill="#4A3340" stroke="none"/>
+  <rect x="36" y="76" width="10" height="20" rx="4" fill="url(#dc_grand_piano_pink)"/>
+  <rect x="58" y="76" width="10" height="20" rx="4" fill="url(#dc_grand_piano_pink)"/>
+  <rect x="84" y="76" width="10" height="20" rx="4" fill="url(#dc_grand_piano_pink)"/>
+  <rect x="32" y="94" width="32" height="5" rx="2.5" fill="url(#dc_grand_piano_gold)"/>
+  <rect x="82" y="96" width="20" height="4" rx="2" fill="url(#dc_grand_piano_gold)"/>
+  <path d="M40 42 q4-10 10-10 q6 0 8 8 q-2 8-8 8 q-7 0-10-6Z" fill="#FFFFFF" stroke-width="1.5"/>
+  <path d="M40 40 Q44 24 52 22 Q56 30 52 40Z" fill="#FFD3E8" stroke-width="1.5"/>
+  <path d="M34 46 q15 6 30 4" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.8"/>
+  <path d="M96 8 l3 6 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1Z" fill="#FFE27A" stroke-width="1.4"/>
+  <path d="M112 14 q7-6 7-13 q-6 1-9 7 q-2 4 2 6Z" fill="#FFD9E8" stroke-width="1.4"/>
+  <circle cx="18" cy="24" r="2" fill="#FFFFFF" stroke="none"/>
+</g>
+</svg>`
+  },
+  {
+    id: "fr_rabbit_wreath", name: "꽃화관 토끼 친구", price: 8, size: 82, isChar: true, isNew: true, rich: true, cats: ["sweet"], lines: ["안녕! 꽃화관 토끼야 🌸", "다은아 오늘도 반짝반짝!", "꽃 냄새 좋아~", "같이 놀자, 콩콩!"],
+    svg: `<svg viewBox="0 0 100 100">
+<defs>
+  <radialGradient id="fr_rabbit_wreath_fur" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#FFF6EC"/><stop offset="1" stop-color="#F4DDCB"/></radialGradient>
+  <linearGradient id="fr_rabbit_wreath_ear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE3EC"/></linearGradient>
+  <linearGradient id="fr_rabbit_wreath_pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD3E8"/><stop offset="1" stop-color="#F58FBD"/></linearGradient>
+  <linearGradient id="fr_rabbit_wreath_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF2C8"/><stop offset="1" stop-color="#E0A23F"/></linearGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="34" cy="22" rx="9" ry="21" fill="url(#fr_rabbit_wreath_ear)" transform="rotate(-12 34 22)"/>
+  <ellipse cx="66" cy="22" rx="9" ry="21" fill="url(#fr_rabbit_wreath_ear)" transform="rotate(12 66 22)"/>
+  <ellipse cx="34" cy="23" rx="4" ry="13" fill="#FFC3DA" transform="rotate(-12 34 23)"/>
+  <ellipse cx="66" cy="23" rx="4" ry="13" fill="#FFC3DA" transform="rotate(12 66 23)"/>
+  <ellipse cx="50" cy="60" rx="30" ry="27" fill="url(#fr_rabbit_wreath_fur)"/>
+  <path d="M22 50 Q26 26 50 28 Q74 26 78 50 Q66 42 50 44 Q34 42 22 50Z" fill="url(#fr_rabbit_wreath_pink)" opacity="0.95"/>
+  <circle cx="30" cy="46" r="7" fill="#FFE27A"/>
+  <circle cx="30" cy="46" r="2.4" fill="#FF9AC4" stroke="none"/>
+  <circle cx="42" cy="38" r="6.5" fill="#FF9AC4"/>
+  <circle cx="42" cy="38" r="2.2" fill="#FFF2B8" stroke="none"/>
+  <circle cx="56" cy="36" r="6.5" fill="#E6CCFF"/>
+  <circle cx="56" cy="36" r="2.2" fill="#FFF2B8" stroke="none"/>
+  <circle cx="69" cy="41" r="7" fill="#FFD3E8"/>
+  <circle cx="69" cy="41" r="2.4" fill="#FF9AC4" stroke="none"/>
+  <path d="M36 44 q4-6 8-2 M60 40 q4-4 8 0" fill="none" stroke="#52B788" stroke-width="2.4"/>
+  <circle cx="40" cy="62" r="4.6" fill="#4A2E3E" stroke="none"/>
+  <circle cx="60" cy="62" r="4.6" fill="#4A2E3E" stroke="none"/>
+  <circle cx="41.6" cy="60.2" r="1.6" fill="#FFFFFF" stroke="none"/>
+  <circle cx="61.6" cy="60.2" r="1.6" fill="#FFFFFF" stroke="none"/>
+  <ellipse cx="50" cy="68" rx="4.4" ry="3.2" fill="#F2789F" stroke="none"/>
+  <path d="M44 73 Q50 78 56 73" fill="none" stroke="#4A2E3E" stroke-width="2.4"/>
+  <circle cx="31" cy="69" r="5" fill="#FFB7D0" stroke="none" opacity="0.85"/>
+  <circle cx="69" cy="69" r="5" fill="#FFB7D0" stroke="none" opacity="0.85"/>
+  <path d="M80 16 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="18" cy="62" r="2.2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "cat_ribbon_basket", name: "리본 고양이 바구니", price: 7, size: 104, isChar: false, isNew: true, rich: true, catGroup: "cat",
+    svg: `<svg viewBox="0 0 120 100">
+<defs>
+  <linearGradient id="cat_ribbon_basket_weave" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0D8"/><stop offset="1" stop-color="#E8BF8C"/></linearGradient>
+  <linearGradient id="cat_ribbon_basket_ribbon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD3E8"/><stop offset="1" stop-color="#F27BAE"/></linearGradient>
+  <linearGradient id="cat_ribbon_basket_fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE6F0"/></linearGradient>
+  <radialGradient id="cat_ribbon_basket_gold" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF2C8"/><stop offset="1" stop-color="#D99A35"/></radialGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="60" cy="90" rx="44" ry="6" fill="#E8C9D8" opacity="0.55" stroke="none"/>
+  <path d="M30 48 L36 14 L44 36 Z M90 48 L84 14 L76 36 Z" fill="url(#cat_ribbon_basket_fur)"/>
+  <path d="M35 40 L38 24 L43 36 Z M85 40 L82 24 L77 36 Z" fill="#FFC3DA"/>
+  <ellipse cx="60" cy="58" rx="28" ry="24" fill="url(#cat_ribbon_basket_fur)"/>
+  <path d="M36 56 Q42 62 48 56 M72 56 Q78 62 84 56" fill="none" stroke="#5B3A46" stroke-width="2.4"/>
+  <ellipse cx="60" cy="64" rx="4" ry="2.8" fill="#F2789F" stroke="none"/>
+  <path d="M56 68 Q60 72 64 68" fill="none" stroke="#5B3A46" stroke-width="2"/>
+  <circle cx="38" cy="64" r="4.6" fill="#FFB7D0" stroke="none" opacity="0.85"/>
+  <circle cx="82" cy="64" r="4.6" fill="#FFB7D0" stroke="none" opacity="0.85"/>
+  <path d="M20 64 Q60 52 100 64 L94 90 Q60 98 26 90Z" fill="url(#cat_ribbon_basket_weave)"/>
+  <path d="M26 72 Q60 80 94 72 M28 82 Q60 90 92 82 M40 64 L42 92 M60 60 L60 96 M80 64 L78 92" fill="none" stroke="#C98F54" stroke-width="2"/>
+  <path d="M60 76 Q44 68 40 78 Q44 88 60 82 Q76 88 80 78 Q76 68 60 76Z" fill="url(#cat_ribbon_basket_ribbon)"/>
+  <circle cx="60" cy="79" r="5" fill="#F0629A"/>
+  <circle cx="58.4" cy="77.4" r="1.6" fill="#FFD6E8" stroke="none"/>
+  <path d="M30 16 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="104" cy="40" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "dc_tulip_vase", name: "유리병 튤립 꽃다발", price: 5, size: 84, isChar: false, isNew: true, rich: true,
+    svg: `<svg viewBox="0 0 90 110">
+<defs>
+  <linearGradient id="dc_tulip_vase_glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="0.5" stop-color="#EAF8FF" stop-opacity="0.72"/><stop offset="1" stop-color="#BFE4FF" stop-opacity="0.9"/></linearGradient>
+  <linearGradient id="dc_tulip_vase_pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD3E8"/><stop offset="1" stop-color="#F27BAE"/></linearGradient>
+  <linearGradient id="dc_tulip_vase_peach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE0C8"/><stop offset="1" stop-color="#FFAA80"/></linearGradient>
+  <linearGradient id="dc_tulip_vase_lav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFE0FF"/><stop offset="1" stop-color="#B79BE8"/></linearGradient>
+  <linearGradient id="dc_tulip_vase_leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8F0CE"/><stop offset="1" stop-color="#52B788"/></linearGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="45" cy="100" rx="30" ry="5" fill="#E8C9D8" opacity="0.55" stroke="none"/>
+  <path d="M45 66 Q42 46 30 34 M45 66 Q45 40 45 24 M45 66 Q48 46 60 34 M40 60 Q30 54 22 50 M50 60 Q60 54 68 50" fill="none" stroke="#52B788" stroke-width="3.4"/>
+  <path d="M32 48 Q16 42 14 58 Q28 64 34 52Z" fill="url(#dc_tulip_vase_leaf)" stroke-width="1.6"/>
+  <path d="M58 48 Q74 42 76 58 Q62 64 56 52Z" fill="url(#dc_tulip_vase_leaf)" stroke-width="1.6"/>
+  <path d="M30 22 Q18 26 20 38 Q26 44 32 38 Q26 36 26 30 Q30 26 36 26Z" fill="url(#dc_tulip_vase_pink)"/>
+  <path d="M45 12 Q32 18 34 32 Q45 40 56 32 Q58 18 45 12Z" fill="url(#dc_tulip_vase_peach)"/>
+  <path d="M60 22 Q72 26 70 38 Q64 44 58 38 Q64 36 64 30 Q60 26 54 26Z" fill="url(#dc_tulip_vase_lav)"/>
+  <path d="M22 50 Q14 56 18 66 Q26 68 28 60Z" fill="url(#dc_tulip_vase_pink)" stroke-width="1.6"/>
+  <path d="M68 50 Q76 56 72 66 Q64 68 62 60Z" fill="url(#dc_tulip_vase_peach)" stroke-width="1.6"/>
+  <path d="M30 64 H60 Q64 84 56 96 Q45 102 34 96 Q26 84 30 64Z" fill="url(#dc_tulip_vase_glass)"/>
+  <path d="M38 70 L42 92 M52 70 L52 90" stroke="#FFFFFF" stroke-width="3" opacity="0.85" fill="none"/>
+  <path d="M30 76 Q45 82 60 76" fill="none" stroke="url(#dc_tulip_vase_pink)" stroke-width="3.4"/>
+  <path d="M60 78 Q66 72 70 80 Q66 86 60 78Z" fill="#F27BAE" stroke-width="1.4"/>
+  <path d="M74 14 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="16" cy="26" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "dc_rainbow_mobile", name: "무지개 모빌 갈랜드", price: 6, size: 114, isChar: false, isNew: true, rich: true,
+    svg: `<svg viewBox="0 0 130 100">
+<defs>
+  <linearGradient id="dc_rainbow_mobile_r1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB7D0"/><stop offset="1" stop-color="#F27BAE"/></linearGradient>
+  <linearGradient id="dc_rainbow_mobile_r2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE5B4"/><stop offset="1" stop-color="#FFC067"/></linearGradient>
+  <linearGradient id="dc_rainbow_mobile_r3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8F7E4"/><stop offset="1" stop-color="#8ADFA6"/></linearGradient>
+  <linearGradient id="dc_rainbow_mobile_r4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9EFFF"/><stop offset="1" stop-color="#8FC7F5"/></linearGradient>
+  <linearGradient id="dc_rainbow_mobile_cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE3F0"/></linearGradient>
+  <linearGradient id="dc_rainbow_mobile_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF2C8"/><stop offset="1" stop-color="#D99A35"/></linearGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M65 6 V18" stroke-width="2.4" fill="none"/>
+  <circle cx="65" cy="20" r="5" fill="url(#dc_rainbow_mobile_gold)"/>
+  <path d="M65 25 Q32 26 22 52 M65 25 Q98 26 108 52 M65 25 V72" fill="none" stroke-width="1.6"/>
+  <path d="M20 56 Q20 30 44 24 Q65 18 86 24 Q110 30 110 56" fill="none" stroke="url(#dc_rainbow_mobile_r1)" stroke-width="7"/>
+  <path d="M28 56 Q28 36 48 31 Q65 26 82 31 Q102 36 102 56" fill="none" stroke="url(#dc_rainbow_mobile_r2)" stroke-width="7"/>
+  <path d="M36 56 Q36 42 52 38 Q65 34 78 38 Q94 42 94 56" fill="none" stroke="url(#dc_rainbow_mobile_r3)" stroke-width="7"/>
+  <path d="M44 56 Q44 46 56 44 Q65 41 74 44 Q86 46 86 56" fill="none" stroke="url(#dc_rainbow_mobile_r4)" stroke-width="7"/>
+  <path d="M22 52 Q14 58 20 68 Q30 70 32 60Z M108 52 Q116 58 110 68 Q100 70 98 60Z" fill="url(#dc_rainbow_mobile_cloud)"/>
+  <path d="M65 72 l3 6.6 7.2 .9 -5.2 5 1.3 7.2 -6.3-3.4 -6.3 3.4 1.3-7.2 -5.2-5 7.2-.9Z" fill="#FFE27A"/>
+  <path d="M40 80 a8 8 0 1 0 6 12 a6 6 0 1 1 -6 -12Z" fill="#FFF3B0" stroke-width="1.4"/>
+  <path d="M90 78 q6-8 12 0 q-6 5-12 0Z" fill="#FF9AC4" stroke-width="1.4"/>
+  <circle cx="65" cy="90" r="2.4" fill="#FFFFFF" stroke-width="1"/>
+  <path d="M116 14 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="12" cy="34" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "dc_bear_rug", name: "크림 곰돌이 러그", price: 6, size: 122, isChar: false, isNew: true, rich: true,
+    svg: `<svg viewBox="0 0 130 90">
+<defs>
+  <radialGradient id="dc_bear_rug_fur" cx="42%" cy="32%" r="75%"><stop offset="0" stop-color="#FFFCF5"/><stop offset="0.6" stop-color="#FFEFD6"/><stop offset="1" stop-color="#E8C89C"/></radialGradient>
+  <linearGradient id="dc_bear_rug_pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD3E8"/><stop offset="1" stop-color="#F27BAE"/></linearGradient>
+  <radialGradient id="dc_bear_rug_inner" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE9C8"/></radialGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="65" cy="80" rx="56" ry="7" fill="#E8C9D8" opacity="0.45" stroke="none"/>
+  <circle cx="24" cy="30" r="16" fill="url(#dc_bear_rug_fur)"/>
+  <circle cx="106" cy="30" r="16" fill="url(#dc_bear_rug_fur)"/>
+  <circle cx="24" cy="30" r="8" fill="#FFD9C0" stroke-width="1.4"/>
+  <circle cx="106" cy="30" r="8" fill="#FFD9C0" stroke-width="1.4"/>
+  <ellipse cx="65" cy="50" rx="50" ry="34" fill="url(#dc_bear_rug_fur)"/>
+  <ellipse cx="65" cy="56" rx="25" ry="18" fill="url(#dc_bear_rug_inner)" stroke="none"/>
+  <circle cx="48" cy="44" r="4.4" fill="#4A2E3E" stroke="none"/>
+  <circle cx="82" cy="44" r="4.4" fill="#4A2E3E" stroke="none"/>
+  <circle cx="49.4" cy="42.6" r="1.5" fill="#FFFFFF" stroke="none"/>
+  <circle cx="83.4" cy="42.6" r="1.5" fill="#FFFFFF" stroke="none"/>
+  <ellipse cx="65" cy="52" rx="5.5" ry="4" fill="#5B3A46" stroke="none"/>
+  <path d="M65 56 V60 M65 60 Q59 66 54 62 M65 60 Q71 66 76 62" fill="none" stroke-width="2.2"/>
+  <circle cx="40" cy="54" r="5.4" fill="#FFB7D0" stroke="none" opacity="0.85"/>
+  <circle cx="90" cy="54" r="5.4" fill="#FFB7D0" stroke="none" opacity="0.85"/>
+  <path d="M96 46 Q88 40 84 46 Q88 52 96 46Z M96 46 Q104 40 108 46 Q104 52 96 46Z" fill="url(#dc_bear_rug_pink)" stroke-width="1.4"/>
+  <circle cx="96" cy="46" r="3.2" fill="#F0629A" stroke-width="1.2"/>
+  <path d="M30 72 q5 4 10 0 M50 76 q5 4 10 0 M70 76 q5 4 10 0 M90 72 q5 4 10 0" fill="none" stroke="#D9B68A" stroke-width="2"/>
+  <path d="M116 10 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+</g>
+</svg>`
+  },
+  {
+    id: "dc_star_desk", name: "별자리 스탠드", price: 5, size: 88, isChar: false, isNew: true, rich: true, glow: true,
+    svg: `<svg viewBox="0 0 100 110">
+<defs>
+  <radialGradient id="dc_star_desk_sky" cx="45%" cy="38%" r="72%"><stop offset="0" stop-color="#8C9BF5"/><stop offset="0.55" stop-color="#5560C8"/><stop offset="1" stop-color="#2F367F"/></radialGradient>
+  <linearGradient id="dc_star_desk_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF2C8"/><stop offset="0.5" stop-color="#F7D37A"/><stop offset="1" stop-color="#D99A35"/></linearGradient>
+  <radialGradient id="dc_star_desk_halo" cx="50%" cy="40%" r="55%"><stop offset="0" stop-color="#FFF6C4" stop-opacity="0.9"/><stop offset="1" stop-color="#FFF6C4" stop-opacity="0"/></radialGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="50" cy="40" r="46" fill="url(#dc_star_desk_halo)" stroke="none"/>
+  <path d="M50 10 Q22 14 20 42 Q20 64 50 70 Q80 64 80 42 Q78 14 50 10Z" fill="url(#dc_star_desk_sky)"/>
+  <path d="M50 10 Q22 14 20 42 Q20 64 50 70" fill="none" stroke="url(#dc_star_desk_gold)" stroke-width="3"/>
+  <path d="M50 10 Q78 14 80 42 Q80 64 50 70" fill="none" stroke="url(#dc_star_desk_gold)" stroke-width="3"/>
+  <path d="M32 36 L40 30 L48 38 L58 28 L68 36" fill="none" stroke="#FFF2B8" stroke-width="1.6" stroke-dasharray="3 3"/>
+  <circle cx="32" cy="36" r="2.6" fill="#FFF2B8" stroke="none"/>
+  <circle cx="40" cy="30" r="2.2" fill="#FFF2B8" stroke="none"/>
+  <circle cx="48" cy="38" r="2.8" fill="#FFF2B8" stroke="none"/>
+  <circle cx="58" cy="28" r="2.2" fill="#FFF2B8" stroke="none"/>
+  <circle cx="68" cy="36" r="2.6" fill="#FFF2B8" stroke="none"/>
+  <path d="M50 20 l2.6 5.6 6.2 .8 -4.5 4.3 1.1 6.2 -5.4-2.9 -5.4 2.9 1.1-6.2 -4.5-4.3 6.2-.8Z" fill="#FFF2B8" stroke-width="1.2"/>
+  <path d="M40 52 q4 5 8 0 M52 52 q4 5 8 0" stroke="#FFF2B8" stroke-width="1.6" fill="none"/>
+  <path d="M50 70 V88" stroke="url(#dc_star_desk_gold)" stroke-width="5"/>
+  <ellipse cx="50" cy="92" rx="24" ry="8" fill="url(#dc_star_desk_gold)"/>
+  <ellipse cx="50" cy="90" rx="15" ry="4.6" fill="#FFB7D0" stroke-width="1.4"/>
+  <circle cx="44" cy="89" r="1.8" fill="#FFFFFF" stroke="none"/>
+  <circle cx="56" cy="89" r="1.8" fill="#FFFFFF" stroke="none"/>
+  <path d="M86 12 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="14" cy="24" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "royal_pearl_throne", name: "진주 조개 왕좌", price: 45, size: 150, isChar: false, isNew: true, rich: true, glow: true, cats: ["treasure", "sweet"],
+    svg: `<svg viewBox="0 0 130 130">
+<defs>
+  <linearGradient id="royal_pearl_throne_shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6FD"/><stop offset="0.45" stop-color="#FFD1E8"/><stop offset="1" stop-color="#C9A7F5"/></linearGradient>
+  <linearGradient id="royal_pearl_throne_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4CC"/><stop offset="0.5" stop-color="#F8D882"/><stop offset="1" stop-color="#D99A35"/></linearGradient>
+  <radialGradient id="royal_pearl_throne_pearl" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#FFF5FB"/><stop offset="1" stop-color="#E4C7DA"/></radialGradient>
+  <linearGradient id="royal_pearl_throne_cushion" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE4F2"/><stop offset="1" stop-color="#F27BAE"/></linearGradient>
+  <radialGradient id="royal_pearl_throne_halo" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#FFF3C0" stop-opacity="0.8"/><stop offset="1" stop-color="#FFF3C0" stop-opacity="0"/></radialGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="65" cy="64" r="60" fill="url(#royal_pearl_throne_halo)" stroke="none"/>
+  <ellipse cx="65" cy="116" rx="48" ry="6" fill="#E8C9D8" opacity="0.5" stroke="none"/>
+  <path d="M65 16 Q106 18 120 60 Q110 92 65 100 Q20 92 10 60 Q24 18 65 16Z" fill="url(#royal_pearl_throne_shell)"/>
+  <path d="M65 18 V98 M65 22 Q38 40 24 80 M65 22 Q92 40 106 80 M65 24 Q54 52 46 94 M65 24 Q76 52 84 94" fill="none" stroke="#E29BC6" stroke-width="2.2"/>
+  <path d="M65 16 Q106 18 120 60" fill="none" stroke="url(#royal_pearl_throne_gold)" stroke-width="4"/>
+  <path d="M65 16 Q24 18 10 60" fill="none" stroke="url(#royal_pearl_throne_gold)" stroke-width="4"/>
+  <circle cx="65" cy="13" r="10" fill="url(#royal_pearl_throne_pearl)"/>
+  <circle cx="61.4" cy="9.4" r="3" fill="#FFFFFF" stroke="none"/>
+  <path d="M48 12 L52 2 L58 10 L65 0 L72 10 L78 2 L82 12Z" fill="url(#royal_pearl_throne_gold)" stroke-width="1.8"/>
+  <circle cx="65" cy="7" r="2.4" fill="#FF8FBD" stroke-width="1"/>
+  <circle cx="52" cy="22" r="4.6" fill="url(#royal_pearl_throne_pearl)" stroke-width="1.4"/>
+  <circle cx="78" cy="22" r="4.6" fill="url(#royal_pearl_throne_pearl)" stroke-width="1.4"/>
+  <rect x="34" y="84" width="62" height="18" rx="9" fill="url(#royal_pearl_throne_cushion)"/>
+  <path d="M38 86 Q65 78 92 86 Q86 94 65 92 Q44 94 38 86Z" fill="#FFFFFF" opacity="0.45" stroke="none"/>
+  <path d="M22 76 Q14 88 24 96 Q34 96 32 84Z M108 76 Q116 88 106 96 Q96 96 98 84Z" fill="url(#royal_pearl_throne_gold)"/>
+  <circle cx="25" cy="80" r="5.4" fill="url(#royal_pearl_throne_pearl)" stroke-width="1.4"/>
+  <circle cx="105" cy="80" r="5.4" fill="url(#royal_pearl_throne_pearl)" stroke-width="1.4"/>
+  <rect x="28" y="102" width="74" height="10" rx="5" fill="url(#royal_pearl_throne_gold)"/>
+  <path d="M36 112 Q32 118 36 122 M65 112 V122 M94 112 Q98 118 94 122" fill="none" stroke-width="2.6"/>
+  <circle cx="65" cy="106" r="5.4" fill="#FF8FBD" stroke-width="1.4"/>
+  <circle cx="63" cy="104.2" r="1.8" fill="#FFD6E8" stroke="none"/>
+  <path d="M110 26 q2 5.4 7.4 7.4 q-5.4 2 -7.4 7.4 q-2 -5.4 -7.4-7.4 q5.4 -2 7.4 -7.4Z" fill="#FFF0B0" stroke="none"/>
+  <path d="M20 34 q1.6 4 5.6 5.6 q-4 1.6 -5.6 5.6 q-1.6 -4 -5.6 -5.6 q4 -1.6 5.6 -5.6Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="104" cy="48" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "royal_dessert_cafe", name: "마법 디저트 궁전 카페", price: 65, size: 168, isChar: false, isNew: true, rich: true, glow: true, cats: ["treasure", "sweet"],
+    svg: `<svg viewBox="0 0 160 130">
+<defs>
+  <linearGradient id="royal_dessert_cafe_wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF9FD"/><stop offset="0.6" stop-color="#FFE3F1"/><stop offset="1" stop-color="#F5BCE0"/></linearGradient>
+  <linearGradient id="royal_dessert_cafe_roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB7D0"/><stop offset="1" stop-color="#E86BA6"/></linearGradient>
+  <linearGradient id="royal_dessert_cafe_roof2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6CCFF"/><stop offset="1" stop-color="#A98BE8"/></linearGradient>
+  <linearGradient id="royal_dessert_cafe_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4CC"/><stop offset="0.5" stop-color="#F8D882"/><stop offset="1" stop-color="#D99A35"/></linearGradient>
+  <radialGradient id="royal_dessert_cafe_halo" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#FFF3C0" stop-opacity="0.8"/><stop offset="1" stop-color="#FFF3C0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="royal_dessert_cafe_cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE9F3"/></linearGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="80" cy="62" r="70" fill="url(#royal_dessert_cafe_halo)" stroke="none"/>
+  <ellipse cx="80" cy="116" rx="66" ry="7" fill="#E8C9D8" opacity="0.5" stroke="none"/>
+  <rect x="24" y="62" width="26" height="50" rx="4" fill="url(#royal_dessert_cafe_wall)"/>
+  <polygon points="20,64 37,34 54,64" fill="url(#royal_dessert_cafe_roof2)"/>
+  <path d="M37 30 V22" stroke-width="2.4" fill="none"/>
+  <path d="M37 22 L52 26 L37 31Z" fill="#FF8FBD" stroke-width="1.5"/>
+  <rect x="110" y="62" width="26" height="50" rx="4" fill="url(#royal_dessert_cafe_wall)"/>
+  <polygon points="106,64 123,34 140,64" fill="url(#royal_dessert_cafe_roof2)"/>
+  <path d="M123 30 V22" stroke-width="2.4" fill="none"/>
+  <path d="M123 22 L138 26 L123 31Z" fill="#FF8FBD" stroke-width="1.5"/>
+  <rect x="46" y="48" width="68" height="64" rx="6" fill="url(#royal_dessert_cafe_wall)"/>
+  <polygon points="42,50 80,10 118,50" fill="url(#royal_dessert_cafe_roof)"/>
+  <path d="M44 50 Q80 42 116 50" fill="none" stroke="url(#royal_dessert_cafe_gold)" stroke-width="4"/>
+  <circle cx="80" cy="10" r="7" fill="url(#royal_dessert_cafe_gold)"/>
+  <circle cx="80" cy="8" r="3" fill="#FF8FBD" stroke-width="1"/>
+  <path d="M64 26 L68 14 L74 24 L80 10 L86 24 L92 14 L96 26Z" fill="url(#royal_dessert_cafe_gold)" stroke-width="1.6" opacity="0.95"/>
+  <rect x="56" y="58" width="48" height="12" rx="6" fill="url(#royal_dessert_cafe_gold)"/>
+  <circle cx="63" cy="64" r="4.4" fill="#FFC2D8" stroke-width="1.3"/>
+  <circle cx="74" cy="64" r="4.4" fill="#E6CCFF" stroke-width="1.3"/>
+  <circle cx="86" cy="64" r="4.4" fill="#CFF7EA" stroke-width="1.3"/>
+  <circle cx="97" cy="64" r="4.4" fill="#FFE27A" stroke-width="1.3"/>
+  <path d="M54 74 H106 L110 92 H50Z" fill="url(#royal_dessert_cafe_cream)"/>
+  <path d="M54 74 H106 L108 82 H52Z" fill="#FFB7D0"/>
+  <path d="M58 82 V92 M66 82 V92 M74 82 V92 M86 82 V92 M94 82 V92 M102 82 V92" stroke="#FF9AC4" stroke-width="2"/>
+  <ellipse cx="72" cy="78" rx="8" ry="5" fill="#FFC2D8"/>
+  <rect x="65" y="78" width="14" height="3" rx="1.5" fill="#FFFFFF"/>
+  <ellipse cx="72" cy="84" rx="8" ry="4" fill="#FFC2D8"/>
+  <ellipse cx="88" cy="76" rx="7" ry="7" fill="url(#royal_dessert_cafe_cream)"/>
+  <circle cx="88" cy="70" r="3.4" fill="#EF3E5B"/>
+  <path d="M68 101 Q80 92 92 101 L92 112 L68 112Z" fill="url(#royal_dessert_cafe_gold)"/>
+  <circle cx="80" cy="104" r="3.6" fill="#FF8FBD" stroke-width="1.2"/>
+  <circle cx="40" cy="80" r="5" fill="#FFB7D0" stroke-width="1.4"/>
+  <circle cx="40" cy="80" r="2" fill="#FFF6D8" stroke="none"/>
+  <circle cx="120" cy="80" r="5" fill="#FFB7D0" stroke-width="1.4"/>
+  <circle cx="120" cy="80" r="2" fill="#FFF6D8" stroke="none"/>
+  <rect x="20" y="108" width="120" height="10" rx="5" fill="url(#royal_dessert_cafe_gold)"/>
+  <path d="M136 20 q2 5.4 7.4 7.4 q-5.4 2 -7.4 7.4 q-2 -5.4 -7.4-7.4 q5.4 -2 7.4 -7.4Z" fill="#FFF0B0" stroke="none"/>
+  <path d="M18 34 q1.6 4 5.6 5.6 q-4 1.6 -5.6 5.6 q-1.6 -4 -5.6 -5.6 q4 -1.6 5.6 -5.6Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="146" cy="58" r="2.2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+  <circle cx="14" cy="66" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
+  },
+  {
+    id: "royal_star_castle_bed", name: "별빛 진주 공주성 침대", price: 85, size: 176, isChar: false, isNew: true, rich: true, glow: true, cats: ["treasure", "sweet"],
+    svg: `<svg viewBox="0 0 170 130">
+<defs>
+  <linearGradient id="royal_star_castle_bed_canopy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD3E8"/><stop offset="0.6" stop-color="#E6CCFF"/><stop offset="1" stop-color="#B79BE8"/></linearGradient>
+  <linearGradient id="royal_star_castle_bed_curtain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#FFD9EC" stop-opacity="0.8"/></linearGradient>
+  <linearGradient id="royal_star_castle_bed_bed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6FB"/><stop offset="1" stop-color="#FFC3DF"/></linearGradient>
+  <linearGradient id="royal_star_castle_bed_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4CC"/><stop offset="0.5" stop-color="#F8D882"/><stop offset="1" stop-color="#D99A35"/></linearGradient>
+  <radialGradient id="royal_star_castle_bed_pearl" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#FFF5FB"/><stop offset="1" stop-color="#E4C7DA"/></radialGradient>
+  <radialGradient id="royal_star_castle_bed_halo" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#FFF3C0" stop-opacity="0.8"/><stop offset="1" stop-color="#FFF3C0" stop-opacity="0"/></radialGradient>
+</defs>
+<g stroke="#8A586C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="85" cy="64" r="76" fill="url(#royal_star_castle_bed_halo)" stroke="none"/>
+  <ellipse cx="85" cy="118" rx="70" ry="7" fill="#E8C9D8" opacity="0.5" stroke="none"/>
+  <rect x="26" y="34" width="14" height="80" rx="5" fill="url(#royal_star_castle_bed_canopy)"/>
+  <polygon points="24,38 33,14 42,38" fill="url(#royal_star_castle_bed_gold)"/>
+  <circle cx="33" cy="12" r="4.4" fill="url(#royal_star_castle_bed_pearl)"/>
+  <rect x="130" y="34" width="14" height="80" rx="5" fill="url(#royal_star_castle_bed_canopy)"/>
+  <polygon points="128,38 137,14 146,38" fill="url(#royal_star_castle_bed_gold)"/>
+  <circle cx="137" cy="12" r="4.4" fill="url(#royal_star_castle_bed_pearl)"/>
+  <path d="M28 34 Q85 6 142 34 L142 48 Q85 24 28 48Z" fill="url(#royal_star_castle_bed_canopy)"/>
+  <path d="M40 40 Q85 20 130 40" fill="none" stroke="url(#royal_star_castle_bed_gold)" stroke-width="3.5"/>
+  <circle cx="85" cy="20" r="6" fill="url(#royal_star_castle_bed_pearl)"/>
+  <path d="M85 16 l1.8 4.2 4.6 .6 -3.4 3.2 .8 4.6 -3.8-2.1 -3.8 2.1 .8-4.6 -3.4-3.2 4.6-.6Z" fill="#FFE27A" stroke-width="1.2"/>
+  <path d="M38 44 Q46 66 40 108 L54 108 Q48 72 52 52Z" fill="url(#royal_star_castle_bed_curtain)"/>
+  <path d="M132 44 Q124 66 130 108 L116 108 Q122 72 118 52Z" fill="url(#royal_star_castle_bed_curtain)"/>
+  <path d="M38 50 Q30 44 36 60 Q44 62 46 52Z M132 50 Q140 44 134 60 Q126 62 124 52Z" fill="#FF8FBD" stroke-width="1.6"/>
+  <rect x="40" y="88" width="90" height="26" rx="10" fill="url(#royal_star_castle_bed_bed)"/>
+  <rect x="48" y="74" width="30" height="22" rx="10" fill="#FFFFFF"/>
+  <path d="M56 84 Q63 78 70 84 Q63 88 56 84Z" fill="#FF9AC4" stroke-width="1.4"/>
+  <path d="M48 96 H122 V104 H48Z" fill="#FFC3DF"/>
+  <path d="M60 100 l1.6 3.8 4.2 .4 -3.2 2.8 .9 4.1 -3.5-2 -3.5 2 .9-4.1 -3.2-2.8 4.2-.4Z M85 98 l1.8 4.2 4.6 .5 -3.5 3 .9 4.5 -3.8-2.1 -3.8 2.1 .9-4.5 -3.5-3 4.6-.5Z M110 100 l1.6 3.8 4.2 .4 -3.2 2.8 .9 4.1 -3.5-2 -3.5 2 .9-4.1 -3.2-2.8 4.2-.4Z" fill="#FFF2B8" stroke-width="1"/>
+  <rect x="34" y="112" width="102" height="9" rx="4.5" fill="url(#royal_star_castle_bed_gold)"/>
+  <circle cx="52" cy="116" r="2.4" fill="url(#royal_star_castle_bed_pearl)" stroke-width="1"/>
+  <circle cx="72" cy="116" r="2.4" fill="url(#royal_star_castle_bed_pearl)" stroke-width="1"/>
+  <circle cx="92" cy="116" r="2.4" fill="url(#royal_star_castle_bed_pearl)" stroke-width="1"/>
+  <circle cx="112" cy="116" r="2.4" fill="url(#royal_star_castle_bed_pearl)" stroke-width="1"/>
+  <path d="M152 22 q2 5.4 7.4 7.4 q-5.4 2 -7.4 7.4 q-2 -5.4 -7.4-7.4 q5.4 -2 7.4 -7.4Z" fill="#FFF0B0" stroke="none"/>
+  <path d="M14 46 q1.8 4.6 6.4 6.4 q-4.6 1.8 -6.4 6.4 q-1.8 -4.6 -6.4 -6.4 q4.6 -1.8 6.4 -6.4Z" fill="#FFF0B0" stroke="none"/>
+  <circle cx="156" cy="64" r="2.2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+  <circle cx="10" cy="80" r="2" fill="#FFFFFF" stroke="none" opacity="0.9"/>
+</g>
+</svg>`
   }
 ];
+
+// ---- 상점 일러스트 고급화: 따뜻한 코코아 외곽선 · 파스텔 그라데이션 · 반짝임 ----
+const ART_INK = "#8A586C";
+const ART_DARK_SWAP = {
+  "#222222": "#4A2E3E", "#111111": "#3D2433", "#000000": "#3D2433",
+  "#2D1B2E": "#4A2E3E", "#24153B": "#472B55", "#2B2118": "#543B2E", "#2B1B3D": "#4C2E58",
+  "#183A4A": "#35525F", "#023E8A": "#3A5B7C", "#1B4332": "#2F5642", "#064E3B": "#285648",
+  "#134E4A": "#305C57", "#3D2C4D": "#513E60", "#3A1C28": "#5D3040", "#3F2D20": "#5B4231",
+  "#431407": "#5C2F21", "#4C0519": "#613043", "#451A03": "#5C3620", "#0F172A": "#36405A",
+  "#1E293B": "#3B4861", "#0C4A6E": "#2F5674", "#155E75": "#2C6B82", "#0E7490": "#257C98",
+  "#164E63": "#305F73", "#1E1B4B": "#403B72", "#312E81": "#474182", "#78350F": "#7E4F2E",
+  "#7C2D12": "#7D492A", "#92400E": "#8C4A1E"
+};
+let __svgUid = 0;
+function artHex6(h) {
+  let c = String(h || "").replace("#", "").toUpperCase();
+  if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+  return /^[0-9A-F]{6}$/.test(c) ? "#" + c : null;
+}
+function artMix(hex, other, t) {
+  const a = artHex6(hex), b = artHex6(other);
+  if (!a || !b) return hex;
+  let out = "#";
+  for (let i = 1; i <= 5; i += 2) {
+    const va = parseInt(a.slice(i, i + 2), 16), vb = parseInt(b.slice(i, i + 2), 16);
+    const v = Math.max(0, Math.min(255, Math.round(va + (vb - va) * t)));
+    out += v.toString(16).padStart(2, "0");
+  }
+  return out.toUpperCase();
+}
+function richArtSvg(item) {
+  if (!item) return "";
+  if (item._richSvg) return item._richSvg;
+  const src = String(item.svg || "");
+  if (item.rich || src.indexOf("<svg") !== 0) { item._richSvg = src; return src; }
+  const vbm = src.match(/viewBox="([^"]+)"/);
+  const vb = vbm ? vbm[1] : "0 0 100 100";
+  const parts = vb.trim().split(/\s+/).map(Number);
+  const w = parts[2] || 100, h = parts[3] || 100;
+  let body = src.replace(/^<svg[^>]*>/i, "").replace(/<\/svg>\s*$/i, "");
+  // 1) 3자리 hex를 펼치고, 거친 검정·짙은 눈동자를 따뜻한 코코아·플럼 톤으로
+  body = body.replace(/#([0-9A-Fa-f]{3})(?![0-9A-Fa-f])/g, (m, c) => "#" + c[0] + c[0] + c[1] + c[1] + c[2] + c[2]);
+  body = body.replace(/#[0-9A-Fa-f]{6}/g, (m) => ART_DARK_SWAP[m.toUpperCase()] || m.toUpperCase());
+  // 2) 단색 fill → 은은한 대각선 파스텔 그라데이션 (위쪽 밝게, 아래쪽 살짝 음영)
+  const fills = {};
+  const fillOrder = [];
+  body = body.replace(/fill="#([0-9A-Fa-f]{6})"/g, (m, hex) => {
+    const key = "#" + hex.toUpperCase();
+    if (!fills[key]) { fills[key] = "pt_" + item.id + "_" + fillOrder.length; fillOrder.push(key); }
+    return 'fill="url(#' + fills[key] + ')"';
+  });
+  const defs = fillOrder.map((key) => {
+    const id = fills[key];
+    return '<linearGradient id="' + id + '" x1="0" y1="0" x2="0.65" y2="1">' +
+      '<stop offset="0" stop-color="' + artMix(key, "#FFFFFF", 0.42) + '"/>' +
+      '<stop offset="0.45" stop-color="' + key + '"/>' +
+      '<stop offset="1" stop-color="' + artMix(key, "#7C4A66", 0.24) + '"/></linearGradient>';
+  }).join("");
+  // 3) 반투명·그림자 요소는 외곽선 없이, 나머지는 부드러운 코코아 외곽선을 입힌다
+  const noStroke = (tag) => tag.replace(/\s*\/?>$/, (m) => ' stroke="none"' + (m.indexOf('/') >= 0 ? '/>' : '>'));
+  body = body.replace(/<[a-zA-Z][^>]*>/g, (tag) => {
+    if (/\bstroke=/.test(tag)) return tag;
+    if (/fill="rgba\(/.test(tag)) return noStroke(tag);
+    const om = tag.match(/\bopacity="([^"]*)"/);
+    if (om && om[1] !== "1") return noStroke(tag);
+    return tag;
+  });
+  // 4) 반짝임 포인트
+  const sr = Math.max(3, Math.round(w * 0.05));
+  const sx = Math.round(w * 0.84), sy = Math.round(h * 0.15);
+  const spark = '<g class="art-sparkle" stroke="none" pointer-events="none">' +
+    '<path d="M' + sx + ' ' + (sy - sr) + ' Q' + sx + ' ' + sy + ' ' + (sx + sr) + ' ' + sy +
+    ' Q' + sx + ' ' + sy + ' ' + sx + ' ' + (sy + sr) + ' Q' + sx + ' ' + sy + ' ' + (sx - sr) + ' ' + sy +
+    ' Q' + sx + ' ' + sy + ' ' + sx + ' ' + (sy - sr) + 'Z" fill="#FFF3C2" opacity="0.95"/>' +
+    '<circle cx="' + Math.round(w * 0.73) + '" cy="' + Math.round(h * 0.08) + '" r="' +
+    Math.max(1.2, Math.round(w * 0.018)) + '" fill="#FFFFFF" opacity="0.9"/></g>';
+  const sw = Math.max(1.2, Math.round(w / 64 * 10) / 10);
+  const out = '<svg viewBox="' + vb + '"><defs>' + defs + '</defs><g stroke="' + ART_INK +
+    '" stroke-width="' + sw + '" stroke-linejoin="round" stroke-linecap="round">' + body + spark + '</g></svg>';
+  item._richSvg = out;
+  return out;
+}
+function scopeSvgIds(svg) {
+  const uid = "s" + (++__svgUid);
+  return String(svg)
+    .replace(/(\s)id="([^"]+)"/g, (m, sp, id) => sp + 'id="' + id + "_" + uid + '"')
+    .replace(/url\(#([^)]+)\)/g, (m, id) => "url(#" + id + "_" + uid + ")");
+}
+function scenicArtSvg(item) {
+  const raw = item.isChar ? buildFullBodyCharSvg(item) : richArtSvg(item);
+  return scopeSvgIds(raw);
+}
 
 const ROOM_BGS = [
   { id: "sunny", name: "햇살 방", price: 0, cls: "bg-sunny" },
@@ -4269,11 +5152,13 @@ const CHAR_BODIES = {
   char_owl_hoho:{ type:"animal",body:"#B08968", belly:"#FDE68A" },
   xmas_snowman: { type:"animal", body:"#F1F5F9", belly:"#FFFFFF" },
   xmas_cat_santa: { type:"quad", body:"#FFFFFF", belly:"#FFF1F2", tail:"#E2E8F0", shade:"#E2E8F0", stroke:"#CBD5E1" },
-  xmas_rudolph: { type:"quad", body:"#B07D4F", belly:"#F5E6D3", tail:"#8B5E3C", shade:"#8B5E3C" }
+  xmas_rudolph: { type:"quad", body:"#B07D4F", belly:"#F5E6D3", tail:"#8B5E3C", shade:"#8B5E3C" },
+  fr_rabbit_wreath: { type:"quad", body:"#FFF8F1", belly:"#FFE8EF", tail:"#FFF1E6", shade:"#F1D5C4", stroke:"#E7C0A4" }
 };
 
 function buildFullBodyCharSvg(item) {
-  const inner = item.svg.replace(/^<svg[^>]*>/i, "").replace(/<\/svg>\s*$/i, "");
+  const richSrc = richArtSvg(item);
+  const inner = richSrc.replace(/^<svg[^>]*>/i, "").replace(/<\/svg>\s*$/i, "");
   const c = CHAR_BODIES[item.id] || { type: "animal", body: "#FDE68A", belly: "#FFFBEB" };
   const gid = "g_" + item.id;
   const st = c.stroke ? ` stroke="${c.stroke}" stroke-width="2.2"` : "";
@@ -4351,6 +5236,8 @@ function buildFullBodyCharSvg(item) {
 
 function itemMatchesShopFilter(item, f) {
   if (f === "all") return true;
+  if (f === "treasure") return isPremiumItem(item);
+  if (Array.isArray(item.cats) && item.cats.includes(f)) return true;
   if (Array.isArray(item.groups)) return item.groups.includes(f);
   if (f === "cat") return item.catGroup === "cat";
   if (f === "friend") return item.isChar && item.catGroup !== "cat";
@@ -4360,6 +5247,34 @@ function itemMatchesShopFilter(item, f) {
 function isPremiumItem(item) {
   return !!item && (item.price >= 25 || (Array.isArray(item.groups) && item.groups.includes("premium")));
 }
+function pickShopItem(item) {
+  if (!item) return false;
+  if (!ownedIds.includes(item.id)) {
+    if (stars < item.price) {
+      document.getElementById("roomGuide").textContent = `별이 ${item.price - stars}개 모자라요! 문제 풀고 별을 모아 봐요 ⭐`;
+      playChime(false); return false;
+    }
+    stars -= item.price; saveStars();
+    ownedIds.push(item.id);
+    playChime(true);
+    document.getElementById("roomGuide").textContent = `${item.name}을 샀어요! 방 안을 톡 눌러 놓아 보세요!`;
+  } else {
+    document.getElementById("roomGuide").textContent = `${item.name} 선택! 방 안의 원하는 곳을 톡 눌러 놓아 보세요!`;
+  }
+  activeShopPick = item.id;
+  saveRoomState(true);
+  renderShop();
+  return true;
+}
+function shopCardBadges(item) {
+  const premium = isPremiumItem(item);
+  const isXmas = Array.isArray(item.groups) && item.groups.includes("xmas");
+  const out = [];
+  if (item.isNew) out.push('<span class="shop-badge new">NEW</span>');
+  if (premium) out.push('<span class="shop-badge right treasure">👑 보물</span>');
+  else if (isXmas) out.push('<span class="shop-badge right winter">🎄 겨울</span>');
+  return out.join("");
+}
 function renderShop() {
   const grid = document.getElementById("shopGrid");
   const filtered = SHOP_ITEMS.filter(item => itemMatchesShopFilter(item, shopFilter));
@@ -4367,11 +5282,12 @@ function renderShop() {
     const owned = ownedIds.includes(item.id);
     const picked = activeShopPick === item.id;
     const premium = isPremiumItem(item);
-    const art = item.isChar ? buildFullBodyCharSvg(item) : item.svg;
+    const art = scenicArtSvg(item);
     return `
-      <button class="shop-card ${owned ? "owned" : ""} ${picked ? "picked" : ""} ${premium ? "premium" : ""}" data-id="${item.id}" type="button">
+      <button class="shop-card ${owned ? "owned" : ""} ${picked ? "picked" : ""} ${premium ? "premium" : ""} ${item.isNew ? "is-new" : ""}" data-id="${item.id}" type="button">
+        ${shopCardBadges(item)}
         <div class="shop-thumb">${art}</div>
-        <div class="shop-name">${premium ? "👑 " : ""}${item.name}</div>
+        <div class="shop-name">${item.name}</div>
         <div class="shop-price">${owned ? (picked ? "놓기 선택됨" : "보유 중") : `⭐ ${item.price}`}</div>
       </button>
     `;
@@ -4380,21 +5296,7 @@ function renderShop() {
   grid.querySelectorAll(".shop-card").forEach(btn => {
     btn.addEventListener("click", () => {
       const item = SHOP_ITEMS.find(x => x.id === btn.dataset.id);
-      if (!ownedIds.includes(item.id)) {
-        if (stars < item.price) {
-          document.getElementById("roomGuide").textContent = `별이 ${item.price - stars}개 모자라요! 문제 풀고 별을 모아 봐요 ⭐`;
-          playChime(false); return;
-        }
-        stars -= item.price; saveStars();
-        ownedIds.push(item.id);
-        playChime(true);
-        document.getElementById("roomGuide").textContent = `${item.name}을 샀어요! 방 안을 톡 눌러 놓아 보세요!`;
-      } else {
-        document.getElementById("roomGuide").textContent = `${item.name} 선택! 방 안의 원하는 곳을 톡 눌러 놓아 보세요!`;
-      }
-      activeShopPick = item.id;
-      saveRoomState(true);
-      renderShop();
+      if (item) pickShopItem(item);
     });
   });
 }
@@ -4439,7 +5341,7 @@ function renderRoomStage() {
     el.style.left = placedX(p) + "%";
     el.style.top = placedY(p) + "%";
     el.style.zIndex = String(10 + idx);
-    el.innerHTML = `<div class="item-art">${item.isChar ? buildFullBodyCharSvg(item) : item.svg}</div>`;
+    el.innerHTML = `<div class="item-art">${scenicArtSvg(item)}</div>`;
 
     if (item.isChar) {
       const care = petCareOf(p.id);
@@ -4774,7 +5676,7 @@ function refreshCareSheet(idx) {
   const title = document.getElementById("petSheetTitle");
   const sub = document.getElementById("petSheetSub");
   const careSec = document.getElementById("petCareSection");
-  if (avatar) avatar.innerHTML = isChar ? buildFullBodyCharSvg(item) : item.svg;
+  if (avatar) avatar.innerHTML = scenicArtSvg(item);
   if (careSec) careSec.style.display = isChar ? "block" : "none";
   if (isChar) {
     const c = ensurePetCare(p.id);
